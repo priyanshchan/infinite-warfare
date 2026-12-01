@@ -14,8 +14,8 @@ RP = ROOT / "resource_pack"
 
 NS = "frontline"
 TITLE = "Frontline: NATO vs Red Fang"
-VERSION = [1, 3, 0]
-MIN_ENGINE = [1, 21, 90]
+VERSION = [1, 4, 0]
+MIN_ENGINE = [1, 26, 30]
 DESCRIPTION = (
     "Large-scale battles between NATO and the Red Fang terror cell: capture flags, drain tickets, "
     "pick a class, drive jeeps and tanks and fight beside AI soldiers."

@@ -76,12 +76,12 @@ export const commands = [];
 function makeEntity(typeId, location, dim) {
   const e = {
     id: String(nextId++), typeId, location: { ...location }, dimension: dim, isValid: true, nameTag: "",
-    tags: new Set(), props: new Map(), dyn: new Map(), effects: new Map(), events: [], anims: [], rotation: { x: 0, y: 0 },
+    tags: new Set(), props: new Map(), propLog: [], dyn: new Map(), effects: new Map(), events: [], anims: [], rotation: { x: 0, y: 0 },
     isSneaking: false, isSprinting: false, view: { x: 0, y: 0, z: 1 }, riders: [], ridingOn: undefined,
     health: { currentValue: 20, effectiveMax: 20, setCurrentValue(v) { this.currentValue = v; return true; } },
     hasTag(t) { return this.tags.has(t); }, addTag(t) { this.tags.add(t); return true; }, removeTag(t) { return this.tags.delete(t); },
     getTags() { return [...this.tags]; },
-    getProperty(k) { return this.props.get(k); }, setProperty(k, v) { this.props.set(k, v); },
+    getProperty(k) { return this.props.get(k); }, setProperty(k, v) { this.props.set(k, v); this.propLog.push([k, v, tick]); },
     getDynamicProperty(k) { return this.dyn.get(k); }, setDynamicProperty(k, v) { if (v === undefined) this.dyn.delete(k); else this.dyn.set(k, v); },
     triggerEvent(ev) { this.events.push(ev); if (ev.endsWith("paint_redfang")) this.props.set("frontline:team", 1); },
     remove() { this.isValid = false; const i = entities.indexOf(this); if (i >= 0) entities.splice(i, 1); },

@@ -17,10 +17,6 @@
         "value": "item.frontline.vertical_grip.name"
       },
       "minecraft:max_stack_size": 16,
-      "minecraft:cooldown": {
-        "category": "frontline_att_vertical_grip",
-        "duration": 0.05
-      },
       "minecraft:can_destroy_in_creative": false
     }
   }

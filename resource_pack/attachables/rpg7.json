@@ -17,8 +17,19 @@
       "animations": {
         "first": "animation.frontline.hold.launcher.first_person",
         "third": "animation.frontline.hold.launcher.third_person",
+        "hide_hands": "animation.frontline.vm.hide_hands",
+        "bob": "animation.frontline.vm.bob",
+        "stance": "controller.animation.frontline.vm.stance",
+        "ads": "animation.frontline.vm.rpg7.ads",
+        "sprint": "animation.frontline.vm.rpg7.sprint",
+        "actions": "controller.animation.frontline.gun.actions",
+        "shots": "controller.animation.frontline.gun.fire",
+        "draw": "animation.frontline.gun.rpg7.draw",
+        "inspect": "animation.frontline.gun.rpg7.inspect",
+        "mode": "animation.frontline.gun.rpg7.mode",
         "fire": "animation.frontline.gun.rpg7.fire",
         "reload": "animation.frontline.gun.rpg7.reload",
+        "reload_empty": "animation.frontline.gun.rpg7.reload_empty",
         "jam": "animation.frontline.gun.rpg7.jam",
         "malfunction": "animation.frontline.gun.rpg7.malfunction"
       },
@@ -31,17 +42,16 @@
             "third": "!c.is_first_person"
           },
           {
-            "fire": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 0.40) < 0.026"
+            "hide_hands": "!c.is_first_person"
           },
           {
-            "reload": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 3.50) < 0.026"
+            "bob": "c.is_first_person"
           },
           {
-            "jam": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 1.85) < 0.026"
+            "stance": "c.is_first_person"
           },
-          {
-            "malfunction": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 4.05) < 0.026"
-          }
+          "actions",
+          "shots"
         ]
       },
       "render_controllers": [

@@ -1,0 +1,739 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.frontline.vm.stance": {
+      "initial_state": "hip",
+      "states": {
+        "hip": {
+          "transitions": [
+            {
+              "sprint": "q.is_sprinting"
+            },
+            {
+              "aim": "q.is_sneaking"
+            }
+          ],
+          "blend_transition": 0.18
+        },
+        "aim": {
+          "animations": [
+            "ads"
+          ],
+          "transitions": [
+            {
+              "sprint": "q.is_sprinting"
+            },
+            {
+              "hip": "!q.is_sneaking"
+            }
+          ],
+          "blend_transition": 0.15
+        },
+        "sprint": {
+          "animations": [
+            "sprint"
+          ],
+          "transitions": [
+            {
+              "aim": "!q.is_sprinting && q.is_sneaking"
+            },
+            {
+              "hip": "!q.is_sprinting && !q.is_sneaking"
+            }
+          ],
+          "blend_transition": 0.25
+        }
+      }
+    },
+    "controller.animation.frontline.gun.actions": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "transitions": [
+            {
+              "draw": "q.property('frontline:act') == 1"
+            },
+            {
+              "reload": "q.property('frontline:act') == 2"
+            },
+            {
+              "reload_empty": "q.property('frontline:act') == 3"
+            },
+            {
+              "inspect": "q.property('frontline:act') == 4"
+            },
+            {
+              "jam": "q.property('frontline:act') == 5"
+            },
+            {
+              "malfunction": "q.property('frontline:act') == 6"
+            },
+            {
+              "mode": "q.property('frontline:act') == 7"
+            }
+          ]
+        },
+        "draw": {
+          "animations": [
+            "draw"
+          ],
+          "transitions": [
+            {
+              "idle": "q.property('frontline:act') == 0"
+            },
+            {
+              "reload": "q.property('frontline:act') == 2"
+            },
+            {
+              "reload_empty": "q.property('frontline:act') == 3"
+            },
+            {
+              "inspect": "q.property('frontline:act') == 4"
+            },
+            {
+              "jam": "q.property('frontline:act') == 5"
+            },
+            {
+              "malfunction": "q.property('frontline:act') == 6"
+            },
+            {
+              "mode": "q.property('frontline:act') == 7"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "idle": "q.property('frontline:act') == 0"
+            },
+            {
+              "draw": "q.property('frontline:act') == 1"
+            },
+            {
+              "reload_empty": "q.property('frontline:act') == 3"
+            },
+            {
+              "inspect": "q.property('frontline:act') == 4"
+            },
+            {
+              "jam": "q.property('frontline:act') == 5"
+            },
+            {
+              "malfunction": "q.property('frontline:act') == 6"
+            },
+            {
+              "mode": "q.property('frontline:act') == 7"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "reload_empty": {
+          "animations": [
+            "reload_empty"
+          ],
+          "transitions": [
+            {
+              "idle": "q.property('frontline:act') == 0"
+            },
+            {
+              "draw": "q.property('frontline:act') == 1"
+            },
+            {
+              "reload": "q.property('frontline:act') == 2"
+            },
+            {
+              "inspect": "q.property('frontline:act') == 4"
+            },
+            {
+              "jam": "q.property('frontline:act') == 5"
+            },
+            {
+              "malfunction": "q.property('frontline:act') == 6"
+            },
+            {
+              "mode": "q.property('frontline:act') == 7"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "inspect": {
+          "animations": [
+            "inspect"
+          ],
+          "transitions": [
+            {
+              "idle": "q.property('frontline:act') == 0"
+            },
+            {
+              "draw": "q.property('frontline:act') == 1"
+            },
+            {
+              "reload": "q.property('frontline:act') == 2"
+            },
+            {
+              "reload_empty": "q.property('frontline:act') == 3"
+            },
+            {
+              "jam": "q.property('frontline:act') == 5"
+            },
+            {
+              "malfunction": "q.property('frontline:act') == 6"
+            },
+            {
+              "mode": "q.property('frontline:act') == 7"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "jam": {
+          "animations": [
+            "jam"
+          ],
+          "transitions": [
+            {
+              "idle": "q.property('frontline:act') == 0"
+            },
+            {
+              "draw": "q.property('frontline:act') == 1"
+            },
+            {
+              "reload": "q.property('frontline:act') == 2"
+            },
+            {
+              "reload_empty": "q.property('frontline:act') == 3"
+            },
+            {
+              "inspect": "q.property('frontline:act') == 4"
+            },
+            {
+              "malfunction": "q.property('frontline:act') == 6"
+            },
+            {
+              "mode": "q.property('frontline:act') == 7"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "malfunction": {
+          "animations": [
+            "malfunction"
+          ],
+          "transitions": [
+            {
+              "idle": "q.property('frontline:act') == 0"
+            },
+            {
+              "draw": "q.property('frontline:act') == 1"
+            },
+            {
+              "reload": "q.property('frontline:act') == 2"
+            },
+            {
+              "reload_empty": "q.property('frontline:act') == 3"
+            },
+            {
+              "inspect": "q.property('frontline:act') == 4"
+            },
+            {
+              "jam": "q.property('frontline:act') == 5"
+            },
+            {
+              "mode": "q.property('frontline:act') == 7"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "mode": {
+          "animations": [
+            "mode"
+          ],
+          "transitions": [
+            {
+              "idle": "q.property('frontline:act') == 0"
+            },
+            {
+              "draw": "q.property('frontline:act') == 1"
+            },
+            {
+              "reload": "q.property('frontline:act') == 2"
+            },
+            {
+              "reload_empty": "q.property('frontline:act') == 3"
+            },
+            {
+              "inspect": "q.property('frontline:act') == 4"
+            },
+            {
+              "jam": "q.property('frontline:act') == 5"
+            },
+            {
+              "malfunction": "q.property('frontline:act') == 6"
+            }
+          ],
+          "blend_transition": 0.12
+        }
+      }
+    },
+    "controller.animation.frontline.gun.fire": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "q0": "q.property('frontline:shot') == 0"
+            },
+            {
+              "q1": "q.property('frontline:shot') == 1"
+            },
+            {
+              "q2": "q.property('frontline:shot') == 2"
+            },
+            {
+              "q3": "q.property('frontline:shot') == 3"
+            },
+            {
+              "q4": "q.property('frontline:shot') == 4"
+            },
+            {
+              "q5": "q.property('frontline:shot') == 5"
+            },
+            {
+              "q6": "q.property('frontline:shot') == 6"
+            },
+            {
+              "q7": "q.property('frontline:shot') == 7"
+            }
+          ]
+        },
+        "q0": {
+          "transitions": [
+            {
+              "f1": "q.property('frontline:shot') == 1"
+            },
+            {
+              "f2": "q.property('frontline:shot') == 2"
+            },
+            {
+              "f3": "q.property('frontline:shot') == 3"
+            },
+            {
+              "f4": "q.property('frontline:shot') == 4"
+            },
+            {
+              "f5": "q.property('frontline:shot') == 5"
+            },
+            {
+              "f6": "q.property('frontline:shot') == 6"
+            },
+            {
+              "f7": "q.property('frontline:shot') == 7"
+            }
+          ]
+        },
+        "f0": {
+          "animations": [
+            "fire"
+          ],
+          "transitions": [
+            {
+              "f1": "q.property('frontline:shot') == 1"
+            },
+            {
+              "f2": "q.property('frontline:shot') == 2"
+            },
+            {
+              "f3": "q.property('frontline:shot') == 3"
+            },
+            {
+              "f4": "q.property('frontline:shot') == 4"
+            },
+            {
+              "f5": "q.property('frontline:shot') == 5"
+            },
+            {
+              "f6": "q.property('frontline:shot') == 6"
+            },
+            {
+              "f7": "q.property('frontline:shot') == 7"
+            }
+          ]
+        },
+        "q1": {
+          "transitions": [
+            {
+              "f0": "q.property('frontline:shot') == 0"
+            },
+            {
+              "f2": "q.property('frontline:shot') == 2"
+            },
+            {
+              "f3": "q.property('frontline:shot') == 3"
+            },
+            {
+              "f4": "q.property('frontline:shot') == 4"
+            },
+            {
+              "f5": "q.property('frontline:shot') == 5"
+            },
+            {
+              "f6": "q.property('frontline:shot') == 6"
+            },
+            {
+              "f7": "q.property('frontline:shot') == 7"
+            }
+          ]
+        },
+        "f1": {
+          "animations": [
+            "fire"
+          ],
+          "transitions": [
+            {
+              "f0": "q.property('frontline:shot') == 0"
+            },
+            {
+              "f2": "q.property('frontline:shot') == 2"
+            },
+            {
+              "f3": "q.property('frontline:shot') == 3"
+            },
+            {
+              "f4": "q.property('frontline:shot') == 4"
+            },
+            {
+              "f5": "q.property('frontline:shot') == 5"
+            },
+            {
+              "f6": "q.property('frontline:shot') == 6"
+            },
+            {
+              "f7": "q.property('frontline:shot') == 7"
+            }
+          ]
+        },
+        "q2": {
+          "transitions": [
+            {
+              "f0": "q.property('frontline:shot') == 0"
+            },
+            {
+              "f1": "q.property('frontline:shot') == 1"
+            },
+            {
+              "f3": "q.property('frontline:shot') == 3"
+            },
+            {
+              "f4": "q.property('frontline:shot') == 4"
+            },
+            {
+              "f5": "q.property('frontline:shot') == 5"
+            },
+            {
+              "f6": "q.property('frontline:shot') == 6"
+            },
+            {
+              "f7": "q.property('frontline:shot') == 7"
+            }
+          ]
+        },
+        "f2": {
+          "animations": [
+            "fire"
+          ],
+          "transitions": [
+            {
+              "f0": "q.property('frontline:shot') == 0"
+            },
+            {
+              "f1": "q.property('frontline:shot') == 1"
+            },
+            {
+              "f3": "q.property('frontline:shot') == 3"
+            },
+            {
+              "f4": "q.property('frontline:shot') == 4"
+            },
+            {
+              "f5": "q.property('frontline:shot') == 5"
+            },
+            {
+              "f6": "q.property('frontline:shot') == 6"
+            },
+            {
+              "f7": "q.property('frontline:shot') == 7"
+            }
+          ]
+        },
+        "q3": {
+          "transitions": [
+            {
+              "f0": "q.property('frontline:shot') == 0"
+            },
+            {
+              "f1": "q.property('frontline:shot') == 1"
+            },
+            {
+              "f2": "q.property('frontline:shot') == 2"
+            },
+            {
+              "f4": "q.property('frontline:shot') == 4"
+            },
+            {
+              "f5": "q.property('frontline:shot') == 5"
+            },
+            {
+              "f6": "q.property('frontline:shot') == 6"
+            },
+            {
+              "f7": "q.property('frontline:shot') == 7"
+            }
+          ]
+        },
+        "f3": {
+          "animations": [
+            "fire"
+          ],
+          "transitions": [
+            {
+              "f0": "q.property('frontline:shot') == 0"
+            },
+            {
+              "f1": "q.property('frontline:shot') == 1"
+            },
+            {
+              "f2": "q.property('frontline:shot') == 2"
+            },
+            {
+              "f4": "q.property('frontline:shot') == 4"
+            },
+            {
+              "f5": "q.property('frontline:shot') == 5"
+            },
+            {
+              "f6": "q.property('frontline:shot') == 6"
+            },
+            {
+              "f7": "q.property('frontline:shot') == 7"
+            }
+          ]
+        },
+        "q4": {
+          "transitions": [
+            {
+              "f0": "q.property('frontline:shot') == 0"
+            },
+            {
+              "f1": "q.property('frontline:shot') == 1"
+            },
+            {
+              "f2": "q.property('frontline:shot') == 2"
+            },
+            {
+              "f3": "q.property('frontline:shot') == 3"
+            },
+            {
+              "f5": "q.property('frontline:shot') == 5"
+            },
+            {
+              "f6": "q.property('frontline:shot') == 6"
+            },
+            {
+              "f7": "q.property('frontline:shot') == 7"
+            }
+          ]
+        },
+        "f4": {
+          "animations": [
+            "fire"
+          ],
+          "transitions": [
+            {
+              "f0": "q.property('frontline:shot') == 0"
+            },
+            {
+              "f1": "q.property('frontline:shot') == 1"
+            },
+            {
+              "f2": "q.property('frontline:shot') == 2"
+            },
+            {
+              "f3": "q.property('frontline:shot') == 3"
+            },
+            {
+              "f5": "q.property('frontline:shot') == 5"
+            },
+            {
+              "f6": "q.property('frontline:shot') == 6"
+            },
+            {
+              "f7": "q.property('frontline:shot') == 7"
+            }
+          ]
+        },
+        "q5": {
+          "transitions": [
+            {
+              "f0": "q.property('frontline:shot') == 0"
+            },
+            {
+              "f1": "q.property('frontline:shot') == 1"
+            },
+            {
+              "f2": "q.property('frontline:shot') == 2"
+            },
+            {
+              "f3": "q.property('frontline:shot') == 3"
+            },
+            {
+              "f4": "q.property('frontline:shot') == 4"
+            },
+            {
+              "f6": "q.property('frontline:shot') == 6"
+            },
+            {
+              "f7": "q.property('frontline:shot') == 7"
+            }
+          ]
+        },
+        "f5": {
+          "animations": [
+            "fire"
+          ],
+          "transitions": [
+            {
+              "f0": "q.property('frontline:shot') == 0"
+            },
+            {
+              "f1": "q.property('frontline:shot') == 1"
+            },
+            {
+              "f2": "q.property('frontline:shot') == 2"
+            },
+            {
+              "f3": "q.property('frontline:shot') == 3"
+            },
+            {
+              "f4": "q.property('frontline:shot') == 4"
+            },
+            {
+              "f6": "q.property('frontline:shot') == 6"
+            },
+            {
+              "f7": "q.property('frontline:shot') == 7"
+            }
+          ]
+        },
+        "q6": {
+          "transitions": [
+            {
+              "f0": "q.property('frontline:shot') == 0"
+            },
+            {
+              "f1": "q.property('frontline:shot') == 1"
+            },
+            {
+              "f2": "q.property('frontline:shot') == 2"
+            },
+            {
+              "f3": "q.property('frontline:shot') == 3"
+            },
+            {
+              "f4": "q.property('frontline:shot') == 4"
+            },
+            {
+              "f5": "q.property('frontline:shot') == 5"
+            },
+            {
+              "f7": "q.property('frontline:shot') == 7"
+            }
+          ]
+        },
+        "f6": {
+          "animations": [
+            "fire"
+          ],
+          "transitions": [
+            {
+              "f0": "q.property('frontline:shot') == 0"
+            },
+            {
+              "f1": "q.property('frontline:shot') == 1"
+            },
+            {
+              "f2": "q.property('frontline:shot') == 2"
+            },
+            {
+              "f3": "q.property('frontline:shot') == 3"
+            },
+            {
+              "f4": "q.property('frontline:shot') == 4"
+            },
+            {
+              "f5": "q.property('frontline:shot') == 5"
+            },
+            {
+              "f7": "q.property('frontline:shot') == 7"
+            }
+          ]
+        },
+        "q7": {
+          "transitions": [
+            {
+              "f0": "q.property('frontline:shot') == 0"
+            },
+            {
+              "f1": "q.property('frontline:shot') == 1"
+            },
+            {
+              "f2": "q.property('frontline:shot') == 2"
+            },
+            {
+              "f3": "q.property('frontline:shot') == 3"
+            },
+            {
+              "f4": "q.property('frontline:shot') == 4"
+            },
+            {
+              "f5": "q.property('frontline:shot') == 5"
+            },
+            {
+              "f6": "q.property('frontline:shot') == 6"
+            }
+          ]
+        },
+        "f7": {
+          "animations": [
+            "fire"
+          ],
+          "transitions": [
+            {
+              "f0": "q.property('frontline:shot') == 0"
+            },
+            {
+              "f1": "q.property('frontline:shot') == 1"
+            },
+            {
+              "f2": "q.property('frontline:shot') == 2"
+            },
+            {
+              "f3": "q.property('frontline:shot') == 3"
+            },
+            {
+              "f4": "q.property('frontline:shot') == 4"
+            },
+            {
+              "f5": "q.property('frontline:shot') == 5"
+            },
+            {
+              "f6": "q.property('frontline:shot') == 6"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -16,7 +16,7 @@ import { GUN_DATA } from "./gundata.js";
 /**
  * A gun's stats (from tools/gen/defs.py through gundata.js).
  * @typedef {object} Gun
- * @property {string} key        short name (animations, cooldown category)
+ * @property {string} key        short name (animations)
  * @property {string} name
  * @property {string} caliber
  * @property {string} ammo       reserve ammunition item
@@ -38,11 +38,12 @@ import { GUN_DATA } from "./gundata.js";
  * @property {"rifle" | "pistol" | "launcher"} pose
  * @property {string} [projectile]  fires this entity instead of a bullet
  * @property {number} [power]       its launch speed
- * @property {Record<Action | "fire", number>} timing  ticks of each animated action
+ * @property {Record<Action | "fire" | "draw" | "inspect" | "mode" | "reload_empty", number>} timing  ticks of each animated action
  * @property {string[]} slots
  * @property {number} reload     ticks (timing.reload)
  */
-/** @typedef {"reload" | "jam" | "malfunction"} Action */
+/** @typedef {"reload" | "reload_empty" | "jam" | "malfunction"} Action */
+/** @typedef {"auto" | "burst" | "semi"} FireMode */
 
 /** @type {Record<string, Gun>} */
 export const GUNS = {};
@@ -56,14 +57,79 @@ const ZERO = { pistol: 25, rifle: 100, launcher: 50 };
 /** Ticks the trigger counts as held after a use (holding the button repeats the use every few ticks). */
 const TRIGGER_WINDOW = 5;
 
+// ------------------------------------------------------------------ telling the gun's model what to play
+
+const ACTIONS = /** @type {Record<string, number>} */ (GUN_DATA.actions);
+const SHOT_STATES = Number(GUN_DATA.shotStates);
+/** Per player: the action shown and the tick it ends (it is then set back to none). @type {Map<string, {act: number, until: number}>} */
+const shownAction = new Map();
+/** Per player: the shot counter the model watches. @type {Map<string, number>} */
+const shotCount = new Map();
+
+/** Sets a player property the gun's model reads (player properties reach every client). @param {import("@minecraft/server").Player} player @param {string} name @param {number} value */
+function prop(player, name, value) {
+  safe(() => player.setProperty(`${NS}:${name}`, value));
+}
+
 /**
- * Tells the gun's 3D model which animation to play: a cooldown of the action's length on the gun's own
- * category (the model reads q.cooldown_time). Also the hotbar shows the action's progress.
- * @param {import("@minecraft/server").Player} player @param {string} gunId @param {Action | "fire"} action
+ * Tells the gun's model which animation to play (frontline:act for the action's length; the fire animation through
+ * the frontline:shot counter, so every shot restarts it).
+ * @param {import("@minecraft/server").Player} player @param {string} gunId @param {Action | "fire" | "draw" | "inspect" | "mode"} action @param {number} [ticks]
  */
-export function animate(player, gunId, action) {
+export function animate(player, gunId, action, ticks) {
   const g = GUNS[gunId];
-  safe(() => player.startItemCooldown(`${NS}_${g.key}`, g.timing[action]));
+  if (action === "fire") {
+    const n = ((shotCount.get(player.id) ?? 0) + 1) % SHOT_STATES;
+    shotCount.set(player.id, n);
+    prop(player, "shot", n);
+    return;
+  }
+  const act = ACTIONS[action] ?? 0;
+  shownAction.set(player.id, { act, until: system.currentTick + (ticks ?? g.timing[action]) });
+  prop(player, "act", act);
+}
+
+/** Ends actions whose time is up (back to none, so the same action can play again). */
+function endActions() {
+  const now = system.currentTick;
+  for (const p of players()) {
+    const a = shownAction.get(p.id);
+    if (a && a.until <= now) {
+      shownAction.delete(p.id);
+      prop(p, "act", 0);
+    }
+  }
+}
+
+/** The action a player's gun is showing (draw, inspect...), if any. @param {import("@minecraft/server").Player} player */
+export function busyWith(player) {
+  const a = shownAction.get(player.id);
+  if (!a || a.until <= system.currentTick) return undefined;
+  return Object.keys(ACTIONS).find((k) => ACTIONS[k] === a.act);
+}
+
+/** The fire modes a gun offers, TaCZ-style: automatics switch between auto, 3-round burst and semi. @param {Gun} g @returns {FireMode[]} */
+export function modesOf(g) {
+  return g.mode === "auto" ? ["auto", "burst", "semi"] : ["semi"];
+}
+
+/** The fire mode a player has chosen for a gun. @param {import("@minecraft/server").Player} player @param {string} gunId @returns {FireMode} */
+export function fireMode(player, gunId) {
+  const modes = modesOf(GUNS[gunId]);
+  const v = safe(() => player.getDynamicProperty(`fl:mode:${gunId}`));
+  return typeof v === "string" && modes.includes(/** @type {FireMode} */ (v)) ? /** @type {FireMode} */ (v) : modes[0];
+}
+
+/** Switches to the gun's next fire mode (using the gun while sprinting). @param {import("@minecraft/server").Player} player @param {string} gunId */
+export function switchMode(player, gunId) {
+  const g = GUNS[gunId];
+  const modes = modesOf(g);
+  if (modes.length < 2) return;
+  const next = modes[(modes.indexOf(fireMode(player, gunId)) + 1) % modes.length];
+  safe(() => player.setDynamicProperty(`fl:mode:${gunId}`, next));
+  animate(player, gunId, "mode");
+  cue(player, `${NS}.click`, 0.9, 1.4);
+  notify(player, `§f${g.name} §e${next.toUpperCase()}`, 30);
 }
 
 /** @type {Record<string, string[]>} */
@@ -86,6 +152,9 @@ for (const [key, g] of Object.entries(GUNS)) POSE_IDS[g.pose].push(key);
  * @property {number} attRefresh
  * @property {boolean} nv        night vision given by a scope
  * @property {number} warned     tick of the last "stopped" warning
+ * @property {number} burst      rounds left in a burst
+ * @property {string} held       the gun in hand last tick (to play the draw)
+ * @property {number} modeAt     tick of the last fire-mode switch
  */
 /** @type {Map<string, State>} */
 const states = new Map();
@@ -93,7 +162,7 @@ const states = new Map();
 function stateOf(player) {
   let s = states.get(player.id);
   if (!s) {
-    s = { next: 0, trigger: 0, firing: false, acc: 0, bloom: 0, owed: 0, lastShot: -100, attKey: "", attShown: [], attRefresh: 0, nv: false, warned: -100 };
+    s = { next: 0, trigger: 0, firing: false, acc: 0, bloom: 0, owed: 0, lastShot: -100, attKey: "", attShown: [], attRefresh: 0, nv: false, warned: -100, burst: 0, held: "", modeAt: -100 };
     states.set(player.id, s);
   }
   return s;
@@ -156,9 +225,11 @@ export function startReload(player, gun) {
     return;
   }
   stateOf(player).firing = false;
-  const ticks = Math.max(8, Math.round(g.reload * modifiers(heldItem(player)).reload));
-  reloading.set(player.id, { gun, done: system.currentTick + ticks, kind: "reload" });
-  animate(player, gun, "reload");
+  // TaCZ-style: a tactical reload while rounds remain; an empty reload (longer: the bolt or slide is released) when dry
+  const kind = magOf(player, gun) > 0 ? "reload" : "reload_empty";
+  const ticks = Math.max(8, Math.round(g.timing[kind] * modifiers(heldItem(player)).reload));
+  reloading.set(player.id, { gun, done: system.currentTick + ticks, kind });
+  animate(player, gun, kind, ticks);
   playerMotion(player, "reload");
   sound(player.dimension, `${NS}.reload`, player.location, 0.9, 30 / g.reload + 0.4);
 }
@@ -357,6 +428,20 @@ export function pullTrigger(player, gunId) {
   const now = system.currentTick;
   const st = stateOf(player);
   if (reloading.has(player.id)) return;
+  // TaCZ: no firing while sprinting (the gun is lowered); using the gun then switches its fire mode
+  if (safe(() => player.isSprinting)) {
+    if (now - st.modeAt > 8) {
+      st.modeAt = now;
+      switchMode(player, gunId);
+    }
+    return;
+  }
+  const busy = busyWith(player);
+  if (busy === "draw" || busy === "mode") return;
+  if (busy === "inspect") {  // firing cuts an inspection short
+    shownAction.delete(player.id);
+    prop(player, "act", 0);
+  }
   const stuck = stoppage(player, gunId);
   if (stuck) {
     if (now - st.warned > 6) {
@@ -366,12 +451,15 @@ export function pullTrigger(player, gunId) {
     }
     return;
   }
-  if (g.mode === "auto") {
+  const mode = fireMode(player, gunId);
+  if (g.mode === "auto" && mode !== "semi") {
     st.trigger = now + TRIGGER_WINDOW;
     if (!st.firing && st.next <= now) {
       st.firing = true;
       st.acc = 0;
+      st.burst = mode === "burst" ? 3 : 0;
       if (!shoot(player, gunId)) st.firing = false;
+      else if (st.burst) st.burst--;
       st.next = now + 1;
     }
     return;
@@ -393,14 +481,24 @@ function autoFire() {
     if (st.firing) {
       const gunId = heldItem(p)?.typeId;
       const g = gunId ? GUNS[gunId] : undefined;
-      if (!g || !gunId || g.mode !== "auto" || now > st.trigger) {
+      const bursting = st.burst > 0;
+      if (!g || !gunId || g.mode !== "auto" || (now > st.trigger && !bursting) || safe(() => p.isSprinting)) {
         st.firing = false;
+        st.burst = 0;
       } else {
         st.acc += 1;
         const interval = 1200 / g.rpm;
         while (st.firing && st.acc >= interval) {
           st.acc -= interval;
           if (!shoot(p, gunId)) st.firing = false;
+          else if (bursting && --st.burst <= 0) {  // the burst is over: a pause before the next
+            st.firing = false;
+            st.next = now + Math.ceil(interval * 3);
+          }
+        }
+        if (fireMode(p, gunId) === "burst" && !bursting && st.firing) {
+          st.firing = false;  // a burst finished on the trigger window
+          st.next = now + Math.ceil(interval * 3);
         }
       }
     }
@@ -459,25 +557,22 @@ function aimPoint(player, max) {
   return { eye, look, d, hit: Boolean(hit || first) };
 }
 
-/** Keeps the gun in hand showing its fitted attachments: their cooldown categories run while it is held. Also the
- * scope's zoom and night vision while aiming. @param {import("@minecraft/server").Player} player @param {import("@minecraft/server").ItemStack | undefined} item @param {State} st */
+const SLOT_NAMES = /** @type {string[]} */ (GUN_DATA.slots);
+
+/** Keeps the gun in hand showing its fitted attachments: one player property per slot holds the fitted attachment's
+ * index in its slot (0 = none), which the gun's model reads; everyone sees them.
+ * @param {import("@minecraft/server").Player} player @param {import("@minecraft/server").ItemStack | undefined} item @param {State} st */
 function syncAttachments(player, item, st) {
   const gun = item && GUNS[item.typeId] ? item : undefined;
-  const ids = gun ? Object.values(fitted(gun)).filter((a) => a && attachment(a)).map(String).sort() : [];
-  const now = system.currentTick;
-  const key = `${gun?.typeId ?? ""}|${ids.join(",")}`;
-  if (key !== st.attKey) {
-    for (const old of st.attShown) {
-      if (!ids.includes(old)) safe(() => player.startItemCooldown(attachment(old)?.category ?? "", 1));
-    }
-    st.attKey = key;
-    st.attShown = ids;
-    st.attRefresh = 0;
-  }
-  if (ids.length && now >= st.attRefresh) {
-    for (const a of ids) safe(() => player.startItemCooldown(attachment(a)?.category ?? "", 60));
-    st.attRefresh = now + 40;
-  }
+  const on = gun ? fitted(gun) : {};
+  const values = SLOT_NAMES.map((slot) => {
+    const attId = /** @type {Record<string, string | undefined>} */ (on)[slot];
+    return attId ? attachment(attId)?.index ?? 0 : 0;
+  });
+  const key = values.join(",");
+  if (key === st.attKey && system.currentTick % 100 !== 0) return;
+  st.attKey = key;
+  SLOT_NAMES.forEach((slot, i) => prop(player, `a_${slot}`, values[i]));
 }
 
 /** Scopes, night vision, lasers and flashlights for one player. @param {import("@minecraft/server").Player} player @param {State} st @param {number} n */
@@ -547,6 +642,25 @@ export function tickPlayer(player, held) {
   checkReload(player, held);
 }
 
+/** Every tick: the draw when a gun comes to hand, and inspecting it (jump while crouched). @param {import("@minecraft/server").Player} player */
+function handling(player) {
+  const st = stateOf(player);
+  const held = heldItem(player)?.typeId ?? "";
+  if (held !== st.held) {
+    st.held = held;
+    st.firing = false;
+    if (GUNS[held]) animate(player, held, "draw");
+    else if (shownAction.has(player.id)) {
+      shownAction.delete(player.id);
+      prop(player, "act", 0);
+    }
+  }
+  if (!GUNS[held] || reloading.has(player.id) || busyWith(player)) return;
+  if (safe(() => player.isSneaking) && safe(() => player.isJumping) && system.currentTick - st.lastShot > 10) {
+    animate(player, held, "inspect");
+  }
+}
+
 const MODE_LABEL = { auto: "AUTO", semi: "SEMI", pump: "PUMP", bolt: "BOLT", launcher: "" };
 
 /** The ammo readout for the HUD. @param {import("@minecraft/server").Player} player @param {string} held */
@@ -555,10 +669,10 @@ export function ammoText(player, held) {
   if (!g) return "";
   const r = reloading.get(player.id);
   if (r) {
-    const total = r.kind === "reload" ? Math.max(8, Math.round(g.reload * modifiers(heldItem(player)).reload)) : g.timing[r.kind];
+    const total = r.kind === "reload" || r.kind === "reload_empty" ? Math.max(8, Math.round(g.timing[r.kind] * modifiers(heldItem(player)).reload)) : g.timing[r.kind];
     const pct = 1 - (r.done - system.currentTick) / total;
     const bars = Math.round(Math.max(0, Math.min(1, pct)) * 10);
-    const what = r.kind === "reload" ? "RELOADING" : r.kind === "jam" ? "CLEARING JAM" : "CLEARING MALFUNCTION";
+    const what = r.kind === "reload" || r.kind === "reload_empty" ? "RELOADING" : r.kind === "jam" ? "CLEARING JAM" : "CLEARING MALFUNCTION";
     return `§f${g.name} §6${what} §a${"|".repeat(bars)}§8${"|".repeat(10 - bars)}`;
   }
   const stuck = stoppage(player, held);
@@ -567,8 +681,8 @@ export function ammoText(player, held) {
   const size = magSize(player, held);
   const reserve = reserveOf(player, held);
   const magColor = mag === 0 ? "§c" : mag <= size / 4 ? "§6" : "§f";
-  const mode = MODE_LABEL[g.mode];
-  return `§f${g.name} §8${g.caliber}${mode ? ` ${mode}` : ""} ${magColor}${mag}§7/${size} §8| §7${isCreative(player) ? "∞" : reserve}`;
+  const mode = g.mode === "auto" || g.mode === "semi" ? fireMode(player, held).toUpperCase() : MODE_LABEL[g.mode];
+  return `§f${g.name} §8${g.caliber}${mode ? ` §e${mode}` : ""} ${magColor}${mag}§7/${size} §8| §7${isCreative(player) ? "∞" : reserve}`;
 }
 
 // ------------------------------------------------------------------ AI soldiers' shots
@@ -640,6 +754,10 @@ export function init() {
 
   system.runInterval(finishReloads, 1);
   system.runInterval(autoFire, 1);
+  system.runInterval(endActions, 1);
+  system.runInterval(() => {
+    for (const p of players()) safe(() => handling(p));
+  }, 1);
   let n = 0;
   system.runInterval(() => {
     n++;

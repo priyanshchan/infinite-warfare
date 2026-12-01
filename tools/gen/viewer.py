@@ -194,7 +194,7 @@ def first_person(model, hold, size=(480, 300), fov=70.0, extra=None):
     anim = dict(FIRST_PERSON_ARM)
     anim.update(hold_anim(hold, "first"))
     anim.update(extra or {})
-    draw(canvas, project, model, anim, show=("rightArm",))
+    draw(canvas, project, model, anim, show=())  # the game hides the arm while an item is held
     img = canvas.image()
     d = ImageDraw.Draw(img)
     d.line([(size[0] / 2 - 6, size[1] / 2), (size[0] / 2 + 6, size[1] / 2)], fill=(255, 255, 255))
@@ -286,8 +286,11 @@ def sample(anim, t):
 def frames(key, action, times, view="first"):
     """Renders a held gun at several moments of one of its animations (first or third person)."""
     import gunanims
-    from held import ALL
-    g = ALL[key]().finish()
+    from held import build_gun
+    g = build_gun(key)
+    for b in g.model.bones:  # attachments stay hidden until fitted
+        if b.name.startswith("a_"):
+            b.cubes = []
     a = gunanims.build(key)[action].json()
     imgs = []
     for t in times:

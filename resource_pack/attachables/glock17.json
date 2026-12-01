@@ -17,8 +17,19 @@
       "animations": {
         "first": "animation.frontline.hold.pistol.first_person",
         "third": "animation.frontline.hold.pistol.third_person",
+        "hide_hands": "animation.frontline.vm.hide_hands",
+        "bob": "animation.frontline.vm.bob",
+        "stance": "controller.animation.frontline.vm.stance",
+        "ads": "animation.frontline.vm.glock17.ads",
+        "sprint": "animation.frontline.vm.glock17.sprint",
+        "actions": "controller.animation.frontline.gun.actions",
+        "shots": "controller.animation.frontline.gun.fire",
+        "draw": "animation.frontline.gun.glock17.draw",
+        "inspect": "animation.frontline.gun.glock17.inspect",
+        "mode": "animation.frontline.gun.glock17.mode",
         "fire": "animation.frontline.gun.glock17.fire",
         "reload": "animation.frontline.gun.glock17.reload",
+        "reload_empty": "animation.frontline.gun.glock17.reload_empty",
         "jam": "animation.frontline.gun.glock17.jam",
         "malfunction": "animation.frontline.gun.glock17.malfunction",
         "attachments": "animation.frontline.gun.glock17.attachments"
@@ -32,17 +43,16 @@
             "third": "!c.is_first_person"
           },
           {
-            "fire": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 0.15) < 0.026"
+            "hide_hands": "!c.is_first_person"
           },
           {
-            "reload": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 1.50) < 0.026"
+            "bob": "c.is_first_person"
           },
           {
-            "jam": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 1.10) < 0.026"
+            "stance": "c.is_first_person"
           },
-          {
-            "malfunction": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 2.40) < 0.026"
-          },
+          "actions",
+          "shots",
           "attachments"
         ]
       },

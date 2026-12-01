@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.4.0: TaCZ-style gunplay
+
+- **First-person arms** on every gun: gloved hands and sleeves, the support hand on the handguard, pump or front grip.
+- **Aim down sights** by crouching: the gun slides to your eye with the iron sights, factory scope or fitted optic on the crosshair
+  (worked out per optic); blended in and out.
+- **Sprint pose** (lowered and canted; no firing while sprinting), **breathing sway** and **walk bob**, damped while aiming.
+- **New actions** with the hands doing the work:
+  - draw on taking a gun in hand
+  - tactical reload and empty reload (the support hand fetches the magazine and racks the charging handle or slide)
+  - inspect (jump while crouched) and fire-mode switch
+  - reworked fire, jam and malfunction animations
+- **Fire modes:** AUTO, 3-round BURST and SEMI for automatics; switch by using the gun while sprinting.
+- **Animations and attachments now use player properties** instead of item cooldowns, so they work reliably and other players see your
+  reloads and attachments. The add-on now includes the game's player definition (with the properties added): it needs Minecraft
+  1.26.30 or newer.
+- Fixes from the content log: held models load (models/entity), no duplicate locators, 3x3 recipes, no empty animation or sound entries.
+
 ## 1.3.0: money, the Armory, fallen soldiers
 
 - **Ten guns rebuilt in higher detail** (240 to 380 parts, the Desert Eagle 163 and the P90 209): MP5A3, UMP45, Desert Eagle, P90,

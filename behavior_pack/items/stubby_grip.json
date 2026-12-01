@@ -17,10 +17,6 @@
         "value": "item.frontline.stubby_grip.name"
       },
       "minecraft:max_stack_size": 16,
-      "minecraft:cooldown": {
-        "category": "frontline_att_stubby_grip",
-        "duration": 0.05
-      },
       "minecraft:can_destroy_in_creative": false
     }
   }

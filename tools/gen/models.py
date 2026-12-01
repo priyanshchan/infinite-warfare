@@ -161,7 +161,7 @@ def soldier_gun(name):
 def gun_cubes(g):
     """Every box of a held model (all its bones below `item`), in model space: the parts carry no rotation of
     their own at rest, so the boxes can be gathered into one bone."""
-    skeleton = {b[0] for b in H.SKELETON} | {"item"}
+    skeleton = {b[0] for b in H.SKELETON} | {"item", "ads", "sway"}
     return [c for b in g.model.bones if b.name not in skeleton for c in b.cubes]
 
 

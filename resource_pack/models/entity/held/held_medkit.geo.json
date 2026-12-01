@@ -25,8 +25,26 @@
           ]
         },
         {
-          "name": "gun",
+          "name": "ads",
           "parent": "item",
+          "pivot": [
+            -6,
+            13.5,
+            0
+          ]
+        },
+        {
+          "name": "sway",
+          "parent": "ads",
+          "pivot": [
+            -6,
+            13.5,
+            0
+          ]
+        },
+        {
+          "name": "gun",
+          "parent": "sway",
           "pivot": [
             -6,
             13.5,

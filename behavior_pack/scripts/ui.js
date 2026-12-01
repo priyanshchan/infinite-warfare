@@ -225,10 +225,13 @@ async function record(player) {
 
 const MANUAL = {
   "Controls": [
-    "§lGuns§r: use (right-click / hold-tap) to fire. Hold it down for automatic fire; pistols, the SVD, the shotgun and the AWM fire once per press.",
+    "§lGuns§r: use (right-click / hold-tap) to fire. Hold it down for automatic fire; pistols, the SVD, the shotgun and the AWM fire once per press. Taking a gun in hand draws it first.",
+    "§lFire mode§r: use the gun while sprinting to switch between AUTO, 3-round BURST and SEMI (you cannot fire while sprinting: the gun is lowered).",
+    "§lInspect§r: jump while crouched to look your gun over.",
     "§lReload§r: automatic when empty, or double-tap crouch. Your gun's own reload plays: magazine out, a fresh one in, the bolt or slide racked.",
     "§lJams§r: now and then a gun stops. JAMMED: double-tap crouch to tap and rack it (one round lost). MALFUNCTION: double-tap crouch to strip the magazine, rack and reload (two rounds lost). Turn them off in Settings.",
-    "§lAim§r: crouch to aim (much tighter spread, less recoil, scopes zoom). Sprinting and jumping spread your shots.",
+    "§lAim down sights§r: crouch. The gun comes up to your eye with its sight (or fitted optic) on the crosshair: much tighter spread, less recoil, scopes zoom. Sprinting and jumping spread your shots.",
+    "§lReload§r: a tactical reload while rounds remain; an empty reload (bolt or slide released) when the magazine is dry.",
     "§lHeadshots§r deal extra damage; sniper headshots kill almost anything.",
     "Spare ammo is an item in your inventory; each gun shows magazine | reserve on the HUD.",
   ],

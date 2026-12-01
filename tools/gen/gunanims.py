@@ -1,46 +1,46 @@
-"""The guns' own animations: firing (recoil, bolt or slide), reloading, clearing a jam and clearing a
-malfunction, for every gun, in both first and third person.
+"""The guns' animations, in the manner of TaCZ: draw, fire, tactical and empty reloads, inspect, fire-mode switch,
+jam and malfunction clearing, with the first-person hands doing the work (the support hand fetches the magazine,
+racks the charging handle or slide, the shooting hand works a bolt).
 
-How they are triggered: an attachable cannot see script state, but it can read the cooldown of the item
-in the hand. Every gun item has a cooldown category of its own, and the script starts a cooldown of a
-length that says which action is under way (TIMING, in ticks; each length is unique per gun). The
-attachable plays the animation whose length matches `q.cooldown_time`, at the time the cooldown has run
-(`anim_time_update`), so the animation follows the script's timing exactly.
+How they are triggered: the scripts set two player properties that every client can read.
+    frontline:act    the action under way: 0 none, 1 draw, 2 reload, 3 empty reload, 4 inspect, 5 jam, 6 malfunction,
+                     7 fire-mode switch (the scripts set it for the action's length, then back to 0)
+    frontline:shot   a counter (0-7) bumped by every shot
+The gun's controllers (shared by every gun) play the matching animation when `act` changes, and the fire animation
+whenever `shot` changes. Lengths are in TIMING (ticks); the scripts read them from gundata.js.
 
-Positions are in the gun's units (quarter pixels) in model space: forward is +Y, up is -Z.
+Positions are in the gun's units in model space: forward is +Y, up is -Z (so z > 0 moves down), x is the gun's left.
 Rotations: x tilts the muzzle (negative = muzzle up), y rolls the gun about the barrel, z yaws it.
 """
 from __future__ import annotations
 
-# Ticks of each action, per gun (the scripts read them from gundata.js). The four lengths of a gun differ by at
-# least a tick, so the model can tell them apart.
+ACTIONS = {"draw": 1, "reload": 2, "reload_empty": 3, "inspect": 4, "jam": 5, "malfunction": 6, "mode": 7}
+SHOT_STATES = 8
+
+# Ticks of each action, per gun (the scripts read them from gundata.js).
+_P = {"draw": 10, "inspect": 50, "jam": 22, "malfunction": 48, "mode": 8}
+_S = {"draw": 12, "inspect": 60, "jam": 26, "malfunction": 60, "mode": 10}
+_R = {"draw": 14, "inspect": 64, "jam": 28, "malfunction": 64, "mode": 10}
+_L = {"draw": 20, "inspect": 70, "jam": 30, "malfunction": 72, "mode": 10}
 TIMING = {
-    "glock17": {"fire": 3, "reload": 30, "jam": 22, "malfunction": 48},
-    "m1911": {"fire": 4, "reload": 34, "jam": 24, "malfunction": 52},
-    "mp5": {"fire": 2, "reload": 42, "jam": 26, "malfunction": 60},
-    "ump45": {"fire": 3, "reload": 40, "jam": 27, "malfunction": 61},
-    "m4a1": {"fire": 3, "reload": 46, "jam": 28, "malfunction": 64},
-    "ak47": {"fire": 4, "reload": 50, "jam": 29, "malfunction": 66},
-    "m249": {"fire": 2, "reload": 100, "jam": 30, "malfunction": 72},
-    "rem870": {"fire": 16, "reload": 72, "jam": 32, "malfunction": 58},
-    "awm": {"fire": 30, "reload": 70, "jam": 34, "malfunction": 76},
-    "svd": {"fire": 5, "reload": 54, "jam": 31, "malfunction": 68},
-    "carl_gustaf": {"fire": 8, "reload": 80, "jam": 36, "malfunction": 84},
-    "rpg7": {"fire": 8, "reload": 70, "jam": 37, "malfunction": 81},
-    "deagle": {"fire": 4, "reload": 36, "jam": 25, "malfunction": 54},
-    "p90": {"fire": 2, "reload": 52, "jam": 26, "malfunction": 62},
-    "scar_h": {"fire": 4, "reload": 48, "jam": 29, "malfunction": 65},
-    "barrett": {"fire": 8, "reload": 64, "jam": 35, "malfunction": 78},
-    "pkm": {"fire": 2, "reload": 110, "jam": 31, "malfunction": 74},
+    "glock17": {**_P, "fire": 3, "reload": 30, "reload_empty": 36},
+    "m1911": {**_P, "fire": 4, "reload": 34, "reload_empty": 40},
+    "deagle": {**_P, "fire": 4, "reload": 36, "reload_empty": 44},
+    "mp5": {**_S, "fire": 2, "reload": 40, "reload_empty": 50},
+    "ump45": {**_S, "fire": 3, "reload": 40, "reload_empty": 50},
+    "p90": {**_S, "fire": 2, "reload": 52, "reload_empty": 60},
+    "m4a1": {**_R, "fire": 3, "reload": 44, "reload_empty": 54},
+    "ak47": {**_R, "fire": 4, "reload": 48, "reload_empty": 58},
+    "scar_h": {**_R, "fire": 4, "reload": 48, "reload_empty": 58},
+    "svd": {**_R, "draw": 16, "fire": 5, "reload": 52, "reload_empty": 62},
+    "m249": {**_L, "fire": 2, "reload": 100, "reload_empty": 110},
+    "pkm": {**_L, "fire": 2, "reload": 104, "reload_empty": 114},
+    "rem870": {**_R, "fire": 16, "reload": 72, "reload_empty": 84, "jam": 32, "malfunction": 58},
+    "awm": {**_R, "draw": 16, "fire": 30, "reload": 66, "reload_empty": 76, "jam": 34, "malfunction": 76},
+    "barrett": {**_L, "fire": 8, "reload": 64, "reload_empty": 76},
+    "carl_gustaf": {**_L, "fire": 8, "reload": 80, "reload_empty": 80, "jam": 36, "malfunction": 84},
+    "rpg7": {**_L, "fire": 8, "reload": 70, "reload_empty": 70, "jam": 37, "malfunction": 81},
 }
-
-SLOT = "'slot.weapon.mainhand', 0"
-ELAPSED = f"q.cooldown_time({SLOT}) - q.cooldown_time_remaining({SLOT})"
-
-
-def active(seconds):
-    """Molang: true while a cooldown of exactly this length is running on the held item."""
-    return f"q.cooldown_time_remaining({SLOT}) > 0.0 && math.abs(q.cooldown_time({SLOT}) - {seconds:.2f}) < 0.026"
 
 
 class Anim:
@@ -57,7 +57,6 @@ class Anim:
         return self
 
     def move(self, bone, channel, t0, t1, a, b):
-        """From value a at t0 to value b at t1."""
         self.key(bone, channel, t0, a).key(bone, channel, t1, b)
         return self
 
@@ -80,10 +79,21 @@ class Anim:
                 if self.length not in keys:
                     keys[self.length] = zero
                 bones[bone][channel] = {f"{t:.3f}".rstrip("0").rstrip(".") if t else "0.0": v for t, v in sorted(keys.items())}
-        return {"loop": False, "animation_length": self.length, "anim_time_update": ELAPSED, "bones": bones}
+        return {"loop": False, "animation_length": self.length, "bones": bones}
 
 
 # ------------------------------------------------------------------ building blocks
+
+ARMS = ("arm_l_yaw", "arm_r_yaw")
+
+
+def steady_arms(a, keys):
+    """Counter-turn the forearms against the gun's own turn (keys: [(t, rotation)]), so they keep reaching up from
+    the bottom of the view instead of swinging with the gun."""
+    for bone in ARMS:
+        for t, rot in keys:
+            a.key(bone, "rotation", t, tuple(-v for v in rot))
+
 
 def tilt(a, t_in, t_out, rot, pos=(0, 0, 0), settle=0.2):
     """Cant the gun towards the eye for the length of a manipulation, then bring it back."""
@@ -91,11 +101,11 @@ def tilt(a, t_in, t_out, rot, pos=(0, 0, 0), settle=0.2):
     a.key("gun", "rotation", t_in, rot)
     a.key("gun", "rotation", t_out, rot)
     a.rest("gun", "rotation", min(a.length, t_out + settle))
-    if any(pos):
-        a.rest("gun", "position", 0.0)
-        a.key("gun", "position", t_in, pos)
-        a.key("gun", "position", t_out, pos)
-        a.rest("gun", "position", min(a.length, t_out + settle))
+    steady_arms(a, [(0.0, (0, 0, 0)), (t_in, rot), (t_out, rot), (min(a.length, t_out + settle), (0, 0, 0))])
+    a.rest("gun", "position", 0.0)
+    a.key("gun", "position", t_in, pos)
+    a.key("gun", "position", t_out, pos)
+    a.rest("gun", "position", min(a.length, t_out + settle))
 
 
 def rack(a, bone, t, dist, back=0.1, hold=0.05, forward=0.08):
@@ -139,146 +149,259 @@ def recoil(a, kick, push, bone=None, travel=0.0):
         a.rest(bone, "position", min(a.length, 0.13))
 
 
+def delta(frm, to):
+    """Animation position that moves a bone from gun point `frm` to gun point `to` (both f, u, s)."""
+    return (to[2] - frm[2], to[0] - frm[0], -(to[1] - frm[1]))
+
+
+def hand_mag(a, pts, t_out, t_in, depth, hand="hand_l"):
+    """The support hand fetches the magazine: to it, down with it, away, back with a fresh one, seats it, back."""
+    d = delta(pts["support"], pts["mag"])
+    down = (d[0], d[1] - 4, d[2] + depth * 1.8)
+    a.rest(hand, "position", 0.0, max(0.0, t_out - 0.25))
+    a.key(hand, "position", t_out - 0.05, d)
+    a.key(hand, "position", t_out + 0.3, down)
+    a.key(hand, "position", t_out + 0.55, (down[0], down[1], down[2] + 20))
+    a.key(hand, "position", t_in - 0.55, (down[0], down[1], down[2] + 20))
+    a.key(hand, "position", t_in - 0.37, (d[0], d[1] - 2, d[2] + depth * 1.2))
+    a.key(hand, "position", t_in, (d[0], d[1], d[2] + 2))
+    a.key(hand, "position", t_in + 0.08, (d[0], d[1], d[2] - 1.5))
+    a.rest(hand, "position", t_in + 0.35)
+
+
+def hand_rack(a, pts, part, t, dist, hand="hand_l", back=0.1, hold=0.05, forward=0.08):
+    """A hand goes to a part (charging handle, slide, bolt), pulls it back with it and returns."""
+    home = pts["support"] if hand == "hand_l" else pts["grip"]
+    d = delta(home, pts[part])
+    a.rest(hand, "position", max(0.0, t - 0.3))
+    a.key(hand, "position", t, d)
+    a.key(hand, "position", t + back, (d[0], d[1] - dist, d[2]))
+    a.key(hand, "position", t + back + hold, (d[0], d[1] - dist, d[2]))
+    a.key(hand, "position", t + back + hold + forward, d)
+    a.rest(hand, "position", min(a.length, t + back + hold + forward + 0.25))
+
+
+def draw_anim(a, pistol=False):
+    """The gun rises into view from below (the sway layer, so the arms come with it)."""
+    a.key("sway", "rotation", 0.0, (40 if not pistol else 50, 0, -15))
+    a.key("sway", "position", 0.0, (0, -8, 26))
+    a.key("sway", "rotation", a.length * 0.7, (-4, 0, 2))
+    a.key("sway", "position", a.length * 0.7, (0, 1, -1))
+    a.rest("sway", "rotation", a.length)
+    a.rest("sway", "position", a.length)
+
+
+def inspect_anim(a, pts, family):
+    """Turn the gun to look along its side, roll it the other way, then back (the TaCZ flourish)."""
+    L = a.length
+    turns = [(0.0, (0, 0, 0)), (L * 0.18, (-8, -26, 20)), (L * 0.45, (-10, -30, 24)), (L * 0.6, (6, 22, -16)),
+             (L * 0.8, (5, 20, -14)), (L, (0, 0, 0))]
+    for t, rot in turns:
+        a.key("gun", "rotation", t, rot)
+    steady_arms(a, turns)
+    a.rest("gun", "position", 0.0)
+    a.key("gun", "position", L * 0.18, (2, -2, -4))
+    a.key("gun", "position", L * 0.6, (-2, -2, -3))
+    a.rest("gun", "position", L)
+    if family in ("ar", "lmg") and "mag" in pts:  # a press-check: tap the magazine
+        d = delta(pts["support"], pts["mag"])
+        a.rest("hand_l", "position", L * 0.62)
+        a.key("hand_l", "position", L * 0.7, d)
+        a.key("hand_l", "position", L * 0.74, (d[0], d[1], d[2] - 1.5))
+        a.rest("hand_l", "position", L * 0.86)
+
+
+def mode_anim(a):
+    """Thumb the selector: a quick roll towards the shooter and back."""
+    a.rest("gun", "rotation", 0.0)
+    a.key("gun", "rotation", a.length * 0.4, (-2, -12, 0))
+    a.rest("gun", "rotation", a.length)
+    a.rest("hand_r", "position", 0.0)
+    a.key("hand_r", "position", a.length * 0.4, (0, 1, -2))
+    a.rest("hand_r", "position", a.length)
+
+
 # ------------------------------------------------------------------ per gun
 
 def seconds(gun, action):
     return TIMING[gun][action] / 20
 
 
-def build(gun, family=None, bones=None):
-    """{action: Anim} for one gun. `family` is how the gun works (the model's `anim`: pistol, ar, lmg, pump,
-    bolt, launcher_rear, launcher_front); `bones` the model's bones (tracks for missing parts are left out)."""
+def build(gun, family=None, bones=None, pts=None):
+    """{action: Anim} for one gun. `family` is how the gun works (pistol, ar, lmg, pump, bolt, launcher_rear,
+    launcher_front); `bones` the model's bones; `pts` key points on the gun (grip, support, mag, parts)."""
     if family is None or bones is None:
-        import guns as G
-        g = G.GUNS[gun]()
-        family, bones = g.anim, set(g.bones)
+        import held as H
+        g = H.build_gun(gun)
+        family, bones, pts = g.anim, set(g.bones), points(g)
+    pts = pts or {}
     t = {k: seconds(gun, k) for k in TIMING[gun]}
     out = {}
     cant, lift = (-20, -50, -10), (0, 0, -12)  # rolled over and lifted: the magwell faces the eye
 
-    def mk(length):  # every animation of this gun knows its bones
+    def mk(length):
         return Anim(length, bones)
 
     lmg = family == "lmg"
     depth = -24 if gun == "p90" else 32  # the P90's magazine lies on top: it lifts off instead of dropping
+    handle = "charging_handle" if "charging_handle" in bones else ("bolt" if "bolt" in bones else None)
+
+    d = mk(t["draw"])
+    draw_anim(d, family == "pistol")
+    out["draw"] = d
+    i = mk(t["inspect"])
+    inspect_anim(i, pts, family)
+    out["inspect"] = i
+    m = mk(t["mode"])
+    mode_anim(m)
+    out["mode"] = m
+
     if family in ("ar", "lmg"):
-        handle = "charging_handle"
         fire = mk(t["fire"])
-        recoil(fire, {"m249": 3.5, "ak47": 5.5, "svd": 7.0, "mp5": 3.5}.get(gun, 4.5), 2.5, None if lmg else "bolt", 8)
-        if "bolt" not in bones and not lmg:  # AK and SVD: the carrier and its handle cycle
+        recoil(fire, {"m249": 3.5, "pkm": 3.8, "ak47": 5.5, "svd": 7.0, "mp5": 3.5, "barrett": 10.0, "scar_h": 6.0}.get(gun, 4.5),
+               2.5 if gun != "barrett" else 6, None if lmg or "bolt" not in bones else "bolt", 8)
+        if "bolt" not in bones and handle:  # carriers with a reciprocating handle (AK, SVD, SCAR)
             fire.rest(handle, "position", 0.0)
             fire.key(handle, "position", 0.04, (0, -8, 0))
             fire.rest(handle, "position", min(fire.length, 0.13))
         out["fire"] = fire
 
-        r = mk(t["reload"])
-        if lmg:
-            tilt(r, 0.35, 3.9, (-10, -40, -8), (0, 0, -10))
-            r.rest("cover", "rotation", 0.5)
-            r.key("cover", "rotation", 0.8, (-70, 0, 0))
-            r.key("cover", "rotation", 3.3, (-70, 0, 0))
-            r.rest("cover", "rotation", 3.55)
-            mag_swap(r, 1.0, 2.7, 30, (12, 0, 0))
-            rack(r, handle, 3.7, 12, 0.15, 0.1, 0.12)
-        else:
-            tilt(r, 0.25, t["reload"] - 0.45, cant, lift)
-            mag_swap(r, 0.3, min(1.35, t["reload"] - 1.0), depth, (8, 0, 0))
-            rack(r, handle, t["reload"] - 0.75, 10)
-            rack(r, "bolt", t["reload"] - 0.75, 8)
-        out["reload"] = r
+        for empty in (False, True):
+            r = mk(t["reload_empty" if empty else "reload"])
+            L = r.length
+            if lmg:
+                tilt(r, 0.35, L - 0.7, (-10, -40, -8), (0, 0, -10))
+                r.rest("cover", "rotation", 0.5)
+                r.key("cover", "rotation", 0.8, (-70, 0, 0))
+                r.key("cover", "rotation", L - 1.6, (-70, 0, 0))
+                r.rest("cover", "rotation", L - 1.35)
+                mag_swap(r, 1.0, L * 0.55, 30, (12, 0, 0))
+                hand_mag(r, pts, 1.0, L * 0.55, 30)
+                if empty and handle:
+                    rack(r, handle, L - 1.1, 12, 0.15, 0.1, 0.12)
+                    hand_rack(r, pts, "handle", L - 1.1, 12, back=0.15, hold=0.1, forward=0.12)
+            else:
+                tilt(r, 0.25, L - 0.45, cant, lift)
+                t_in = min(1.35, L * 0.55) if not empty else min(1.35, L * 0.48)
+                mag_swap(r, 0.3, t_in, depth, (8, 0, 0))
+                hand_mag(r, pts, 0.3, t_in, depth)
+                if empty and handle:  # the bolt was locked back: release it
+                    rack(r, handle, L - 0.75, 10)
+                    hand_rack(r, pts, "handle", L - 0.75, 10)
+                    if "bolt" in bones and handle != "bolt":
+                        rack(r, "bolt", L - 0.75, 8)
+            out["reload_empty" if empty else "reload"] = r
 
         j = mk(t["jam"])  # tap, rack, bang
         tilt(j, 0.15, t["jam"] - 0.3, (-10, -35, -6), (0, 0, -6))
         j.rest("mag", "position", 0.3)
         j.key("mag", "position", 0.36, (0, 0, -2))
         j.rest("mag", "position", 0.42)
-        rack(j, handle, 0.55, 12)
-        if not lmg:  # the LMG's bolt is hidden inside; only its handle shows
+        if handle:
+            rack(j, handle, 0.55, 12)
+            hand_rack(j, pts, "handle", 0.55, 12)
+        if not lmg and "bolt" in bones and handle != "bolt":
             rack(j, "bolt", 0.55, 8)
         out["jam"] = j
 
-        m = mk(t["malfunction"])  # double feed: lock back, strip the mag, rack three times, reload, rack
-        tilt(m, 0.2, t["malfunction"] - 0.35, cant, lift)
-        m.rest(handle, "position", 0.3)
-        m.key(handle, "position", 0.45, (0, -12, 0))
-        m.key(handle, "position", 0.6, (0, -12, 0))
-        m.rest(handle, "position", 0.7)
+        mf = mk(t["malfunction"])  # double feed: lock back, strip the mag, rack three times, reload, rack
+        L = mf.length
+        tilt(mf, 0.2, L - 0.35, cant, lift)
         if lmg:
-            m.rest("cover", "rotation", 0.7)
-            m.key("cover", "rotation", 0.95, (-70, 0, 0))
-            m.key("cover", "rotation", 2.6, (-70, 0, 0))
-            m.rest("cover", "rotation", 2.85)
-            mag_swap(m, 1.0, 2.3, 30, (12, 0, 0))
-            rack(m, handle, 2.95, 12)
+            mf.rest("cover", "rotation", 0.7)
+            mf.key("cover", "rotation", 0.95, (-70, 0, 0))
+            mf.key("cover", "rotation", L - 1.0, (-70, 0, 0))
+            mf.rest("cover", "rotation", L - 0.75)
+            mag_swap(mf, 1.0, L * 0.6, 30, (12, 0, 0))
+            hand_mag(mf, pts, 1.0, L * 0.6, 30)
         else:
-            mag_swap(m, 0.75, 2.15, depth, (8, 0, 0))
-            for i in range(3):
-                rack(m, handle, 1.15 + i * 0.28, 10, 0.08, 0.03, 0.07)
-                rack(m, "bolt", 1.15 + i * 0.28, 8, 0.08, 0.03, 0.07)
-            rack(m, handle, 2.4, 10)
-            rack(m, "bolt", 2.4, 8)
-        out["malfunction"] = m
+            mag_swap(mf, 0.75, L * 0.66, depth, (8, 0, 0))
+            hand_mag(mf, pts, 0.75, L * 0.66, depth)
+            if handle:
+                rack(mf, handle, L - 0.7, 10)
+                hand_rack(mf, pts, "handle", L - 0.7, 10)
+        out["malfunction"] = mf
 
     elif family == "pistol":
         fire = mk(t["fire"])
-        recoil(fire, 9 if gun == "m1911" else 7, 2, "slide", 7)
-        if "hammer" in bones:  # the hammer is thrown back by the slide and stays cocked
+        recoil(fire, {"m1911": 9, "deagle": 14}.get(gun, 7), 2 if gun != "deagle" else 3, "slide" if "slide" in bones else None, 7)
+        if "hammer" in bones:
             fire.rest("hammer", "rotation", 0.0)
             fire.key("hammer", "rotation", 0.04, (-20, 0, 0))
             fire.rest("hammer", "rotation", min(fire.length, 0.12))
         out["fire"] = fire
-        r = mk(t["reload"])
-        tilt(r, 0.15, t["reload"] - 0.25, (-15, -45, -10), (0, 0, -8))
-        r.key("slide", "position", 0.0, (0, -7, 0))  # empty: the slide was locked back
-        r.key("slide", "position", 1.05, (0, -7, 0))
-        r.rest("slide", "position", 1.12)
-        mag_swap(r, 0.12, 0.85, 26)
-        out["reload"] = r
+        for empty in (False, True):
+            r = mk(t["reload_empty" if empty else "reload"])
+            L = r.length
+            tilt(r, 0.15, L - 0.25, (-15, -45, -10), (0, 0, -8))
+            if empty and "slide" in bones:  # empty: the slide is locked back until the new magazine is in
+                r.key("slide", "position", 0.0, (0, -7, 0))
+                r.key("slide", "position", L - 0.45, (0, -7, 0))
+                r.rest("slide", "position", L - 0.38)
+            t_in = L * (0.55 if empty else 0.62)
+            mag_swap(r, 0.12, t_in, 26)
+            hand_mag(r, pts, 0.12, t_in, 26)
+            if empty and "slide" in pts:
+                hand_rack(r, pts, "slide", L - 0.5, 6, back=0.06, hold=0.02, forward=0.05)
+            out["reload_empty" if empty else "reload"] = r
         j = mk(t["jam"])
         tilt(j, 0.1, t["jam"] - 0.2, (-10, -35, -6), (0, 0, -5))
-        rack(j, "slide", 0.4, 7)
+        if "slide" in bones:
+            rack(j, "slide", 0.4, 7)
+            hand_rack(j, pts, "slide", 0.4, 7)
         out["jam"] = j
-        m = mk(t["malfunction"])
-        tilt(m, 0.15, t["malfunction"] - 0.25, (-15, -45, -10), (0, 0, -8))
-        m.rest("slide", "position", 0.25)
-        m.key("slide", "position", 0.4, (0, -7, 0))
-        m.key("slide", "position", 1.6, (0, -7, 0))
-        mag_swap(m, 0.45, 1.5, 26)
-        rack(m, "slide", 1.9, 7)
-        out["malfunction"] = m
+        mf = mk(t["malfunction"])
+        L = mf.length
+        tilt(mf, 0.15, L - 0.25, (-15, -45, -10), (0, 0, -8))
+        if "slide" in bones:
+            mf.rest("slide", "position", 0.25)
+            mf.key("slide", "position", 0.4, (0, -7, 0))
+            mf.key("slide", "position", L * 0.65, (0, -7, 0))
+        mag_swap(mf, 0.45, L * 0.62, 26)
+        hand_mag(mf, pts, 0.45, L * 0.62, 26)
+        if "slide" in bones:
+            rack(mf, "slide", L * 0.78, 7)
+        out["malfunction"] = mf
 
     elif family == "pump":
         fire = mk(t["fire"])
         recoil(fire, 12, 4)
-        rack(fire, "pump", 0.28, 11, 0.1, 0.06, 0.1)
+        rack(fire, "pump", 0.28, 11, 0.1, 0.06, 0.1)  # the support hand rides the pump
         out["fire"] = fire
-        r = mk(t["reload"])
-        tilt(r, 0.3, t["reload"] - 0.5, (-20, -80, -10), (0, 0, -12))
-        for i in range(4):
-            s0 = 0.45 + i * 0.6
-            r.rest("shell", "position", s0)
-            r.key("shell", "position", s0 + 0.02, (0, -2, 16))
-            r.key("shell", "position", s0 + 0.3, (0, -2, 8))
-            r.rest("shell", "position", s0 + 0.45)
-        rack(r, "pump", t["reload"] - 0.8, 11, 0.12, 0.06, 0.12)
-        out["reload"] = r
-        j = mk(t["jam"])  # short-stroked pump: slam it back and forward
+        for empty in (False, True):
+            r = mk(t["reload_empty" if empty else "reload"])
+            L = r.length
+            tilt(r, 0.3, L - 0.5, (-20, -80, -10), (0, 0, -12))
+            shells = 4
+            for k in range(shells):
+                s0 = 0.45 + k * ((L - 1.4 - (0.6 if empty else 0)) / shells)
+                r.rest("shell", "position", s0)
+                r.key("shell", "position", s0 + 0.02, (0, -2, 16))
+                r.key("shell", "position", s0 + 0.3, (0, -2, 8))
+                r.rest("shell", "position", s0 + 0.45)
+                # the shooting hand thumbs each shell into the loading port
+                r.rest("hand_r", "position", s0)
+                r.key("hand_r", "position", s0 + 0.15, (0, 6, 4))
+                r.rest("hand_r", "position", s0 + 0.4)
+            rack(r, "pump", L - 0.8, 11, 0.12, 0.06, 0.12)
+            out["reload_empty" if empty else "reload"] = r
+        j = mk(t["jam"])
         tilt(j, 0.12, t["jam"] - 0.25, (-10, -30, -6), (0, 0, -6))
         rack(j, "pump", 0.35, 11, 0.12, 0.1, 0.12)
         rack(j, "pump", 0.85, 11, 0.1, 0.05, 0.1)
         out["jam"] = j
-        m = mk(t["malfunction"])  # a shell stuck in the port: rack, clear it, reload one
-        tilt(m, 0.2, t["malfunction"] - 0.35, (-20, -80, -10), (0, 0, -12))
-        rack(m, "pump", 0.35, 11, 0.12, 0.6, 0.12)
-        m.rest("shell", "position", 0.4)
-        m.key("shell", "position", 0.6, (0, 2, -6))
-        m.key("shell", "position", 0.8, (0, 0, -16))
-        m.rest("shell", "position", 0.82)
-        m.key("shell", "position", 1.4, (0, -2, 16))
-        m.key("shell", "position", 1.7, (0, -2, 8))
-        m.rest("shell", "position", 1.9)
-        rack(m, "pump", 2.2, 11)
-        out["malfunction"] = m
+        mf = mk(t["malfunction"])
+        tilt(mf, 0.2, t["malfunction"] - 0.35, (-20, -80, -10), (0, 0, -12))
+        rack(mf, "pump", 0.35, 11, 0.12, 0.6, 0.12)
+        mf.rest("shell", "position", 0.4)
+        mf.key("shell", "position", 0.6, (0, 2, -6))
+        mf.key("shell", "position", 0.8, (0, 0, -16))
+        mf.rest("shell", "position", 0.82)
+        mf.key("shell", "position", 1.4, (0, -2, 16))
+        mf.key("shell", "position", 1.7, (0, -2, 8))
+        mf.rest("shell", "position", 1.9)
+        rack(mf, "pump", 2.2, 11)
+        out["malfunction"] = mf
 
     elif family == "bolt":
         def bolt_cycle(a, t0):
@@ -290,118 +413,199 @@ def build(gun, family=None, bones=None):
             a.rest("bolt", "position", t0 + 0.48)
             a.key("bolt", "rotation", t0 + 0.5, (0, -65, 0))
             a.rest("bolt", "rotation", t0 + 0.6)
+            # the shooting hand leaves the grip for the bolt knob and comes back
+            if "knob" in pts:
+                k = delta(pts["grip"], pts["knob"])
+                a.rest("hand_r", "position", t0 - 0.12)
+                a.key("hand_r", "position", t0, k)
+                a.key("hand_r", "position", t0 + 0.12, (k[0], k[1], k[2] - 3))
+                a.key("hand_r", "position", t0 + 0.28, (k[0], k[1] - 12, k[2] - 3))
+                a.key("hand_r", "position", t0 + 0.48, (k[0], k[1], k[2] - 3))
+                a.key("hand_r", "position", t0 + 0.6, k)
+                a.rest("hand_r", "position", t0 + 0.75)
 
         fire = mk(t["fire"])
         recoil(fire, 14, 5)
         bolt_cycle(fire, 0.4)
         out["fire"] = fire
-        r = mk(t["reload"])
-        tilt(r, 0.25, t["reload"] - 0.4, cant, lift)
-        r.rest("bolt", "rotation", 0.3)
-        r.key("bolt", "rotation", 0.42, (0, -65, 0))
-        r.key("bolt", "rotation", 2.4, (0, -65, 0))
-        r.rest("bolt", "rotation", 2.5)
-        r.rest("bolt", "position", 0.45)
-        r.key("bolt", "position", 0.6, (0, -12, 0))
-        r.key("bolt", "position", 2.2, (0, -12, 0))
-        r.rest("bolt", "position", 2.35)
-        mag_swap(r, 0.8, 1.9, 22)
-        out["reload"] = r
+        for empty in (False, True):
+            r = mk(t["reload_empty" if empty else "reload"])
+            L = r.length
+            tilt(r, 0.25, L - 0.4, cant, lift)
+            r.rest("bolt", "rotation", 0.3)
+            r.key("bolt", "rotation", 0.42, (0, -65, 0))
+            r.key("bolt", "rotation", L - 0.9, (0, -65, 0))
+            r.rest("bolt", "rotation", L - 0.8)
+            r.rest("bolt", "position", 0.45)
+            r.key("bolt", "position", 0.6, (0, -12, 0))
+            r.key("bolt", "position", L - 1.1, (0, -12, 0))
+            r.rest("bolt", "position", L - 0.95)
+            mag_swap(r, 0.8, L * 0.55, 22)
+            hand_mag(r, pts, 0.8, L * 0.55, 22)
+            out["reload_empty" if empty else "reload"] = r
         j = mk(t["jam"])
         tilt(j, 0.15, t["jam"] - 0.3, (-10, -35, -6), (0, 0, -6))
         bolt_cycle(j, 0.35)
         bolt_cycle(j, 0.95)
         out["jam"] = j
-        m = mk(t["malfunction"])
-        tilt(m, 0.2, t["malfunction"] - 0.35, cant, lift)
-        m.rest("bolt", "rotation", 0.3)
-        m.key("bolt", "rotation", 0.42, (0, -65, 0))
-        m.key("bolt", "rotation", 2.95, (0, -65, 0))
-        m.rest("bolt", "rotation", 3.05)
-        m.rest("bolt", "position", 0.45)
-        m.key("bolt", "position", 0.6, (0, -12, 0))
-        for i in range(3):
-            m.key("bolt", "position", 0.8 + i * 0.3, (0, -6, 0))
-            m.key("bolt", "position", 0.95 + i * 0.3, (0, -12, 0))
-        m.key("bolt", "position", 2.7, (0, -12, 0))
-        m.rest("bolt", "position", 2.85)
-        mag_swap(m, 1.0, 2.5, 22)
-        out["malfunction"] = m
+        mf = mk(t["malfunction"])
+        L = mf.length
+        tilt(mf, 0.2, L - 0.35, cant, lift)
+        mf.rest("bolt", "rotation", 0.3)
+        mf.key("bolt", "rotation", 0.42, (0, -65, 0))
+        mf.key("bolt", "rotation", L - 0.85, (0, -65, 0))
+        mf.rest("bolt", "rotation", L - 0.75)
+        mf.rest("bolt", "position", 0.45)
+        mf.key("bolt", "position", 0.6, (0, -12, 0))
+        mf.key("bolt", "position", L - 1.0, (0, -12, 0))
+        mf.rest("bolt", "position", L - 0.85)
+        mag_swap(mf, 1.0, L * 0.62, 22)
+        hand_mag(mf, pts, 1.0, L * 0.62, 22)
+        out["malfunction"] = mf
 
     elif family == "launcher_rear":  # Carl Gustaf: swing the venturi open, a round in from behind, close it
         fire = mk(t["fire"])
         recoil(fire, 7, 6)
         out["fire"] = fire
-        r = mk(t["reload"])
-        tilt(r, 0.3, t["reload"] - 0.5, (12, -20, -8), (0, 6, -4))
-        r.rest("breech", "rotation", 0.4)
-        r.key("breech", "rotation", 0.75, (0, 0, -95))
-        r.key("breech", "rotation", 3.0, (0, 0, -95))
-        r.rest("breech", "rotation", 3.35)
-        r.rest("rocket", "scale", 0.0, 0.8)
-        r.key("rocket", "scale", 0.85, (0, 0, 0))
-        r.key("rocket", "scale", 1.5, (0, 0, 0))
-        r.rest("rocket", "scale", 1.55)
-        r.rest("rocket", "position", 0.0, 0.8)
-        r.key("rocket", "position", 0.85, (0, -60, 0))
-        r.key("rocket", "position", 1.55, (0, -60, 0))
-        r.key("rocket", "position", 2.1, (0, -24, 0))
-        r.rest("rocket", "position", 2.6)
-        out["reload"] = r
-        for action, length in (("jam", t["jam"]), ("malfunction", t["malfunction"])):  # a misfire: open, re-seat, close
-            a = mk(length)
-            tilt(a, 0.3, length - 0.5, (10, -18, -6), (0, 5, -3))
+        for empty in (False, True):
+            r = mk(t["reload_empty" if empty else "reload"])
+            L = r.length
+            tilt(r, 0.3, L - 0.5, (12, -20, -8), (0, 6, -4))
+            r.rest("breech", "rotation", 0.4)
+            r.key("breech", "rotation", 0.75, (0, 0, -95))
+            r.key("breech", "rotation", L - 1.0, (0, 0, -95))
+            r.rest("breech", "rotation", L - 0.65)
+            r.rest("rocket", "scale", 0.0, 0.8)
+            r.key("rocket", "scale", 0.85, (0, 0, 0))
+            r.key("rocket", "scale", 1.5, (0, 0, 0))
+            r.rest("rocket", "scale", 1.55)
+            r.rest("rocket", "position", 0.0, 0.8)
+            r.key("rocket", "position", 0.85, (0, -60, 0))
+            r.key("rocket", "position", 1.55, (0, -60, 0))
+            r.key("rocket", "position", 2.1, (0, -24, 0))
+            r.rest("rocket", "position", 2.6)
+            # the support hand carries the round in from behind
+            back = delta(pts["support"], (-40, 22, 0))
+            r.rest("hand_l", "position", 0.6)
+            r.key("hand_l", "position", 0.9, (back[0], back[1], back[2] + 24))
+            r.key("hand_l", "position", 1.55, (back[0], back[1] - 20, back[2]))
+            r.key("hand_l", "position", 2.6, back)
+            r.rest("hand_l", "position", L - 0.5)
+            out["reload_empty" if empty else "reload"] = r
+        for action in ("jam", "malfunction"):
+            a = mk(t[action])
+            L = a.length
+            tilt(a, 0.3, L - 0.5, (10, -18, -6), (0, 5, -3))
             a.rest("breech", "rotation", 0.5)
             a.key("breech", "rotation", 0.8, (0, 0, -95))
-            a.key("breech", "rotation", length - 1.0, (0, 0, -95))
-            a.rest("breech", "rotation", length - 0.7)
+            a.key("breech", "rotation", L - 1.0, (0, 0, -95))
+            a.rest("breech", "rotation", L - 0.7)
             a.rest("rocket", "position", 0.9)
             a.key("rocket", "position", 1.2, (0, -14, 0))
-            a.key("rocket", "position", length - 1.4, (0, -14, 0))
-            a.rest("rocket", "position", length - 1.1)
+            a.key("rocket", "position", L - 1.4, (0, -14, 0))
+            a.rest("rocket", "position", L - 1.1)
             out[action] = a
 
-    elif family == "launcher_front":
+    elif family == "launcher_front":  # RPG-7: a new rocket pushed into the muzzle
         fire = mk(t["fire"])
         recoil(fire, 8, 5)
         out["fire"] = fire
-        r = mk(t["reload"])
-        tilt(r, 0.3, t["reload"] - 0.5, (10, -30, -10), (0, 8, -6))
-        r.rest("rocket", "scale", 0.0, 0.45)
-        r.key("rocket", "scale", 0.5, (0, 0, 0))
-        r.key("rocket", "scale", 1.35, (0, 0, 0))
-        r.rest("rocket", "scale", 1.4)
-        r.key("rocket", "position", 1.4, (0, 40, 6))
-        r.key("rocket", "position", 2.0, (0, 16, 0))
-        r.rest("rocket", "position", 2.5)
-        r.key("rocket", "position", 0.0, (0, 0, 0))
-        r.key("rocket", "position", 0.5, (0, 0, 0))
-        out["reload"] = r
-        for action, length in (("jam", t["jam"]), ("malfunction", t["malfunction"])):  # a misfire: wait, re-seat
-            a = mk(length)
-            tilt(a, 0.3, length - 0.5, (8, -25, -8), (0, 6, -4))
+        for empty in (False, True):
+            r = mk(t["reload_empty" if empty else "reload"])
+            L = r.length
+            tilt(r, 0.3, L - 0.5, (10, -30, -10), (0, 8, -6))
+            r.rest("rocket", "scale", 0.0, 0.45)
+            r.key("rocket", "scale", 0.5, (0, 0, 0))
+            r.key("rocket", "scale", 1.35, (0, 0, 0))
+            r.rest("rocket", "scale", 1.4)
+            r.key("rocket", "position", 0.0, (0, 0, 0))
+            r.key("rocket", "position", 0.5, (0, 0, 0))
+            r.key("rocket", "position", 1.4, (0, 40, 6))
+            r.key("rocket", "position", 2.0, (0, 16, 0))
+            r.rest("rocket", "position", 2.5)
+            front = delta(pts["support"], (44, 20, 0))
+            r.rest("hand_l", "position", 0.4)
+            r.key("hand_l", "position", 0.8, (front[0], front[1], front[2] + 24))
+            r.key("hand_l", "position", 1.4, (front[0], front[1] + 40, front[2] + 6))
+            r.key("hand_l", "position", 2.0, (front[0], front[1] + 16, front[2]))
+            r.key("hand_l", "position", 2.5, front)
+            r.rest("hand_l", "position", L - 0.5)
+            out["reload_empty" if empty else "reload"] = r
+        for action in ("jam", "malfunction"):
+            a = mk(t[action])
+            L = a.length
+            tilt(a, 0.3, L - 0.5, (8, -25, -8), (0, 6, -4))
             a.rest("rocket", "position", 0.6)
             a.key("rocket", "position", 0.9, (0, 10, 0))
-            a.key("rocket", "position", length * 0.6, (0, 10, 0))
-            a.rest("rocket", "position", length * 0.6 + 0.3)
+            a.key("rocket", "position", L * 0.6, (0, 10, 0))
+            a.rest("rocket", "position", L * 0.6 + 0.3)
             out[action] = a
     return out
 
 
-def attachable_animations(ns, models=None):
-    """Animation JSON for every gun: {name: animation} and, per gun, the animate entries. `models` maps each gun
-    to its built model (for its animation family and bones)."""
-    anims, animate = {}, {}
+def points(g):
+    """Key points of a held gun (f, u, s): grip, support hand, magazine bottom, charging handle, slide, bolt knob."""
+    from kit import GRIP
+
+    def gf(p):
+        return (p[1] - GRIP[1], GRIP[2] - p[2], p[0] - GRIP[0])
+
+    pts = {"grip": (-1.0, -3.0, 0.0)}
+    if "hand_l" in g.bones:
+        pts["support"] = gf(g.bones["hand_l"].pivot)
+    else:
+        pts["support"] = (30.0, 6.0, 0.0)
+    mag = [c for b in g.model.bones if b.name == "def_mag" for c in b.cubes if getattr(c, "ext", None)]
+    if mag:
+        pts["mag"] = (sum((c.ext[0] + c.ext[1]) / 2 for c in mag) / len(mag), min(c.ext[2] for c in mag) + 1, 0.0)
+    else:
+        pts["mag"] = (pts["support"][0] - 20, pts["support"][1] - 6, 0.0)
+    for part, key in (("charging_handle", "handle"), ("slide", "slide"), ("bolt", "knob")):
+        if part in g.bones:
+            p = gf(g.bones[part].pivot)
+            pts[key] = p if part != "slide" else (p[0] - 8, p[1] + 2, p[2])
+    if "handle" not in pts and "bolt" in g.bones:
+        pts["handle"] = gf(g.bones["bolt"].pivot)
+    if "knob" in pts:
+        k = pts["knob"]
+        pts["knob"] = (k[0] + 2, k[1], k[2] - 8)  # the knob stands out to the right
+    return pts
+
+
+# ------------------------------------------------------------------ controllers and wiring
+
+def controllers(ns):
+    """The controllers every gun shares: actions (from frontline:act) and fire (from frontline:shot)."""
+    act = f"q.property('{ns}:act')"
+    shot = f"q.property('{ns}:shot')"
+    states = {"idle": {"transitions": [{name: f"{act} == {v}"} for name, v in ACTIONS.items()]}}
+    for name, v in ACTIONS.items():
+        states[name] = {"animations": [name],
+                        "transitions": [{"idle": f"{act} == 0"}] + [{o: f"{act} == {ov}"} for o, ov in ACTIONS.items() if o != name],
+                        "blend_transition": 0.12}
+    fire_states = {"default": {"transitions": [{f"q{k}": f"{shot} == {k}"} for k in range(SHOT_STATES)]}}
+    for k in range(SHOT_STATES):
+        others = [{f"f{j}": f"{shot} == {j}"} for j in range(SHOT_STATES) if j != k]
+        fire_states[f"q{k}"] = {"transitions": others}
+        fire_states[f"f{k}"] = {"animations": ["fire"], "transitions": others}
+    return {
+        f"controller.animation.{ns}.gun.actions": {"initial_state": "idle", "states": states},
+        f"controller.animation.{ns}.gun.fire": {"initial_state": "default", "states": fire_states},
+    }
+
+
+def attachable_animations(ns, models):
+    """Animation JSON for every gun: {name: animation} and, per gun, {short name: animation name}."""
+    anims, names = {}, {}
     for gun in TIMING:
-        entries = []
-        g = models[gun] if models else None
-        built = build(gun, g.anim, set(g.bones)) if g else build(gun)
+        g = models[gun]
+        built = build(gun, g.anim, set(g.bones), points(g))
+        names[gun] = {}
         for action, a in built.items():
             name = f"animation.{ns}.gun.{gun}.{action}"
             anims[name] = a.json()
-            entries.append((action, name, active(seconds(gun, action))))
-        animate[gun] = entries
-    return anims, animate
+            names[gun][action] = name
+    return anims, names
 
 
 def player_animations(ns):

@@ -17,8 +17,19 @@
       "animations": {
         "first": "animation.frontline.hold.rifle.first_person",
         "third": "animation.frontline.hold.rifle.third_person",
+        "hide_hands": "animation.frontline.vm.hide_hands",
+        "bob": "animation.frontline.vm.bob",
+        "stance": "controller.animation.frontline.vm.stance",
+        "ads": "animation.frontline.vm.svd.ads",
+        "sprint": "animation.frontline.vm.svd.sprint",
+        "actions": "controller.animation.frontline.gun.actions",
+        "shots": "controller.animation.frontline.gun.fire",
+        "draw": "animation.frontline.gun.svd.draw",
+        "inspect": "animation.frontline.gun.svd.inspect",
+        "mode": "animation.frontline.gun.svd.mode",
         "fire": "animation.frontline.gun.svd.fire",
         "reload": "animation.frontline.gun.svd.reload",
+        "reload_empty": "animation.frontline.gun.svd.reload_empty",
         "jam": "animation.frontline.gun.svd.jam",
         "malfunction": "animation.frontline.gun.svd.malfunction",
         "attachments": "animation.frontline.gun.svd.attachments"
@@ -32,17 +43,16 @@
             "third": "!c.is_first_person"
           },
           {
-            "fire": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 0.25) < 0.026"
+            "hide_hands": "!c.is_first_person"
           },
           {
-            "reload": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 2.70) < 0.026"
+            "bob": "c.is_first_person"
           },
           {
-            "jam": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 1.55) < 0.026"
+            "stance": "c.is_first_person"
           },
-          {
-            "malfunction": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 3.40) < 0.026"
-          },
+          "actions",
+          "shots",
           "attachments"
         ]
       },

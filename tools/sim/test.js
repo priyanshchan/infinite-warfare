@@ -65,7 +65,7 @@ const body = { x: 0, y: -0.07, z: 1 };
 const bl = Math.hypot(body.x, body.y, body.z);
 alice.view = { x: body.x / bl, y: body.y / bl, z: body.z / bl }; // aim at the chest
 const foe = world.getDimension("minecraft:overworld").spawnEntity("frontline:redfang_fighter", { x: 0.5, y: 64, z: 10.5 });
-await advance(5);
+await advance(25); // the gun is drawn first (TaCZ-style): no firing until it is up
 const pitch0 = alice.rotation.x;
 world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
 await advance(10);
@@ -83,8 +83,10 @@ await advance(60);
 check(weapons.magOf(alice, AR) === 30, "double-tapping crouch reloads to a full magazine");
 check(core.countItem(alice, "frontline:ammo_556") === 60 - (30 - afterBurst), "the reload takes the rounds from the reserve");
 check(alice.bar.includes("Colt M4A1") && alice.bar.includes("5.56x45mm"), "the HUD shows the gun, its caliber and its ammo");
-check(alice.cooldowns.some((c) => c.category === "frontline_m4a1" && c.ticks === 3), "each shot starts the gun's fire animation (a 3-tick cooldown)");
-check(alice.cooldowns.some((c) => c.category === "frontline_m4a1" && c.ticks === 46), "a reload starts the gun's reload animation (46 ticks)");
+const acted = (v) => alice.propLog.some(([k, x]) => k === "frontline:act" && x === v);
+check(alice.propLog.filter(([k]) => k === "frontline:shot").length >= 4, "each shot bumps the shot counter the gun's model plays the fire animation from");
+check(acted(1), "taking the gun in hand plays its draw (frontline:act = 1)");
+check(acted(2) || acted(3), "a reload plays the gun's reload animation (frontline:act = 2 tactical, 3 empty)");
 check(alice.anims.some((a) => a.n === "animation.frontline.player.reload"), "others see the reload arm motion");
 
 // recoil: firing kicks the view upwards (pitch goes negative), then it settles part of the way back
@@ -165,13 +167,13 @@ const pistol = new ItemStack("frontline:glock17", 1);
 alice.inventory.slots[0] = pistol;
 alice.inventory.slots[3] = new ItemStack("frontline:ammo_9mm", 34);
 alice.view = { x: 0, y: 0.3, z: -0.95 };
-await advance(10);
+await advance(25);
 world.afterEvents.itemUse.fire({ source: alice, itemStack: pistol });
 world.afterEvents.itemUse.fire({ source: alice, itemStack: pistol });
 await advance(1);
 check(weapons.magOf(alice, "frontline:glock17") === 16, "a semi-automatic fires once per press, however fast you press");
 alice.inventory.slots[0] = rifle;
-await advance(20);
+await advance(30);
 
 // ---- stoppages: a jam is cleared by double-tapping crouch, a malfunction strips and reloads
 alice.inventory.slots[0] = rifle;
@@ -193,7 +195,7 @@ for (const down of [true, false, true, false]) {
   alice.isSneaking = down;
   await advance(2);
 }
-check(alice.cooldowns.some((c) => c.category === "frontline_m4a1" && c.ticks === (kind === "jam" ? 28 : 64)), "clearing plays the gun's clearing animation");
+check(acted(kind === "jam" ? 5 : 6), "clearing plays the gun's clearing animation");
 await advance(70);
 check(!weapons.stoppage(alice, AR), "double-tapping crouch clears the stoppage");
 check(weapons.magOf(alice, AR) === (kind === "jam" ? beforeJam - 2 : 30), "a jam loses the stuck round; a malfunction strips and reloads");
@@ -241,11 +243,11 @@ check(!alice.inventory.slots[4] || alice.inventory.slots[4].amount === 0 || core
 check(att.fitted(alice.inventory.slots[0]).optic === "frontline:red_dot", "the gun remembers what is fitted");
 alice.selectedSlotIndex = 0;
 await advance(3);
-check(alice.cooldowns.some((c) => c.category === "frontline_att_red_dot" && c.ticks > 1), "holding it shows the red dot on the model (its cooldown category runs)");
+check(alice.props.get("frontline:a_optic") === att.attachment("frontline:red_dot").index, "holding it shows the red dot on the model (the optic slot property holds its index)");
 smith.swapAttachment(alice, 0, "optic", undefined);
 check(core.countItem(alice, "frontline:red_dot") === 1, "removing it gives the attachment back");
 await advance(3);
-check(alice.cooldowns.some((c) => c.category === "frontline_att_red_dot" && c.ticks === 1), "and hides it on the model");
+check(alice.props.get("frontline:a_optic") === 0, "and hides it on the model");
 // the laser sight paints a dot where you aim; the flashlight lights it; the night-vision scope sees in the dark
 const rifle2 = alice.inventory.slots[0];
 att.fit(rifle2, "side", "frontline:laser_light");
@@ -270,7 +272,7 @@ check(mc.placed.at(-1).type === "minecraft:air", "the flashlight's light goes ou
 // ---- the rocket launcher fires a rocket entity; a hit explodes
 const launcher = new ItemStack("frontline:rpg7", 1);
 alice.inventory.slots[0] = launcher;
-await advance(10);
+await advance(30);
 world.afterEvents.itemUse.fire({ source: alice, itemStack: launcher });
 await advance(2);
 const rocket = entities.find((e) => e.typeId === "frontline:rocket");
@@ -366,6 +368,37 @@ check(alice.titles.some((t) => t.t.includes("VICTORY")), "the winners see VICTOR
 await advance(220);
 check(dim.getEntities({ tags: ["fl_battle"] }).length === 0, "the battle's soldiers, vehicles and flags are cleared away");
 check(mc.commands.some((c) => c.startsWith("tickingarea remove fl_battle")), "the ticking area is removed");
+
+// ---- TaCZ-style handling: sprinting lowers the gun (using it switches the fire mode), 3-round bursts
+alice.inventory.slots[0] = rifle;
+alice.inventory.slots[1] = new ItemStack("frontline:ammo_556", 60);
+alice.selectedSlotIndex = 0;
+alice.view = { x: 0, y: 0.5, z: -0.866 };
+await advance(30);
+weapons.startReload(alice, AR);
+await advance(70);
+const magBefore = weapons.magOf(alice, AR);
+alice.isSprinting = true;
+world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+await advance(12);
+alice.isSprinting = false;
+check(weapons.fireMode(alice, AR) === "burst" && weapons.magOf(alice, AR) === magBefore, "using a gun while sprinting switches it to burst instead of firing");
+world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+await advance(12);
+check(weapons.magOf(alice, AR) === magBefore - 3, "burst fires exactly three rounds");
+alice.isSprinting = true;
+world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+await advance(12);
+alice.isSprinting = false;
+world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+await advance(12);
+check(weapons.fireMode(alice, AR) === "semi" && weapons.magOf(alice, AR) === magBefore - 4, "semi fires one round per press");
+alice.isSprinting = true;
+world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+await advance(12);
+alice.isSprinting = false;
+check(weapons.fireMode(alice, AR) === "auto", "and back to automatic");
 
 // ---- money: funding on a timer, bounties for kills, the Armory
 const econ = await load("economy.js");

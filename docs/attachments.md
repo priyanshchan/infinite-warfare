@@ -45,9 +45,8 @@ Numbers multiply the gun's own value (0.7 = 30% less). `spread`: hip-fire spread
 ## How a fitted attachment shows on the gun
 
 - Every attachment is modelled onto every gun it fits, in a bone `a_<id>` under the gun's `att_<slot>` bone (under `mag` for magazines), placed from the gun's mount.
-- Each attachment item has a cooldown category `frontline_att_<id>`. While a gun with attachments is in hand, the scripts keep the categories of its fitted attachments running.
-- The gun's looping animation `animation.frontline.gun.<gun>.attachments` scales `a_<id>` to full size while `q.cooldown_time_remaining('frontline_att_<id>') > 0` (and to nothing otherwise), and scales the factory part `def_<slot>` to nothing while any attachment of that slot shows. Guns draw with the standard item render controller, so the gun always draws even if that query is not answered.
-- Cooldowns are the holder's own, so the attachments are drawn for the player holding the gun.
+- The scripts set a player property per slot, `frontline:a_<slot>`, to the fitted attachment's index in its slot (0 = none) for the gun in hand. Player properties reach every client, so everyone sees them.
+- The gun's looping animation `animation.frontline.gun.<gun>.attachments` scales `a_<id>` to full size while its slot property holds its index, and the factory part `def_<slot>` to nothing while the slot holds anything.
 
 ## Mounts per gun
 
@@ -70,6 +69,16 @@ Takes: Mini Reflex Sight, Pistol Suppressor, Compensator, Laser Sight, Tactical 
 | muzzle | 30 | 12 | 0.0 | - |
 
 Takes: Pistol Suppressor, Compensator, Extended Magazine, Quick-Pull Magazine.
+
+### IWI Desert Eagle (.50 Action Express)
+
+| Slot | f | u | s | rail length |
+| --- | --- | --- | --- | --- |
+| optic | 22 | 18 | 0.0 | 18 |
+| muzzle | 38 | 13.0 | 0.0 | - |
+| side | 19 | 2 | 0.0 | 8 |
+
+Takes: Mini Reflex Sight, Pistol Suppressor, Compensator, Laser Sight, Tactical Flashlight, Laser-Light Module, Extended Magazine, Quick-Pull Magazine.
 
 ### H&K MP5A3 (9x19mm Parabellum)
 
@@ -95,6 +104,16 @@ Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pist
 
 Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pistol Suppressor, Compensator, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine.
 
+### FN P90 (5.7x28mm)
+
+| Slot | f | u | s | rail length |
+| --- | --- | --- | --- | --- |
+| optic | 8 | 28 | 0.0 | 30 |
+| muzzle | 40 | 12.0 | 0.0 | - |
+| side | 25 | 20.5 | 8 | 8 |
+
+Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pistol Suppressor, Compensator, Flash Hider, Laser Sight, Tactical Flashlight, Laser-Light Module.
+
 ### Colt M4A1 (5.56x45mm NATO)
 
 | Slot | f | u | s | rail length |
@@ -119,6 +138,29 @@ Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 
 
 Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 4x Night Vision Scope, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Precision Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine.
 
+### FN SCAR-H (7.62x51mm NATO)
+
+| Slot | f | u | s | rail length |
+| --- | --- | --- | --- | --- |
+| muzzle | 82 | 13.5 | 0.0 | - |
+| optic | 8 | 22 | 0.0 | 36 |
+| underbarrel | 44 | 6 | 0.0 | 20 |
+| side | 48 | 13.5 | 6 | 16 |
+| stock | -10 | 13.5 | 0.0 | - |
+
+Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 4x Night Vision Scope, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Precision Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine.
+
+### SVD Dragunov (7.62x54mmR)
+
+| Slot | f | u | s | rail length |
+| --- | --- | --- | --- | --- |
+| optic | 8 | 20 | 3 | 12 |
+| muzzle | 110 | 12.0 | 0.0 | - |
+| underbarrel | 48 | 6 | 0.0 | 10 |
+| stock | -10 | 10 | 0.0 | - |
+
+Takes: Red Dot Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 12x Sniper Scope, 4x Night Vision Scope, Rifle Suppressor, Muzzle Brake, Flash Hider, Handstop, Bipod, Precision Stock, Extended Magazine, Quick-Pull Magazine.
+
 ### FN M249 SAW (5.56x45mm NATO)
 
 | Slot | f | u | s | rail length |
@@ -128,6 +170,18 @@ Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 
 | underbarrel | 80 | 6 | 0.0 | - |
 | side | 44 | 14.5 | 6 | 10 |
 | stock | -12 | 14 | 0.0 | - |
+
+Takes: Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 4x Night Vision Scope, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, 300-Round Box.
+
+### PKM (7.62x54mmR)
+
+| Slot | f | u | s | rail length |
+| --- | --- | --- | --- | --- |
+| muzzle | 104 | 14.0 | 0.0 | - |
+| underbarrel | 80 | 6 | 0.0 | - |
+| optic | 2 | 24.5 | 2 | 16 |
+| side | 52 | 14.0 | 3.2 | 10 |
+| stock | -13.5 | 13 | 0.0 | - |
 
 Takes: Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 4x Night Vision Scope, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, 300-Round Box.
 
@@ -154,16 +208,16 @@ Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Full
 
 Takes: 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 12x Sniper Scope, 4x Night Vision Scope, Rifle Suppressor, Muzzle Brake, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Precision Stock, Extended Magazine, Quick-Pull Magazine.
 
-### SVD Dragunov (7.62x54mmR)
+### Barrett M82A1 (.50 BMG)
 
 | Slot | f | u | s | rail length |
 | --- | --- | --- | --- | --- |
-| optic | 8 | 20 | 3 | 12 |
-| muzzle | 110 | 12.0 | 0.0 | - |
-| underbarrel | 48 | 6 | 0.0 | 10 |
-| stock | -10 | 10 | 0.0 | - |
+| optic | 4 | 26.5 | 0.0 | 36 |
+| muzzle | 119 | 15 | 0.0 | - |
+| underbarrel | 69 | 9.5 | 0.0 | - |
+| stock | -28 | 13 | 0.0 | - |
 
-Takes: Red Dot Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 12x Sniper Scope, 4x Night Vision Scope, Rifle Suppressor, Muzzle Brake, Flash Hider, Handstop, Bipod, Precision Stock, Extended Magazine, Quick-Pull Magazine.
+Takes: 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 12x Sniper Scope, 4x Night Vision Scope, Rifle Suppressor, Muzzle Brake, Bipod, Precision Stock, Extended Magazine, Quick-Pull Magazine.
 
 ### Carl Gustaf M4 (84mm HEAT Round)
 
@@ -180,58 +234,3 @@ Takes: none.
 | optic | 2 | 27 | 8 | 8 |
 
 Takes: none.
-
-### IWI Desert Eagle (.50 Action Express)
-
-| Slot | f | u | s | rail length |
-| --- | --- | --- | --- | --- |
-| optic | 22 | 18 | 0.0 | 18 |
-| muzzle | 38 | 13.0 | 0.0 | - |
-| side | 19 | 2 | 0.0 | 8 |
-
-Takes: Mini Reflex Sight, Pistol Suppressor, Compensator, Laser Sight, Tactical Flashlight, Laser-Light Module, Extended Magazine, Quick-Pull Magazine.
-
-### FN P90 (5.7x28mm)
-
-| Slot | f | u | s | rail length |
-| --- | --- | --- | --- | --- |
-| optic | 8 | 28 | 0.0 | 30 |
-| muzzle | 40 | 12.0 | 0.0 | - |
-| side | 25 | 20.5 | 8 | 8 |
-
-Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pistol Suppressor, Compensator, Flash Hider, Laser Sight, Tactical Flashlight, Laser-Light Module.
-
-### FN SCAR-H (7.62x51mm NATO)
-
-| Slot | f | u | s | rail length |
-| --- | --- | --- | --- | --- |
-| muzzle | 82 | 13.5 | 0.0 | - |
-| optic | 8 | 22 | 0.0 | 36 |
-| underbarrel | 44 | 6 | 0.0 | 20 |
-| side | 48 | 13.5 | 6 | 16 |
-| stock | -10 | 13.5 | 0.0 | - |
-
-Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 4x Night Vision Scope, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Precision Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine.
-
-### Barrett M82A1 (.50 BMG)
-
-| Slot | f | u | s | rail length |
-| --- | --- | --- | --- | --- |
-| optic | 4 | 26.5 | 0.0 | 36 |
-| muzzle | 119 | 15 | 0.0 | - |
-| underbarrel | 69 | 9.5 | 0.0 | - |
-| stock | -28 | 13 | 0.0 | - |
-
-Takes: 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 12x Sniper Scope, 4x Night Vision Scope, Rifle Suppressor, Muzzle Brake, Bipod, Precision Stock, Extended Magazine, Quick-Pull Magazine.
-
-### PKM (7.62x54mmR)
-
-| Slot | f | u | s | rail length |
-| --- | --- | --- | --- | --- |
-| muzzle | 104 | 14.0 | 0.0 | - |
-| underbarrel | 80 | 6 | 0.0 | - |
-| optic | 2 | 24.5 | 2 | 16 |
-| side | 52 | 14.0 | 3.2 | 10 |
-| stock | -13.5 | 13 | 0.0 | - |
-
-Takes: Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 4x Night Vision Scope, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, 300-Round Box.

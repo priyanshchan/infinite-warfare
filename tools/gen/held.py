@@ -149,11 +149,14 @@ GEAR = {
 
 
 def build_gun(key, with_attachments=True):
-    """A gun model; with its attachments (hidden until fitted) unless asked for the bare gun."""
+    """A gun model as held in game: with its attachments (hidden until fitted) and the first-person arms; or the
+    bare gun (icons, soldiers, previews)."""
     g = G.GUNS[key]()
     if with_attachments:
         import attach
+        import viewmodel
         attach.fit_all(g)
+        viewmodel.add_hands(g)
     return g.finish()
 
 

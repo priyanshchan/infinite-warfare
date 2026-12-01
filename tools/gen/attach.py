@@ -77,6 +77,18 @@ CATALOGUE = {
 
 SLOT_ORDER = ["optic", "muzzle", "underbarrel", "side", "stock", "magazine"]
 
+# Each optic's sight line: its height above the rail mount, and how far behind the mount the eye looks in (the rear
+# lens), in gun units. The viewmodel aims down this line.
+SIGHT = {"reflex_sight": 3.0, "red_dot": 8.0, "holo_sight": 7.5, "holo_magnifier": 8.0, "prism_2x": 7.0,
+         "combat_4x": 8.0, "variable_6x": 7.5, "marksman_8x": 8.8, "sniper_12x": 10.0, "night_vision_4x": 6.5}
+SIGHT_REAR = {"reflex_sight": -3.0, "red_dot": -5.0, "holo_sight": -6.0, "holo_magnifier": -21.0, "prism_2x": -10.0,
+              "combat_4x": -11.0, "variable_6x": -18.0, "marksman_8x": -21.0, "sniper_12x": -25.0, "night_vision_4x": -14.0}
+
+
+def slot_items(slot):
+    """The attachments of a slot in catalogue order: the player property for that slot holds index + 1 (0 = none)."""
+    return [k for k, v in CATALOGUE.items() if v[1] == slot]
+
 
 def category(att_id):
     """The cooldown category that shows an attachment on the gun in hand."""

@@ -15,6 +15,7 @@ import held as H
 import holds
 import models as M
 import attach
+import viewmodel
 from defs import (AI_WEAPONS, AMMO, BLOCKS, BP, CALIBER, DESCRIPTION, FOOD, GEAR, GUN_STATS, GUNS, MELEE, MIN_ENGINE, NS,
                   PROJECTILES, ROOT, RP, SOLDIERS, TEAMS, THROWABLES, TITLE, UUIDS, VEHICLE_KITS, VEHICLES, VERSION)
 from poses import POSES
@@ -22,6 +23,7 @@ from poses import POSES
 LANG: list[str] = []
 RENDER_CONTROLLERS: dict[str, dict] = {}
 ANIMATIONS: dict[str, dict] = {}
+ANIMATION_CONTROLLERS: dict[str, dict] = {}
 SOUND_ENTITIES: dict[str, dict] = {}
 ITEM_TEXTURES: dict[str, str] = {}
 TERRAIN: dict[str, str] = {}
@@ -110,19 +112,12 @@ def items():
         item(name, display, "equipment", 1, rarity, {
             "minecraft:hand_equipped": True,
             "minecraft:can_destroy_in_creative": False,
-            # Each gun's own cooldown category: the scripts start cooldowns of set lengths on it to tell
-            # the 3D model which animation to play (see gunanims.py).
-            "minecraft:cooldown": {"category": f"{NS}_{name}", "duration": 0.05},
         })
     for name, display, stack in AMMO:
         item(name, display, "equipment", stack)
-    # Attachments. Each has a cooldown category of its own: while one is fitted to the gun in hand, the scripts
-    # keep that category's cooldown running and the gun's model shows the attachment (see attachables()).
     for att_id, (display, slot, _guns, _mods) in attach.CATALOGUE.items():
-        item(att_id, display, "equipment", 16, "uncommon" if slot == "optic" else None, {
-            "minecraft:cooldown": {"category": attach.category(att_id), "duration": 0.05},
-            "minecraft:can_destroy_in_creative": False,
-        })
+        item(att_id, display, "equipment", 16, "uncommon" if slot == "optic" else None,
+             {"minecraft:can_destroy_in_creative": False})
     for name, display, projectile in THROWABLES:
         item(name, display, "equipment", 4, None, {
             "minecraft:throwable": {"do_swing_animation": True, "launch_power_scale": 1.0, "max_launch_power": 1.3},
@@ -152,49 +147,66 @@ def items():
     })
 
 
+# Player properties the scripts set and every client reads (see player_entity() and gunanims.py).
+PROPS = {"act": len(gunanims.ACTIONS), "shot": gunanims.SHOT_STATES - 1}
+for _slot in attach.SLOT_ORDER:
+    PROPS[f"a_{_slot}"] = len(attach.slot_items(_slot))
+
+
 def attachment_animation(g):
     """A looping animation that shows each attachment of gun g only while it is fitted, and hides the factory part it
-    replaces, by scaling the bones to nothing. Each attachment's bone a_<id> shows while the cooldown category
-    frontline_att_<id> runs on the holder (the scripts keep it running while that attachment is fitted to the gun in
-    hand). Done with scale in an animation rather than render-controller part visibility so that, if a version of the
-    game does not answer the query, the attachments stay hidden and the gun itself still draws."""
+    replaces, by scaling the bones. The player property frontline:a_<slot> holds the fitted attachment's index in
+    its slot (attach.slot_items, 1-based; 0 = none); the scripts set it for the gun in hand, so everyone sees it."""
     bones = {}
     by_slot = {}
     for att_id in getattr(g, "attachments", []):
         slot = attach.CATALOGUE[att_id][1]
         by_slot.setdefault(slot, []).append(att_id)
-        on = f"(q.cooldown_time_remaining('{attach.category(att_id)}') > 0.0 ? 1.0 : 0.0)"
+        idx = attach.slot_items(slot).index(att_id) + 1
+        on = f"(q.property('{NS}:a_{slot}') == {idx} ? 1.0 : 0.0)"
         bones[f"a_{att_id}"] = {"scale": [on, on, on]}
-    for slot, ids in by_slot.items():
+    for slot in by_slot:
         part = "def_mag" if slot == "magazine" else f"def_{slot}"
         if part in g.bones:
-            shown = " || ".join(f"q.cooldown_time_remaining('{attach.category(a)}') > 0.0" for a in ids)
-            off = f"(({shown}) ? 0.0 : 1.0)"
+            off = f"(q.property('{NS}:a_{slot}') > 0 ? 0.0 : 1.0)"
             bones[part] = {"scale": [off, off, off]}
     return {"loop": True, "bones": bones}
 
 
 def attachables():
-    """The 3D models drawn in the hand in place of the flat item icon, with the guns' animations."""
+    """The 3D models drawn in the hand in place of the flat item icon. Guns carry the first-person arms and the
+    TaCZ-style viewmodel: hip / aim / sprint stance, bob, and the actions driven by player properties."""
     built = H.build_all()
     hold_table = holds.compute()
-    gun_anims, gun_animate = gunanims.attachable_animations(NS, {k: built[k] for k in gunanims.TIMING})
+    guns = {k: built[k] for k in gunanims.TIMING}
+    gun_anims, gun_names = gunanims.attachable_animations(NS, guns)
     ANIMATIONS.update(gun_anims)
     ANIMATIONS.update(gunanims.player_animations(NS))
+    shared, stance_ctrl = viewmodel.shared_animations(NS)
+    ANIMATIONS.update(shared)
+    ANIMATION_CONTROLLERS.update(stance_ctrl)
+    ANIMATION_CONTROLLERS.update(gunanims.controllers(NS))
     for key, g in built.items():
         save_model(g.model, "entity/held", f"held/{key}")  # the game reads models from models/entity
         animations = {"first": f"animation.{NS}.hold.{g.hold}.first_person",
                       "third": f"animation.{NS}.hold.{g.hold}.third_person"}
         animate = [{"first": "c.is_first_person"}, {"third": "!c.is_first_person"}]
-        for action, name, condition in gun_animate.get(key, []):
-            animations[action] = name
-            animate.append({action: condition})
-        controller = "controller.render.item_default"
-        if getattr(g, "attachments", None):
-            name = f"animation.{NS}.gun.{key}.attachments"
-            ANIMATIONS[name] = attachment_animation(g)
-            animations["attachments"] = name
-            animate.append("attachments")
+        if key in guns:
+            ANIMATIONS.update(viewmodel.stance_animations(NS, key, g))
+            animations.update({
+                "hide_hands": f"animation.{NS}.vm.hide_hands", "bob": f"animation.{NS}.vm.bob",
+                "stance": f"controller.animation.{NS}.vm.stance", "ads": f"animation.{NS}.vm.{key}.ads",
+                "sprint": f"animation.{NS}.vm.{key}.sprint",
+                "actions": f"controller.animation.{NS}.gun.actions", "shots": f"controller.animation.{NS}.gun.fire",
+                **gun_names[key],
+            })
+            animate += [{"hide_hands": "!c.is_first_person"}, {"bob": "c.is_first_person"},
+                        {"stance": "c.is_first_person"}, "actions", "shots"]
+            if getattr(g, "attachments", None):
+                name = f"animation.{NS}.gun.{key}.attachments"
+                ANIMATIONS[name] = attachment_animation(g)
+                animations["attachments"] = name
+                animate.append("attachments")
         write(RP / "attachables" / f"{key}.json", {
             "format_version": "1.10.0",
             "minecraft:attachable": {"description": {
@@ -206,7 +218,7 @@ def attachables():
                 "geometry": {"default": f"geometry.{NS}.held_{key}"},
                 "animations": animations,
                 "scripts": {"animate": animate},
-                "render_controllers": [controller],
+                "render_controllers": ["controller.render.item_default"],
             }},
         })
     for kind, (third, first) in hold_table.items():
@@ -227,6 +239,18 @@ def attachables():
     return built
 
 
+def player_entity():
+    """The player, with the properties the guns' animations and attachments read (PROPS). This replaces the vanilla
+    player definition: the components are the game's own (tools/gen/vanilla/player.json, from Mojang's
+    bedrock-samples), with only the properties added."""
+    vanilla = json.loads((ROOT / "tools" / "gen" / "vanilla" / "player.json").read_text(encoding="utf-8"))
+    desc = vanilla["minecraft:entity"]["description"]
+    props = desc.setdefault("properties", {})
+    for name, top in PROPS.items():
+        props[f"{NS}:{name}"] = {"type": "int", "range": [0, top], "default": 0, "client_sync": True}
+    write(BP / "entities" / "player.json", vanilla)
+
+
 def gun_data(built):
     """Writes everything the scripts need to know about the guns and attachments (gundata.js), and the attachment
     reference (docs/attachments.md)."""
@@ -244,15 +268,16 @@ def gun_data(built):
                                   (s == "magazine" and built[k].mag_profile is not None)],
                         "mounts": {slot: m for slot, m in built[k].mounts.items()}}
     atts = {nid(a): {"key": a, "name": v[0], "slot": v[1], "guns": [nid(x) for x in v[2]], "mods": v[3],
-                     "category": attach.category(a)}
+                     "index": attach.slot_items(v[1]).index(a) + 1}
             for a, v in attach.CATALOGUE.items()}
     skin_index = {skin: i for i, skin in enumerate(all_skins())}
     soldiers = {nid(name): {"gun": nid(spec["gun"]), "skins": [skin_index[k] for k in spec["skins"]]}
                 for name, spec in SOLDIERS.items()}
-    data = {"guns": guns, "attachments": atts, "slots": attach.SLOT_ORDER, "soldiers": soldiers}
+    data = {"guns": guns, "attachments": atts, "slots": attach.SLOT_ORDER, "soldiers": soldiers,
+            "actions": gunanims.ACTIONS, "shotStates": gunanims.SHOT_STATES}
     js = ("// Generated by tools/gen/content.py from defs.py, attach.py, guns*.py and gunanims.py - do not edit.\n"
           "// guns: stats, animation timings (the cooldown lengths the 3D models listen for), slots and mounts.\n"
-          "// attachments: name, slot, the guns each fits, its effects and the cooldown category that shows it.\n"
+          "// attachments: name, slot, the guns each fits, its effects and its index in its slot (the player property).\n"
           "// soldiers: the gun each soldier type carries and the corpse skin of each of its uniforms.\n"
           f"export const GUN_DATA = {json.dumps(data, indent=2)};\n")
     (BP / "scripts" / "gundata.js").write_text(js, encoding="utf-8")
@@ -272,13 +297,11 @@ def gun_data(built):
     lines += ["", "## How a fitted attachment shows on the gun", "",
               "- Every attachment is modelled onto every gun it fits, in a bone `a_<id>` under the gun's `att_<slot>` "
               "bone (under `mag` for magazines), placed from the gun's mount.",
-              "- Each attachment item has a cooldown category `frontline_att_<id>`. While a gun with attachments is "
-              "in hand, the scripts keep the categories of its fitted attachments running.",
-              "- The gun's looping animation `animation.frontline.gun.<gun>.attachments` scales `a_<id>` to full size while "
-              "`q.cooldown_time_remaining('frontline_att_<id>') > 0` (and to nothing otherwise), and scales the factory "
-              "part `def_<slot>` to nothing while any attachment of that slot shows. Guns draw with the standard item "
-              "render controller, so the gun always draws even if that query is not answered.",
-              "- Cooldowns are the holder's own, so the attachments are drawn for the player holding the gun.", "",
+              "- The scripts set a player property per slot, `frontline:a_<slot>`, to the fitted attachment's index in "
+              "its slot (0 = none) for the gun in hand. Player properties reach every client, so everyone sees them.",
+              "- The gun's looping animation `animation.frontline.gun.<gun>.attachments` scales `a_<id>` to full size "
+              "while its slot property holds its index, and the factory part `def_<slot>` to nothing while the slot "
+              "holds anything.", "",
               "## Mounts per gun", "",
               "Positions are in the gun's own frame and units (quarter pixels): `f` forward along the barrel, `u` up, "
               "`s` to the gun's left; `length` is the usable rail length.", ""]
@@ -1020,7 +1043,7 @@ def texts():
 
 
 GENERATED = [BP / d for d in ("entities", "items", "blocks", "recipes", "loot_tables", "spawn_rules", "texts")]
-GENERATED += [RP / d for d in ("entity", "models", "animations", "render_controllers", "particles", "texts",
+GENERATED += [RP / d for d in ("entity", "models", "animations", "animation_controllers", "render_controllers", "particles", "texts",
                                "attachables", "textures/models")]
 
 
@@ -1029,6 +1052,7 @@ def main():
         if folder.exists():
             shutil.rmtree(folder)
     manifests()
+    player_entity()
     items()
     attachables()
     blocks()
@@ -1043,6 +1067,8 @@ def main():
     recipes()
     particles()
     write(RP / "animations" / f"{NS}.animation.json", {"format_version": "1.10.0", "animations": ANIMATIONS})
+    write(RP / "animation_controllers" / f"{NS}.animation_controllers.json",
+          {"format_version": "1.10.0", "animation_controllers": ANIMATION_CONTROLLERS})
     write(RP / "render_controllers" / f"{NS}.render_controllers.json",
           {"format_version": "1.8.0", "render_controllers": RENDER_CONTROLLERS})
     write(RP / "sounds.json", {"entity_sounds": {"entities": SOUND_ENTITIES}})

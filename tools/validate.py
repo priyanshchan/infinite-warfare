@@ -78,6 +78,10 @@ for f in jsons(RP / "models"):
 animations = {}
 for f in jsons(RP / "animations"):
     animations.update(load(f).get("animations", {}))
+anim_controllers = {}
+if (RP / "animation_controllers").exists():
+    for f in jsons(RP / "animation_controllers"):
+        anim_controllers.update(load(f).get("animation_controllers", {}))
 controllers = {}
 for f in jsons(RP / "render_controllers"):
     controllers.update(load(f).get("render_controllers", {}))
@@ -108,9 +112,19 @@ def check_geometry_texture(geo_id, tex_path, where):
             err(f"{where}: {tex_path}.png is {im.size}, geometry {geo_id} expects ratio {w}x{h}")
 
 
-def check_anim_bones(anim_ids, geo_ids, where):
+def check_anim_bones(anim_ids, geo_ids, where, short=None):
     bones = set().union(*(bones_of(g) for g in geo_ids)) if geo_ids else set()
     for a in anim_ids:
+        if a.startswith("controller.animation."):
+            if a not in anim_controllers:
+                err(f"{where}: animation controller {a} missing")
+                continue
+            for state, body in anim_controllers[a].get("states", {}).items():
+                for name in body.get("animations", []):
+                    key = name if isinstance(name, str) else next(iter(name))
+                    if short is not None and key not in short:
+                        err(f"{where}: controller {a} state {state} plays '{key}', which it does not define")
+            continue
         if a not in animations:
             err(f"{where}: animation {a} missing")
             continue
@@ -190,7 +204,7 @@ for f in jsons(RP / "entity"):
     d = load(f)["minecraft:client_entity"]["description"]
     client[d["identifier"]] = d
 for ident in entities:
-    if ident not in client:
+    if ident not in client and not ident.startswith("minecraft:"):  # vanilla entities keep the game's client entity
         err(f"entity {ident}: no client entity in the resource pack")
 for ident, d in client.items():
     if ident not in entities:
@@ -233,7 +247,7 @@ for f in jsons(RP / "attachables"):
         err(f"attachable {ident}: not an item")
     g = d["geometry"]["default"]
     check_geometry_texture(g, d["textures"]["default"], f"attachable {ident}")
-    check_anim_bones(list(d["animations"].values()), [g], f"attachable {ident}")
+    check_anim_bones(list(d["animations"].values()), [g], f"attachable {ident}", short=d["animations"])
 
 # ------------------------------------------------------------------ recipes and loot
 known_items = set(items) | set(blocks)

@@ -14,8 +14,10 @@ with the middle of the hand on the grip at the origin.
 
 Bones (the same names on every gun, so animations and future attachments line up)
 -------------------------------------------------------------------------------
-    item                      hold transform (rotation, position, scale) per view
+    item                      hold transform (rotation, position, scale) per view; bound to the hand in game
+     ads > sway               first-person view layers (aim-down-sights / sprint pose; sway, bob, draw)
       gun                     the whole weapon; reload/jam animations tilt it
+        hand_r, hand_l        first-person arms (gloves and sleeves; held.build_gun adds them)
         frame                 the static parts (not "body": that name is the player's torso)
         mag > def_mag         the magazine (drops out on reloads); extended mags will sit beside def_mag
         bolt, charging_handle, slide, pump, cover, rocket, shell   moving parts (where the gun has them)
@@ -83,7 +85,11 @@ class Held:
         item.binding = "q.item_slot_to_bone_name(c.item_slot)"
         self.model.export_skip = {name for name, _p, _v in SKELETON}
         self.bones["item"] = item
-        self.bones["gun"] = self.model.bone("gun", GRIP, "item")
+        # View layers between the hold and the gun (first person, see viewmodel.py): `ads` carries the aim-down-sights
+        # and sprint poses, `sway` the breathing, walk bob and draw; actions animate `gun` and the parts below it.
+        self.bones["ads"] = self.model.bone("ads", GRIP, "item")
+        self.bones["sway"] = self.model.bone("sway", GRIP, "ads")
+        self.bones["gun"] = self.model.bone("gun", GRIP, "sway")
         self.part("frame", 0, 0)
         self.cur = self.bones["frame"]
         self.muzzle = (0.0, 0.0)
