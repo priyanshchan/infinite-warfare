@@ -29,6 +29,7 @@ export const SLOT_NAMES = /** @type {Record<Slot, string>} */ ({
  * @property {number} light     a flashlight (0 / 1)
  * @property {number} flash     no muzzle flash (0 / 1)
  * @property {number} bipod     braced when crouched (0 / 1)
+ * @property {number} ugl       an underbarrel grenade launcher (0 / 1): the GL fire mode
  */
 
 /**
@@ -108,20 +109,27 @@ export function fit(item, slot, attId) {
     delete current[slot];
   }
   safe(() => item.setDynamicProperty("fl:att", Object.keys(current).length ? JSON.stringify(current) : undefined));
+  // the tooltip lists what is fitted
+  safe(() => item.setLore(SLOTS.filter((sl) => current[sl]).map((sl) => `§7${SLOT_NAMES[sl]}: §f${registry.get(current[sl] ?? "")?.name ?? ""}`)));
   return true;
 }
 
-const FLAGS = new Set(["nv", "laser", "light", "flash", "bipod"]);
+const FLAGS = new Set(["nv", "laser", "light", "flash", "bipod", "ugl"]);
 
 /** No attachments: every multiplier 1, nothing added, no flags. @returns {Mods} */
 export function noMods() {
-  return { spread: 1, ads: 1, vrec: 1, hrec: 1, velocity: 1, damage: 1, reload: 1, noise: 1, mag: 1, mag_add: 0, zoom: 1, nv: 0, laser: 0, light: 0, flash: 0, bipod: 0 };
+  return { spread: 1, ads: 1, vrec: 1, hrec: 1, velocity: 1, damage: 1, reload: 1, noise: 1, mag: 1, mag_add: 0, zoom: 1, nv: 0, laser: 0, light: 0, flash: 0, bipod: 0, ugl: 0 };
 }
 
 /** The combined effect of a gun item's attachments. @param {import("@minecraft/server").ItemStack | undefined} item @returns {Mods} */
 export function modifiers(item) {
+  return modsOf(Object.values(fitted(item)));
+}
+
+/** The combined effect of a set of attachments. @param {Array<string | undefined>} attIds @returns {Mods} */
+export function modsOf(attIds) {
   const m = noMods();
-  for (const attId of Object.values(fitted(item))) {
+  for (const attId of attIds) {
     const att = attId ? registry.get(attId) : undefined;
     if (!att) continue;
     for (const [k, v] of Object.entries(att.mods)) {
@@ -154,6 +162,7 @@ export function describe(att) {
     else if (k === "light") out.push("flashlight");
     else if (k === "flash") out.push("no flash");
     else if (k === "bipod") out.push("braced when crouched");
+    else if (k === "ugl") out.push("40mm grenades (GL fire mode)");
     else if (k in words) {
       const pct = Math.round((n - 1) * 100);
       const good = k === "velocity" || k === "damage" || k === "mag" ? pct > 0 : pct < 0;

@@ -56,7 +56,7 @@ export const WEAPONS = {
     spread: 0.6, heat: 1.0, sound: "fire_pkm", noise: 64, coax: true },
   apfsds: { name: "APFSDS", ammo: "ap", shell: true, speed: 1650, drag: 0.0001, damage: 220, headshot: 1, vs: { light: 400, apc: 320, tank: 140 },
     spread: 0.08, sound: "tank_fire", noise: 140, impact: "ap" },
-  he: { name: "HE-FRAG", ammo: "he", shell: true, projectile: "tank_shell", power: 5, spread: 0.2, sound: "tank_fire", noise: 140 },
+  he: { name: "HE-FRAG", ammo: "he", shell: true, projectile: "tank_shell", power: 14, spread: 0.2, sound: "tank_fire", noise: 140 },
   ac_he: { name: "30mm HE", ammo: "ac_he", rpm: 200, speed: 970, drag: 0.0005, damage: 14, headshot: 1, vs: { light: 16, apc: 6, tank: 1 },
     spread: 0.35, sound: "autocannon", noise: 110, casing: "big", impact: "he30" },
   ac_ap: { name: "30mm AP", ammo: "ac_ap", rpm: 200, speed: 1100, drag: 0.0003, damage: 20, headshot: 1, vs: { light: 30, apc: 14, tank: 3 },

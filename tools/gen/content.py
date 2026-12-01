@@ -326,7 +326,7 @@ def player_entity():
 # The spent casing each cartridge leaves (the particle the scripts throw out of the port).
 CASING = {"ammo_9mm": "pistol", "ammo_45acp": "pistol", "ammo_50ae": "pistol", "ammo_57": "pistol",
           "ammo_762x39": "steel", "ammo_545": "steel", "ammo_12g": "shell", "ammo_338": "big", "ammo_50bmg": "big",
-          "ammo_84mm": "none", "ammo_pg7v": "none"}
+          "ammo_84mm": "none", "ammo_pg7v": "none", "ammo_40mm": "none"}
 
 
 def gun_data(built):
@@ -713,7 +713,7 @@ def projectiles(models):
         proj = {"on_hit": on_hit, "power": power or 0.8, "gravity": gravity, "inertia": 1.0, "liquid_inertia": 0.6,
                 "anchor": 1, "offset": [0, -0.1, 0], "uncertainty_base": 5.0 if name == "bullet" else 2.0,
                 "uncertainty_multiplier": 0.0, "reflect_on_hurt": False}
-        lifetime = 6 if name in ("frag_grenade", "smoke_grenade", "flashbang") else 4
+        lifetime = 6 if name in ("frag_grenade", "smoke_grenade", "flashbang") else 8 if name == "grenade_40mm" else 4
         write(BP / "entities" / f"{name}.json", {
             "format_version": "1.21.0",
             "minecraft:entity": {
@@ -1202,6 +1202,7 @@ def recipes():
     shapeless("ammo_12g", [G, "minecraft:paper", N, N], "ammo_12g", 8)
     shapeless("ammo_84mm", ["minecraft:tnt", I, G, C], "ammo_84mm", 1)
     shapeless("ammo_pg7v", ["minecraft:tnt", I, G], "ammo_pg7v", 1)
+    shapeless("ammo_40mm", ["minecraft:tnt", I, "minecraft:copper_ingot"], "ammo_40mm", 2)
     for att_id, recipe in ATTACHMENT_RECIPES.items():
         pattern, key, count = recipe
         shaped(att_id, pattern, key, att_id, count)

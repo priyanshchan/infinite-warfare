@@ -51,6 +51,8 @@ export class ItemStack {
   }
   getDynamicProperty(k) { return this.props.get(k); }
   setDynamicProperty(k, v) { if (v === undefined) this.props.delete(k); else this.props.set(k, v); }
+  setLore(lines) { this.lore = [...lines]; }
+  getLore() { return this.lore ?? []; }
 }
 
 /** The light and the time of day the mock world reports (tests change them). */
@@ -135,7 +137,7 @@ function makeEntity(typeId, location, dim) {
       return undefined;
     },
   };
-  if (typeId.endsWith("bullet") || typeId.endsWith("rocket") || typeId.endsWith("shell") || typeId.endsWith("grenade")) {
+  if (typeId.endsWith("bullet") || typeId.endsWith("rocket") || typeId.endsWith("shell") || typeId.endsWith("grenade") || typeId.endsWith("buckshot") || typeId.endsWith("40mm")) {
     e.projectile = { owner: undefined, shot: undefined, shoot(v) { this.shot = v; } };
   }
   if (typeId === "frontline:tank") e.health = { ...e.health, currentValue: 400, effectiveMax: 400 };

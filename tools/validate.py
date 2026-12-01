@@ -319,6 +319,28 @@ for name, v in load(RP / "sounds.json").get("entity_sounds", {}).get("entities",
     if not v.get("events"):
         err(f"sounds.json: {name} has no sound events")
 
+# ---- every attachment that fits a gun is really modelled on it, and shown when fitted
+gd_text = (BP / "scripts" / "gundata.js").read_text(encoding="utf-8")
+gun_data = json.loads(gd_text[gd_text.index("{"):gd_text.rindex("}") + 1])
+for att_id, att in gun_data["attachments"].items():
+    key = att["key"]
+    for gun_id in att["guns"]:
+        gun = gun_data["guns"].get(gun_id)
+        if not gun or att["slot"] not in gun["slots"]:
+            continue
+        gk = gun["key"]
+        geo = geometries.get(f"geometry.{NS}.held_{gk}", {})
+        bone = next((b for b in geo.get("bones", []) if b["name"] == f"a_{key}"), None)
+        if bone is None:
+            err(f"{gk}: the {key} fits it but is not modelled on it")
+            continue
+        parts = sum(len(b.get("cubes", [])) for b in geo["bones"] if b["name"] == f"a_{key}" or b.get("parent") == f"a_{key}")
+        if parts < 2:
+            err(f"{gk}: the {key} model on it is a placeholder ({parts} part)")
+        shown = animations.get(f"animation.{NS}.gun.{gk}.attachments", {}).get("bones", {})
+        if f"a_{key}" not in shown:
+            err(f"{gk}: nothing shows the {key} when it is fitted")
+
 if errors:
     print(f"validate: {len(errors)} problem(s)")
     print("\n".join(sorted(set(errors))))

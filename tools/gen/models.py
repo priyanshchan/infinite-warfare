@@ -494,6 +494,15 @@ def projectile_models():
         f.fill("#ff9030")
     out["tank_shell"] = m
 
+    # a 40 mm grenade in flight: the olive-drab body, the gold ogive nose and the copper rotating band
+    m = Model("projectile_grenade_40mm", bounds=(1, 1, 0))
+    b = m.bone("root", (0, 0, 0))
+    paint(b.cube((-1.25, -1.25, -1.5), (3, 3, 3), inflate=-0.25), "#4f5a34", noise=2)
+    paint(b.cube((-1, -1, -3), (2, 2, 2)), "#b89a3a", noise=2)
+    paint(b.cube((-0.5, -0.5, -3.6), (1, 1, 1), inflate=-0.1), "#8a7428", noise=1)
+    paint(b.cube((-1.5, -1.5, 0.5), (3, 3, 1), inflate=-0.2), "#b06a3a", noise=1)
+    out["grenade_40mm"] = m
+
     for key, builder in (("frag_grenade", H.frag_grenade), ("smoke_grenade", H.smoke_grenade),
                          ("flashbang", H.flashbang), ("c4_charge", H.c4), ("molotov", H.molotov),
                          ("ied_charge", H.ied)):
@@ -739,6 +748,15 @@ def _ammo_pg7v(g):
     g.box(-16, -12, -0.5, 0.5, -4, 4, "#3d4148")
 
 
+def _ammo_40mm(g):
+    for sx in (-3, 3):  # two 40x46mm rounds: aluminium case, olive-drab grenade, gold ogive nose
+        g.rod(-8, -1, 0, sx, 2.6, "#a8acb0")
+        g.rod(-1, 5, 0, sx, 2.6, "#4f5a34")
+        g.rod(5, 8, 0, sx, 1.9, "#b89a3a")
+        g.rod(8, 9, 0, sx, 1.0, "#8a7428")
+        g.rod(-1.5, -0.5, 0, sx, 2.8, "#b06a3a")  # the copper rotating band
+
+
 def _field_ration(g):
     pouch = g.box(-7, 8, -2, 2, -6, 6, "#8a7550")
     H.mark(pouch, "up", -2, 4, 0, 0, "#e9e7df", -4, 4)
@@ -749,7 +767,7 @@ def _field_ration(g):
 PROPS = {"ammo_9mm": _ammo_9mm, "ammo_45acp": _ammo_45acp, "ammo_556": _ammo_556, "ammo_762x39": _ammo_762x39,
          "ammo_762x54r": _ammo_762x54r, "ammo_338": _ammo_338, "ammo_12g": _ammo_12g, "ammo_84mm": _ammo_84mm,
          "ammo_pg7v": _ammo_pg7v, "ammo_50ae": _ammo_50ae, "ammo_57": _ammo_57, "ammo_762x51": _ammo_762x51,
-         "ammo_50bmg": _ammo_50bmg, "ammo_545": _ammo_545, "field_ration": _field_ration}
+         "ammo_50bmg": _ammo_50bmg, "ammo_545": _ammo_545, "ammo_40mm": _ammo_40mm, "field_ration": _field_ration}
 
 
 def props():

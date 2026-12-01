@@ -773,6 +773,144 @@ const zombie = dim.spawnEntity("minecraft:zombie", { x: 3, y: 64, z: 3 });
 await advance(2);
 check(!zombie.isValid, "vanilla mobs are removed");
 
+// ---- realism: attachments change recoil and spread, real dispersion and drag, the grenade launcher, AI bullets
+for (const e of [...entities]) if (/nato_|redfang_/.test(e.typeId)) e.remove();
+alice.location = { x: 300.5, y: 64, z: 0.5 };
+alice.ridingOn = undefined;
+const bare = new ItemStack("frontline:m4a1", 1);
+const gripped = new ItemStack("frontline:m4a1", 1);
+att.fit(gripped, "underbarrel", "frontline:vertical_grip");
+att.fit(gripped, "muzzle", "frontline:muzzle_brake");
+const sBare = weapons.gunStats("frontline:m4a1", att.modifiers(bare));
+const sGrip = weapons.gunStats("frontline:m4a1", att.modifiers(gripped));
+check(sGrip.vrec < sBare.vrec * 0.6, "a vertical grip and a muzzle brake cut the vertical recoil (the Gunsmith's figures)");
+check(gripped.lore?.some((l) => l.includes("Vertical Grip")), "the gun's tooltip lists what is fitted to it");
+/** Fires `n` single shots with an item and returns how far the view climbed. @param {any} item @param {number} n */
+async function climbOf(item, n) {
+  alice.inventory.slots[0] = item;
+  alice.selectedSlotIndex = 0;
+  alice.setDynamicProperty("fl:mode:frontline:m4a1", "semi");
+  weapons.setMag(alice, "frontline:m4a1", 30);
+  await advance(30);
+  alice.rotation = { x: 0, y: 0 };
+  let total = 0;
+  for (let i = 0; i < n; i++) {
+    const before = alice.rotation.x;
+    shoot(item);
+    await advance(1);
+    total += before - alice.rotation.x;
+    await advance(4);
+  }
+  return total;
+}
+const climbBare = await climbOf(bare, 8);
+const climbGrip = await climbOf(gripped, 8);
+check(climbGrip < climbBare * 0.75, "in play, the grip and brake make the gun kick noticeably less");
+// aimed fire is tight and crouching tightens it; hip fire is wide; a laser tightens hip fire
+const g416 = weapons.GUNS["frontline:m4a1"];
+const stM = { bloom: 0 };
+alice.isSneaking = false;
+const hipBare = weapons.spreadOf(alice, g416, att.modifiers(bare), stM);
+const lasered = new ItemStack("frontline:m4a1", 1);
+att.fit(lasered, "side", "frontline:laser_sight");
+check(weapons.spreadOf(alice, g416, att.modifiers(lasered), stM) < hipBare * 0.7, "a laser sight tightens hip fire");
+weapons.setAds(alice, true);
+const aimStand = weapons.spreadOf(alice, g416, att.modifiers(bare), stM);
+alice.isSneaking = true;
+const aimCrouch = weapons.spreadOf(alice, g416, att.modifiers(bare), stM);
+alice.isSneaking = false;
+weapons.setAds(alice, false);
+check(aimStand < 0.4 && aimCrouch < aimStand && hipBare > 2, "aimed fire groups tightly (tighter crouched); hip fire is wide");
+// shots group like real ones: most close to the aim point
+let inner = 0;
+for (let i = 0; i < 400; i++) {
+  const d = weapons.scatter({ x: 0, y: 0, z: 1 }, 2);
+  const deg = (Math.acos(Math.min(1, d.z)) * 180) / Math.PI;
+  if (deg < 1) inner++;
+}
+check(inner > 140, "shots scatter in a bell curve, most near the aim point");
+// drag rises through the sound barrier; a bullet's flight
+check(ballistics.dragFactor(1.1) > ballistics.dragFactor(2.5) * 1.4 && ballistics.dragFactor(0.6) < ballistics.dragFactor(1.0),
+  "air drag climbs steeply through the sound barrier");
+const fl = ballistics.flight(910 / 20, 0.0012, 200);
+check(fl.seconds > 0.2 && fl.seconds < 0.4 && fl.drop > 0.2 && fl.drop < 0.7, "a 5.56 bullet takes about a quarter second to 200 m and falls a few dozen cm");
+// a game that will not turn the view: recoil moves the shots instead
+const stubborn = makePlayer("Stu");
+stubborn.addTag("fl_team_nato");
+stubborn.location = { x: 310.5, y: 64, z: 0.5 };
+stubborn.setRotation = () => {};
+const m4s = new ItemStack("frontline:m4a1", 1);
+stubborn.inventory.slots[0] = m4s;
+stubborn.inventory.slots[1] = new ItemStack("frontline:ammo_556", 60);
+stubborn.setDynamicProperty("fl:mode:frontline:m4a1", "semi");
+await advance(30);
+const shotsUp = [];
+for (let i = 0; i < 7; i++) {
+  world.afterEvents.playerSwingStart.fire({ player: stubborn, heldItemStack: m4s, swingSource: "Attack" });
+  await advance(1);
+  const snap = ballistics.snapshot();
+  if (snap.length) shotsUp.push(snap[snap.length - 1].vel.y);
+  await advance(3);
+}
+check(shotsUp.length >= 5 && shotsUp[shotsUp.length - 1] > shotsUp[0] + 0.5, "if the view cannot be kicked, the shots themselves climb with recoil");
+stubborn.remove();
+// the underbarrel grenade launcher: the GL fire mode, loading, an arcing 40 mm round that arms after ~20 m
+const ugl = new ItemStack("frontline:m4a1", 1);
+att.fit(ugl, "underbarrel", "frontline:ugl_40mm");
+alice.inventory.slots[0] = ugl;
+alice.inventory.slots[5] = new ItemStack("frontline:ammo_40mm", 4);
+alice.selectedSlotIndex = 0;
+alice.setDynamicProperty("fl:mode:frontline:m4a1", "semi");
+await advance(30);
+alice.isSneaking = true;
+rightClick(ugl);
+alice.isSneaking = false;
+await advance(10);
+check(weapons.fireMode(alice, "frontline:m4a1") === "gl", "with a grenade launcher fitted, shift + right click reaches the GL fire mode");
+shoot(ugl);
+await advance(60);
+check(weapons.uglLoaded(alice, "frontline:m4a1") && core.countItem(alice, "frontline:ammo_40mm") === 3, "left click loads a 40 mm grenade from your pouch");
+alice.rotation = { x: -10, y: 0 };
+alice.view = { x: 0, y: Math.sin(10 * Math.PI / 180), z: Math.cos(10 * Math.PI / 180) };
+const gls = [];
+world.afterEvents.entitySpawn.subscribe(({ entity }) => { if (entity.typeId === "frontline:grenade_40mm") gls.push(entity); });
+shoot(ugl);
+await advance(2);
+check(gls.length === 1 && gls[0].projectile.owner === alice && gls[0].projectile.shot.y > 0, "and fires it in an arc");
+check(weapons.grenadeRange(-10) > 40 && weapons.grenadeRange(-10) < weapons.grenadeRange(-30), "the status bar's range follows the launch angle");
+const boomsGL = explosions.length;
+world.afterEvents.projectileHitBlock.fire({ projectile: gls[0], dimension: dim, location: { x: 300.5, y: 64, z: 6 }, source: alice });
+await advance(2);
+check(explosions.length === boomsGL, "a 40 mm grenade that hits within its arming distance does not go off");
+const armed = dim.spawnEntity("frontline:grenade_40mm", { x: 300.5, y: 65, z: 30 });
+armed.projectile.owner = alice;
+await advance(10);
+world.afterEvents.projectileHitBlock.fire({ projectile: armed, dimension: dim, location: { x: 300.5, y: 64, z: 40 }, source: alice });
+await advance(2);
+check(explosions.length === boomsGL + 1, "past it, the grenade explodes");
+// a PG-7V's motor speeds it up after launch
+const pg = dim.spawnEntity("frontline:rocket", { x: 300.5, y: 66, z: 0.5 });
+pg.vel = { x: 0, y: 0, z: 5.75 };
+pg.addTag("fl_motor");
+await advance(12);
+check(pg.vel.z > 9, "an RPG-7 rocket's motor lights a few metres out and speeds it up");
+pg.remove();
+// AI soldiers' shots fly as simulated bullets, with their guns' real velocity and drop
+const rif = dim.spawnEntity("frontline:redfang_fighter", { x: 320.5, y: 64, z: 0.5 });
+await advance(1);
+const flyingBefore = ballistics.inFlight();
+const botRound = dim.spawnEntity("frontline:bullet", { x: 320.5, y: 65.6, z: 1.5 });
+botRound.projectile.owner = rif;
+botRound.vel = { x: 0, y: 0, z: 4.5 };
+await advance(1);
+check(!botRound.isValid && ballistics.inFlight() > flyingBefore, "a soldier's shot becomes a simulated bullet");
+const flown = ballistics.snapshot().at(-1);
+check(flown && Math.abs(Math.hypot(flown.vel.x, flown.vel.y, flown.vel.z) - 715 / 20) < 3, "flying at his AK's real muzzle velocity");
+rif.remove();
+alice.location = { x: 0.5, y: 64, z: 0.5 };
+alice.rotation = { x: 0, y: 0 };
+alice.view = { x: 0, y: 0, z: 1 };
+
 // ---- patrols
 const n = patrols.sendPatrol(alice);
 check(n >= 2, "a patrol of two or more soldiers is sent");

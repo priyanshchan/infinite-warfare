@@ -217,6 +217,13 @@ def s_autocannon():
     return out
 
 
+def s_gl_fire():
+    """A 40 mm grenade launcher: the hollow 'thump' of the low-pressure round, and the breech."""
+    out = boom(25, 0.6, 180, 1200) * 0.55
+    place(out, s_click(26, 1100) * 0.5, 0.08)
+    return out
+
+
 def s_rocket_launch():
     n = int(SR * 1.6)
     t = np.arange(n) / SR
@@ -567,7 +574,7 @@ def s_ied_beep():
 BUILDERS = {
     "pistol": s_pistol, "smg": s_smg, "assault_rifle": s_assault_rifle, "lmg": s_lmg, "shotgun": s_shotgun,
     "sniper": s_sniper, "rocket_launch": s_rocket_launch, "explosion": s_explosion, "tank_fire": s_tank_fire,
-    "autocannon": s_autocannon, "dry_fire": s_dry_fire, "reload": s_reload, "grenade_pin": s_grenade_pin, "hitmarker": s_hitmarker,
+    "autocannon": s_autocannon, "gl_fire": s_gl_fire, "dry_fire": s_dry_fire, "reload": s_reload, "grenade_pin": s_grenade_pin, "hitmarker": s_hitmarker,
     "kill": s_kill, "capture": s_capture, "capture_lost": s_capture_lost, "alarm": s_alarm,
     "battle_start": s_battle_start, "victory": s_victory, "defeat": s_defeat, "radio": s_radio, "heal": s_heal,
     "resupply": s_resupply, "repair": s_repair, "click": s_click_ui, "engine": s_engine,
@@ -589,7 +596,7 @@ RANGE = {**{f"fire_{k}": (160.0 if k in ("awm", "barrett", "m24", "svd") else 96
          "pump": 20.0, "bolt_open": 16.0, "bolt_close": 16.0, "shell_in": 12.0, "draw": 10.0, "ads": 6.0, "cover": 16.0,
          "rocket_load": 16.0, "casing": 10.0, "casing_shell": 10.0, "distant_light": 16.0, "distant_rifle": 16.0,
          "distant_heavy": 16.0, "molotov": 40.0, "fire_burn": 16.0, "ied_beep": 12.0,
-         "heavy_pistol": 80.0, "ak47": 112.0, "dmr": 140.0, "suppressed": 24.0, "bullet_crack": 6.0, "sniper": 160.0, "explosion": 160.0, "tank_fire": 160.0, "autocannon": 140.0, "lmg": 112.0, "assault_rifle": 112.0,
+         "heavy_pistol": 80.0, "ak47": 112.0, "dmr": 140.0, "suppressed": 24.0, "bullet_crack": 6.0, "sniper": 160.0, "explosion": 160.0, "tank_fire": 160.0, "autocannon": 140.0, "gl_fire": 64.0, "lmg": 112.0, "assault_rifle": 112.0,
          "shotgun": 96.0, "pistol": 80.0, "smg": 80.0, "rocket_launch": 112.0, "alarm": 160.0,
          "battle_start": 200.0, "engine": 24.0}
 VOLUME = {"casing": 0.5, "casing_shell": 0.5, "ads": 0.5, "draw": 0.6, "fire_burn": 0.7, "alarm": 0.6, "click": 0.6, "hitmarker": 0.8, "engine": 0.5, "victory": 0.9, "defeat": 0.9}

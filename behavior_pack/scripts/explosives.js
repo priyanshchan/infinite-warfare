@@ -34,7 +34,15 @@ const flying = new Set();
 /** Smoke clouds: where, until when. */
 const clouds = smokeClouds;
 
-const WARHEADS = { [id("rocket")]: { radius: 3.2, direct: 80 }, [id("tank_shell")]: { radius: 3.8, direct: 140 } };
+const WARHEADS = {
+  [id("rocket")]: { radius: 3.2, direct: 80, arm: 0 }, [id("tank_shell")]: { radius: 3.8, direct: 140, arm: 0 },
+  // a 40 mm grenade arms only after spinning for some 20 metres: closer, it just strikes (a dud)
+  [id("grenade_40mm")]: { radius: 2.6, direct: 30, arm: 6 },
+};
+/** When each warhead was fired (to arm the 40 mm grenades). @type {Map<string, number>} */
+const launched = new Map();
+/** Top speed of a rocket with a motor (blocks a tick: the PG-7V's 295 m/s). */
+const MOTOR_TOP = 14.5;
 
 /** A flashbang goes off: everyone within 14 blocks who has a clear line to it is blinded and stunned, more the
  * closer they are and the more they faced it. @param {import("@minecraft/server").Dimension} dim @param {import("@minecraft/server").Vector3} at */
@@ -167,6 +175,11 @@ export function init() {
     const type = entity.typeId;
     if (WARHEADS[type]) {
       flying.add(entity);
+      launched.set(entity.id, system.currentTick);
+      if (launched.size > 300) launched.delete(launched.keys().next().value ?? "");
+      // the Red Fang's RPG gunners fire the PG-7V too: its motor lights a few metres out
+      const owner = safe(() => entity.getComponent("minecraft:projectile")?.owner);
+      if (type === id("rocket") && owner?.typeId === id("redfang_rpg")) safe(() => entity.addTag("fl_motor"));
       return;
     }
     if (type === id("frag_grenade")) {
@@ -210,6 +223,15 @@ export function init() {
     if (!w) return;
     flying.delete(e.projectile);
     const owner = e.source ?? safe(() => e.projectile.getComponent("minecraft:projectile")?.owner);
+    const age = system.currentTick - (launched.get(e.projectile.id) ?? -999);
+    launched.delete(e.projectile.id);
+    if (w.arm && age < w.arm) {
+      // not armed yet: it strikes like a stone and lies there
+      if (hit) safe(() => hit.applyDamage(6, { cause: EntityDamageCause.projectile, damagingEntity: owner }));
+      sound(e.dimension, `${NS}.cover`, e.location, 1, 0.6);
+      particle(e.dimension, `${NS}:impact_dust`, e.location);
+      return;
+    }
     if (hit && isVehicle(hit)) {
       noteHit(hit, type === id("rocket") ? "Rocket" : "Tank HE", false);
       // shaped-charge rockets go through armour; a tank's HE shell is meant for soft targets
@@ -295,7 +317,17 @@ export function init() {
         flying.delete(r);
         continue;
       }
-      particle(r.dimension, `${NS}:rocket_trail`, r.location);
+      if (r.typeId !== id("grenade_40mm")) particle(r.dimension, `${NS}:rocket_trail`, r.location);
+      // a rocket motor burns for its first half second or so, speeding the rocket up to its top speed
+      const age = system.currentTick - (launched.get(r.id) ?? system.currentTick);
+      if (age >= 2 && age <= 12 && safe(() => r.hasTag("fl_motor"))) {
+        const v = safe(() => r.getVelocity());
+        const speed = v ? Math.hypot(v.x, v.y, v.z) : 0;
+        if (v && speed > 0.1 && speed < MOTOR_TOP) {
+          safe(() => r.applyImpulse(scale(v, Math.min(2.5, MOTOR_TOP - speed) / speed)));
+          particle(r.dimension, `${NS}:muzzle_flash`, r.location);
+        }
+      }
     }
   }, 2);
 

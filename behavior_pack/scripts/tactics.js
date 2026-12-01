@@ -194,30 +194,7 @@ export function init() {
   ballistics.nearMiss.push(nearMiss);
   system.runInterval(tick, 20);
 
-  // a pinned-down soldier shoots less and worse: some shots go wild, some never leave cover
-  world.afterEvents.entitySpawn.subscribe(({ entity }) => {
-    if (![id("bullet"), id("sniper_bullet"), id("buckshot"), id("rocket")].includes(entity.typeId)) return;
-    const owner = safe(() => entity.getComponent("minecraft:projectile")?.owner);
-    if (!owner || owner.typeId === "minecraft:player") return;
-    const s = suppressionOf(owner);
-    if (s < 25) return;
-    system.run(() => {
-      if (!safe(() => entity.isValid)) return;
-      if (s >= 40 && Math.random() < Math.min(0.5, (s - 30) / 140)) {
-        safe(() => entity.remove());
-        return;
-      }
-      const v = safe(() => entity.getVelocity());
-      if (!v) return;
-      const speed = Math.hypot(v.x, v.y, v.z);
-      if (speed < 0.1) return;
-      const dir = spread(scale(v, 1 / speed), (s / 100) * 7);
-      safe(() => {
-        entity.clearVelocity();
-        entity.applyImpulse(scale(dir, speed));
-      });
-    });
-  });
+  // a pinned-down soldier shoots less and worse: weapons.js turns his shots into simulated bullets and scatters them
 
   world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
     const sid = deadEntity.id;
