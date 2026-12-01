@@ -3,8 +3,46 @@
 import { ItemStack, system } from "@minecraft/server";
 import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
 import { container, countItem, cue, giveItem, id, isCreative, NS, onUse, safe, takeItem, tell } from "./core.js";
-import { allAttachments, attachment, choicesFor, describe, fit, fits, fitted, SLOT_NAMES, slotsOf } from "./attachments.js";
-import { GUNS, magOf, magSizeOf, setMag } from "./weapons.js";
+import { allAttachments, attachment, choicesFor, describe, fit, fits, fitted, modsOf, SLOT_NAMES, slotsOf } from "./attachments.js";
+import { GUNS, gunStats, magOf, magSizeOf, setMag } from "./weapons.js";
+
+/** The gun's figures as the Gunsmith shows them. @param {string} gunId @param {Array<string | undefined>} attIds */
+function statsText(gunId, attIds) {
+  const s = gunStats(gunId, modsOf(attIds));
+  const g = GUNS[gunId];
+  const lines = [
+    `§7Recoil per shot: §f${s.vrec}° up, ${s.hrec}° side`,
+    `§7Aimed group at 100 m: §f${s.aimStanding} cm standing, ${s.aimCrouched} cm crouched`,
+    `§7Hip-fire spread at 100 m: §f${s.hip} cm`,
+  ];
+  if (!g.projectile) lines.push(`§7Muzzle velocity §f${s.velocity} m/s§7; to 200 m in §f${s.flight} s§7, falling §f${s.drop} cm`);
+  lines.push(`§7Heard out to §f${s.heard} m§7 · magazine §f${s.mag}§7 · reload §f${s.reload} s${s.zoom > 1 ? `§7 · §f${s.zoom}x` : ""}`);
+  return lines.join("\n");
+}
+
+/** What fitting an attachment changes, next to what is fitted now. @param {string} gunId
+ * @param {Partial<Record<import("./attachments.js").Slot, string>>} now @param {import("./attachments.js").Slot} slot @param {string | undefined} attId */
+function changeText(gunId, now, slot, attId) {
+  const a = gunStats(gunId, modsOf(Object.values(now)));
+  const b = gunStats(gunId, modsOf(Object.values({ ...now, [slot]: attId })));
+  /** @type {string[]} */
+  const out = [];
+  const pct = (/** @type {number} */ x, /** @type {number} */ y, /** @type {string} */ what, lowerIsBetter = true) => {
+    if (!x || Math.abs(y - x) / x < 0.005) return;
+    const d = Math.round(((y - x) / x) * 100);
+    out.push(`${(d < 0) === lowerIsBetter ? "§a" : "§c"}${d > 0 ? "+" : ""}${d}% ${what}`);
+  };
+  pct(a.vrec, b.vrec, "recoil up");
+  pct(a.hrec, b.hrec, "recoil side");
+  pct(a.aimStanding, b.aimStanding, "aimed group");
+  pct(a.hip, b.hip, "hip spread");
+  pct(a.velocity, b.velocity, "velocity", false);
+  pct(a.heard, b.heard, "noise");
+  pct(a.mag, b.mag, "rounds", false);
+  pct(a.reload, b.reload, "reload time");
+  if (b.zoom !== a.zoom) out.push(`§b${b.zoom}x`);
+  return out.join("§8, ");
+}
 
 /** @template T @param {import("@minecraft/server").Player} player @param {{show: (p: import("@minecraft/server").Player) => Promise<T>}} form @returns {Promise<T | undefined>} */
 async function show(player, form) {
@@ -80,7 +118,7 @@ async function gunMenu(player, slotIndex) {
   const on = fitted(item);
   const slots = slotsOf(item.typeId);
   const form = new ActionFormData().title(`§l${g.name}`)
-    .body(`§7${g.caliber} · ${g.mode} · ${magSizeOf(item.typeId, item)} rounds\n§7Pick a slot to change what is fitted.`);
+    .body(`§7${g.caliber} · ${g.mode} · ${magSizeOf(item.typeId, item)} rounds\n${statsText(item.typeId, Object.values(on))}\n\n§7Pick a slot to change what is fitted.`);
   for (const s of slots) {
     const a = on[s] ? attachment(on[s] ?? "") : undefined;
     form.button(`§l${SLOT_NAMES[s]}\n§r§8${a ? a.name : "factory"}`, a ? icon(a.id) : undefined);
@@ -104,13 +142,15 @@ async function slotMenu(player, slotIndex, slot) {
     .body(options.length ? "§7Attachments you carry that fit this slot." : "§7You carry nothing that fits this slot. Craft attachments, or take them from fallen soldiers.");
   /** @type {Array<string | undefined>} */
   const picks = [];
+  const on = fitted(item);
   for (const a of options) {
     const have = creative ? "" : ` §8x${countItem(player, a.id)}`;
-    form.button(`${a.id === current ? "§2" : ""}§l${a.name}${have}\n§r§8${describe(a).replace(/§./g, "")}`, icon(a.id));
+    const change = a.id === current ? "§8fitted now" : changeText(item.typeId, on, slot, a.id) || describe(a);
+    form.button(`${a.id === current ? "§2" : ""}§l${a.name}${have}\n§r${change}`, icon(a.id));
     picks.push(a.id);
   }
   if (current) {
-    form.button("§c§lRemove\n§r§8Back to the factory part");
+    form.button(`§c§lRemove\n§r${changeText(item.typeId, on, slot, undefined) || "§8Back to the factory part"}`);
     picks.push(undefined);
   }
   const res = await show(player, form);

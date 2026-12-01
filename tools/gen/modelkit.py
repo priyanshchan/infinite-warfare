@@ -397,7 +397,7 @@ class Model:
         cubes = [c for b in self.bones for c in b.cubes if c.flat is None]
         flats = [c for b in self.bones for c in b.cubes if c.flat is not None]
         r = self.res
-        palette_colors = sorted({c.flat for c in flats})
+        palette_colors = sorted({c.flat for c in flats}, key=str)  # hex strings or RGBA tuples
         palette = None
         if palette_colors:  # one texel per flat colour, packed like a cube
             palette = Cube((0, 0, 0), (1, 1, 1), res=r)

@@ -15,6 +15,7 @@ import * as ballistics from "./ballistics.js";
 import { GUN_DATA } from "./gundata.js";
 import { crewWeapon } from "./vehicles.js";
 import { lit, noise } from "./stealth.js";
+import { suppressionOf } from "./tactics.js";
 
 /**
  * A gun's stats (from tools/gen/defs.py through gundata.js).
@@ -36,6 +37,9 @@ import { lit, noise } from "./stealth.js";
  * @property {number} vrec       degrees the view kicks up per shot
  * @property {number} hrec       degrees the view kicks sideways (either way) per shot
  * @property {number} bloom      degrees of spread added per shot (decays)
+ * @property {number} moa        mechanical accuracy: the group the gun itself shoots, in minutes of angle
+ * @property {number} handling   how hard it is to hold steady (1 a carbine; pistols and machine guns more)
+ * @property {number} bias       which way the muzzle drifts under recoil (-1 left .. 1 right)
  * @property {string} sound
  * @property {number} jam        chance per round of a stoppage (a quarter of them are malfunctions)
  * @property {"rifle" | "pistol" | "launcher"} pose
@@ -49,7 +53,7 @@ import { lit, noise } from "./stealth.js";
  * @property {number} reload     ticks (timing.reload)
  */
 /** @typedef {"reload" | "reload_empty" | "jam" | "malfunction"} Action */
-/** @typedef {"auto" | "burst" | "semi"} FireMode */
+/** @typedef {"auto" | "burst" | "semi" | "gl"} FireMode */
 
 /** @type {Record<string, Gun>} */
 export const GUNS = {};
@@ -172,14 +176,19 @@ export function busyWith(player) {
   return Object.keys(ACTIONS).find((k) => ACTIONS[k] === a.act);
 }
 
-/** The fire modes a gun offers, TaCZ-style: automatics switch between auto, 3-round burst and semi. @param {Gun} g @returns {FireMode[]} */
-export function modesOf(g) {
-  return g.mode === "auto" ? ["auto", "burst", "semi"] : ["semi"];
+/** The fire modes a gun offers, TaCZ-style: automatics switch between auto, 3-round burst and semi; with an underbarrel
+ * grenade launcher fitted, GL too. @param {Gun} g @param {import("./attachments.js").Mods} [mods] @returns {FireMode[]} */
+export function modesOf(g, mods) {
+  /** @type {FireMode[]} */
+  const modes = g.mode === "auto" ? ["auto", "burst", "semi"] : ["semi"];
+  if (mods?.ugl) modes.push("gl"); // an underbarrel grenade launcher fitted
+  return modes;
 }
 
 /** The fire mode a player has chosen for a gun. @param {import("@minecraft/server").Player} player @param {string} gunId @returns {FireMode} */
 export function fireMode(player, gunId) {
-  const modes = modesOf(GUNS[gunId]);
+  const item = heldItem(player);
+  const modes = modesOf(GUNS[gunId], item?.typeId === gunId ? modifiers(item) : undefined);
   const v = safe(() => player.getDynamicProperty(`fl:mode:${gunId}`));
   return typeof v === "string" && modes.includes(/** @type {FireMode} */ (v)) ? /** @type {FireMode} */ (v) : modes[0];
 }
@@ -187,13 +196,90 @@ export function fireMode(player, gunId) {
 /** Switches to the gun's next fire mode (using the gun while sprinting). @param {import("@minecraft/server").Player} player @param {string} gunId */
 export function switchMode(player, gunId) {
   const g = GUNS[gunId];
-  const modes = modesOf(g);
+  const item = heldItem(player);
+  const modes = modesOf(g, item?.typeId === gunId ? modifiers(item) : undefined);
   if (modes.length < 2) return;
   const next = modes[(modes.indexOf(fireMode(player, gunId)) + 1) % modes.length];
   safe(() => player.setDynamicProperty(`fl:mode:${gunId}`, next));
   animate(player, gunId, "mode");
   cue(player, `${NS}.click`, 0.9, 1.4);
-  notify(player, `§f${g.name} §e${next.toUpperCase()}`, 30);
+  notify(player, next === "gl" ? `§f40mm grenade launcher ${uglLoaded(player, gunId) ? "§aLOADED" : "§6EMPTY - left click to load"}`
+    : `§f${g.name} §e${next.toUpperCase()}`, 30);
+}
+
+// ------------------------------------------------------------------ the underbarrel grenade launcher
+
+const AMMO_40 = id("ammo_40mm");
+/** Muzzle velocity of a 40x46mm grenade, blocks a tick (76 m/s). */
+export const GL_SPEED = 3.8;
+/** Ticks to load the launcher: open the breech, a round in, close it. */
+const UGL_LOAD = 50;
+/** Players loading their launcher: until when. @type {Map<string, number>} */
+const uglLoading = new Map();
+
+/** @param {import("@minecraft/server").Player} player @param {string} gunId */
+export const uglLoaded = (player, gunId) => safe(() => player.getDynamicProperty(`fl:ugl:${gunId}`)) === 1;
+
+/** How far a 40 mm grenade carries when fired at the view's pitch (flat ground, no drag), in blocks. @param {number} pitch */
+export function grenadeRange(pitch) {
+  const a = (-pitch * Math.PI) / 180;
+  const g = 0.0245;
+  const v = GL_SPEED;
+  const vy = v * Math.sin(a);
+  const vx = v * Math.cos(a);
+  const t = (vy + Math.sqrt(vy * vy + 2 * g * 1.6)) / g; // from eye height back down to the ground
+  return Math.max(0, vx * t);
+}
+
+/** Loads the underbarrel launcher (one 40mm grenade from the inventory). @param {import("@minecraft/server").Player} player @param {string} gunId */
+function loadUGL(player, gunId) {
+  if (uglLoading.has(player.id) || uglLoaded(player, gunId)) return;
+  if (!isCreative(player) && countItem(player, AMMO_40) < 1) {
+    cue(player, `${NS}.dry_fire`);
+    notify(player, "§cNo 40mm grenades", 30);
+    return;
+  }
+  const now = system.currentTick;
+  uglLoading.set(player.id, now + UGL_LOAD);
+  cue(player, `${NS}.bolt_open`, 0.9, 0.8);
+  system.runTimeout(() => cue(player, `${NS}.shell_in`, 1, 0.7), 22);
+  system.runTimeout(() => {
+    uglLoading.delete(player.id);
+    if (!safe(() => player.isValid) || heldItem(player)?.typeId !== gunId) return;
+    if (!isCreative(player) && !takeItem(player, AMMO_40, 1)) return;
+    safe(() => player.setDynamicProperty(`fl:ugl:${gunId}`, 1));
+    cue(player, `${NS}.bolt_close`, 1, 0.75);
+  }, UGL_LOAD);
+}
+
+/** Fires the underbarrel launcher, or loads it when empty. @param {import("@minecraft/server").Player} player @param {string} gunId */
+function fireUGL(player, gunId) {
+  const st = stateOf(player);
+  const now = system.currentTick;
+  if (st.next > now || uglLoading.has(player.id)) return;
+  if (!uglLoaded(player, gunId)) {
+    loadUGL(player, gunId);
+    return;
+  }
+  safe(() => player.setDynamicProperty(`fl:ugl:${gunId}`, 0));
+  st.next = now + 10;
+  const eye = player.getHeadLocation();
+  const look = player.getViewDirection();
+  const dim = player.dimension;
+  const at = add(eye, add(scale(look, 1.2), { x: 0, y: -0.35, z: 0 }));
+  const proj = safe(() => dim.spawnEntity(id("grenade_40mm"), at));
+  const comp = proj ? safe(() => proj.getComponent("minecraft:projectile")) : undefined;
+  if (comp) {
+    comp.owner = player;
+    safe(() => comp.shoot(scale(scatter(look, 0.6), GL_SPEED)));
+  }
+  sound(dim, `${NS}.gl_fire`, eye, 1, 0.95 + Math.random() * 0.1);
+  particle(dim, `${NS}:gun_smoke`, at);
+  noise(player, eye, 48);
+  kick(player, st, 3.2, (Math.random() - 0.5) * 0.8);
+  st.lastShot = now;
+  shake(player, 0.12, 0.1);
+  system.runTimeout(() => loadUGL(player, gunId), 12); // reload straight after, if there is a round
 }
 
 /** @type {Record<string, string[]>} */
@@ -222,6 +308,12 @@ for (const [key, g] of Object.entries(GUNS)) POSE_IDS[g.pose].push(key);
  * @property {boolean} ads       aiming down the sights
  * @property {number} zoom       the magnification in use while aiming
  * @property {number} lastUse    tick of the last right click (a held button repeats it)
+ * @property {number} run        rounds in the current string of fire (the muzzle climbs more over the first few)
+ * @property {number} offV       recoil the shots carry that the view could not show (degrees up)
+ * @property {number} offH       and sideways
+ * @property {{tick: number, from: {x: number, y: number}, to: {x: number, y: number}} | undefined} camCheck  a kick to verify
+ * @property {number} camFails   kicks the view did not follow
+ * @property {boolean} camOK     the view follows kicks
  */
 /** @type {Map<string, State>} */
 const states = new Map();
@@ -229,7 +321,7 @@ const states = new Map();
 function stateOf(player) {
   let s = states.get(player.id);
   if (!s) {
-    s = { next: 0, trigger: 0, firing: false, acc: 0, bloom: 0, owed: 0, lastShot: -100, attKey: "", attShown: [], attRefresh: 0, nv: false, warned: -100, burst: 0, held: "", modeAt: -100, ads: false, zoom: 1, lastUse: -100 };
+    s = { next: 0, trigger: 0, firing: false, acc: 0, bloom: 0, owed: 0, lastShot: -100, attKey: "", attShown: [], attRefresh: 0, nv: false, warned: -100, burst: 0, held: "", modeAt: -100, ads: false, zoom: 1, lastUse: -100, run: 0, offV: 0, offH: 0, camCheck: undefined, camFails: 0, camOK: false };
     states.set(player.id, s);
   }
   return s;
@@ -411,28 +503,112 @@ export function setAds(player, on) {
  * @param {import("@minecraft/server").Player} player @param {Gun} g @param {import("./attachments.js").Mods} mods @param {State} st */
 export function spreadOf(player, g, mods, st) {
   const aim = aiming(player);
-  let s = aim ? g.ads * mods.ads : g.hip * mods.spread;
-  if (aim && mods.bipod) s *= 0.5;
+  const crouched = safe(() => player.isSneaking) ?? false;
+  const braced = aim && crouched && mods.bipod > 0;
   const v = safe(() => player.getVelocity());
   const speed = v ? Math.hypot(v.x, v.z) : 0;
+  let s;
+  if ((g.pellets ?? 1) > 1) {
+    // a shotgun's pattern: the choke sets it; aiming tightens it a little
+    s = aim ? g.ads * mods.ads : g.hip * mods.spread;
+  } else if (aim) {
+    // aimed fire: the gun's own group (MOA) plus how steadily it is held: the stance, the gun's weight and balance,
+    // and what is fitted to it (optics, stocks and grips steady it; heavy parts unsettle it)
+    s = (g.moa ?? 3) / 60 + SWAY[crouched ? "crouched" : "standing"] * (g.handling ?? 1) * mods.ads * (braced ? 0.25 : 1);
+  } else s = g.hip * mods.spread;
   if (safe(() => player.isSprinting)) s = s * 1.8 + 1;
-  else if (speed > 0.05) s *= 1.25 + Math.min(1, speed * 2) * 0.35;
+  else if (speed > 0.05) s = aim ? s + 0.35 * Math.min(1, speed * 4) * (g.handling ?? 1) : s * (1.25 + Math.min(1, speed * 2) * 0.35);
   if (safe(() => player.isOnGround) === false && !safe(() => player.getComponent("minecraft:riding"))) s = s * 1.6 + 1.5;
-  return s + st.bloom * (aim ? 0.6 : 1);
+  return s + st.bloom * (aim ? 0.5 : 1);
 }
+
+/**
+ * A gun's figures with a set of attachments, for the Gunsmith: spreads as the size of the group at 100 m, recoil per
+ * shot, the bullet's flight to 200 m, how far the shot is heard, the magazine and the reload.
+ * @param {string} gunId @param {import("./attachments.js").Mods} mods
+ */
+export function gunStats(gunId, mods) {
+  const g = GUNS[gunId];
+  const cm = (/** @type {number} */ deg) => Math.round(Math.tan((deg * Math.PI) / 180) * 10000); // cm across at 100 m
+  const shotgun = (g.pellets ?? 1) > 1;
+  const aimed = (/** @type {"standing" | "crouched"} */ stance) =>
+    shotgun ? g.ads * mods.ads : (g.moa ?? 3) / 60 + SWAY[stance] * (g.handling ?? 1) * mods.ads;
+  const speed = (g.velocity * mods.velocity) / 20;
+  const f = g.projectile ? undefined : ballistics.flight(speed, g.drag, 200);
+  return {
+    hip: cm(g.hip * mods.spread), aimStanding: cm(aimed("standing")), aimCrouched: cm(aimed("crouched") * (mods.bipod ? 0.25 : 1)),
+    vrec: Math.round(g.vrec * mods.vrec * 100) / 100, hrec: Math.round(g.hrec * mods.hrec * 100) / 100,
+    velocity: Math.round(g.velocity * mods.velocity), flight: f ? Math.round(f.seconds * 100) / 100 : 0, drop: f ? Math.round(f.drop * 100) : 0,
+    heard: Math.round(Math.max(6, (g.projectile ? 64 : g.pose === "pistol" ? 40 : g.damage >= 13 ? 80 : 56) * mods.noise)),
+    mag: Math.max(1, Math.round(g.mag * mods.mag) + mods.mag_add),
+    reload: Math.round((g.reload * mods.reload) / 2) / 10, zoom: mods.zoom,
+  };
+}
+
+/** How far the muzzle wanders while aiming, in degrees, by stance (before the gun's handling and attachments). */
+export const SWAY = { standing: 0.22, crouched: 0.12 };
+
+/** A direction scattered about `dir` the way shots really group: most near the aim point, fewer further out (a
+ * normal spread, `degrees` holding about 86% of the shots; none beyond 1.6 times it).
+ * @param {import("@minecraft/server").Vector3} dir @param {number} degrees */
+export function scatter(dir, degrees) {
+  if (degrees <= 0) return dir;
+  const sigma = (degrees * Math.PI) / 180 / 2;
+  const u = Math.max(1e-9, Math.random());
+  const r = Math.tan(Math.min(sigma * Math.sqrt(-2 * Math.log(u)), sigma * 3.2));
+  const a = Math.random() * Math.PI * 2;
+  const side = normalize(Math.abs(dir.y) > 0.99 ? { x: 1, y: 0, z: 0 } : { x: -dir.z, y: 0, z: dir.x });
+  const up = { x: side.y * dir.z - side.z * dir.y, y: side.z * dir.x - side.x * dir.z, z: side.x * dir.y - side.y * dir.x };
+  return normalize(add(dir, add(scale(side, Math.cos(a) * r), scale(up, Math.sin(a) * r))));
+}
+
+/** A view direction from a pitch and yaw in degrees. @param {number} pitch @param {number} yaw */
+const viewDir = (pitch, yaw) => {
+  const p = (pitch * Math.PI) / 180;
+  const y = (yaw * Math.PI) / 180;
+  return { x: -Math.sin(y) * Math.cos(p), y: -Math.sin(p), z: Math.cos(y) * Math.cos(p) };
+};
 
 /** Kicks the view: up by `v` degrees and sideways by `h`. @param {import("@minecraft/server").Player} player @param {State} st @param {number} v @param {number} h */
 function kick(player, st, v, h) {
   if (!settings().cameraRecoil) return;
+  if (st.camFails >= 3 && !st.camOK) {
+    // this game version does not turn a player's view from scripts: the shots climb on their own instead
+    st.offV = Math.min(25, st.offV + v);
+    st.offH = Math.max(-15, Math.min(15, st.offH + h));
+    return;
+  }
   const r = safe(() => player.getRotation());
   if (!r) return;
   const x = Math.max(-89, r.x - v);
   safe(() => player.setRotation({ x, y: r.y + h }));
   st.owed += r.x - x;
+  if (!st.camOK) st.camCheck = { tick: system.currentTick, from: { x: r.x, y: r.y }, to: { x, y: r.y + h } };
+}
+
+/** Whether the view followed the last kick: if it never does, recoil moves the shots instead.
+ * @param {import("@minecraft/server").Player} player @param {State} st */
+function checkCamera(player, st) {
+  const c = st.camCheck;
+  if (!c || system.currentTick <= c.tick) return;
+  st.camCheck = undefined;
+  const r = safe(() => player.getRotation());
+  if (!r || Math.abs(c.to.x - c.from.x) + Math.abs(c.to.y - c.from.y) < 0.2) return;
+  const moved = Math.abs(r.x - c.from.x) + Math.abs(r.y - c.from.y);
+  const toward = Math.abs(r.x - c.to.x) + Math.abs(r.y - c.to.y);
+  if (toward < moved) st.camOK = true;
+  else if (moved < 0.01) st.camFails++;
 }
 
 /** After a burst the view settles back down by part of the kick. @param {import("@minecraft/server").Player} player @param {State} st */
 function recover(player, st) {
+  if (system.currentTick - st.lastShot >= 3 && (st.offV > 0.01 || Math.abs(st.offH) > 0.01)) {
+    // the shooter brings the muzzle back down after a string of fire
+    st.offV *= 0.8;
+    st.offH *= 0.8;
+    if (st.offV < 0.05) st.offV = 0;
+    if (Math.abs(st.offH) < 0.05) st.offH = 0;
+  }
   if (st.owed <= 0.05 || system.currentTick - st.lastShot < 3) return;
   const back = Math.min(st.owed, Math.max(0.1, st.owed * 0.18));
   st.owed -= back;
@@ -449,7 +625,10 @@ function fireRound(player, gunId, g) {
   const dim = player.dimension;
   const st = stateOf(player);
   const eye = player.getHeadLocation();
-  const look = player.getViewDirection();
+  const view = player.getViewDirection();
+  // recoil the view could not show still moves the shots
+  const rot = st.offV || st.offH ? safe(() => player.getRotation()) : undefined;
+  const look = rot ? viewDir(Math.max(-89, rot.x - st.offV), rot.y + st.offH) : view;
   const item = heldItem(player);
   const mods = modifiers(item);
   const aim = aiming(player);
@@ -471,7 +650,8 @@ function fireRound(player, gunId, g) {
     const comp = proj ? safe(() => proj.getComponent("minecraft:projectile")) : undefined;
     if (comp) {
       comp.owner = player;
-      safe(() => comp.shoot(scale(cone(look, spreadOf(player, g, mods, st)), g.power ?? 2.5)));
+      safe(() => comp.shoot(scale(scatter(look, spreadOf(player, g, mods, st)), g.power ?? 2.5)));
+      if (g.key === "rpg7") safe(() => proj?.addTag("fl_motor")); // the PG-7V's rocket motor lights a few metres out
     }
   } else {
     const spreadDeg = spreadOf(player, g, mods, st);
@@ -480,7 +660,7 @@ function fireRound(player, gunId, g) {
     const pellets = g.pellets ?? 1;
     for (let i = 0; i < pellets; i++) {
       // pellets fan out around the aim point; the whole load also wanders by the shooter's spread
-      const dir = pellets > 1 ? cone(base, i === 0 ? spreadDeg * 0.3 : spreadDeg) : cone(base, spreadDeg);
+      const dir = pellets > 1 ? scatter(base, i === 0 ? spreadDeg * 0.3 : spreadDeg) : scatter(base, spreadDeg);
       ballistics.launch(player, eye, dir, {
         speed: speed * (pellets > 1 ? 0.94 + Math.random() * 0.12 : 1), drag: g.drag, damage: g.damage * mods.damage,
         headshot: g.headshot, weapon: g.name, tracer: pellets === 1 || i % 3 === 0,
@@ -488,10 +668,13 @@ function fireRound(player, gunId, g) {
     }
   }
 
-  // recoil: the view kicks up and to a random side; spread blooms; a little camera shake
-  const braced = aim && mods.bipod ? 0.4 : 1;
-  const v = g.vrec * mods.vrec * (aim ? 0.85 : 1) * braced * (0.8 + Math.random() * 0.4);
-  const h = g.hrec * mods.hrec * (Math.random() * 2 - 1) * braced;
+  // recoil: the muzzle climbs, more over the first rounds of a string, and drifts towards the gun's own side with
+  // some randomness; grips, stocks, brakes and suppressors (mods) and bracing on a bipod tame it
+  const braced = aim && mods.bipod && safe(() => player.isSneaking) ? 0.4 : 1;
+  st.run = system.currentTick - st.lastShot <= 6 ? st.run + 1 : 0;
+  const climb = 1 + 0.12 * Math.min(st.run, 5);
+  const v = g.vrec * mods.vrec * (aim ? 0.85 : 1) * braced * climb * (0.85 + Math.random() * 0.3);
+  const h = g.hrec * mods.hrec * braced * ((g.bias ?? 0) * 0.6 + (Math.random() * 2 - 1) * 0.7);
   kick(player, st, v, h);
   st.bloom = Math.min(g.bloom * 12, st.bloom + g.bloom * ((mods.vrec + mods.hrec) / 2));
   st.lastShot = system.currentTick;
@@ -555,6 +738,10 @@ export function pullTrigger(player, gunId) {
     return;
   }
   const mode = fireMode(player, gunId);
+  if (mode === "gl") {
+    fireUGL(player, gunId);
+    return;
+  }
   if (g.mode === "auto" && mode !== "semi") {
     st.trigger = now + TRIGGER_WINDOW;
     if (!st.firing && st.next <= now) {
@@ -741,6 +928,8 @@ function updatePose(player, held) {
 export function tickPlayer(player, held) {
   updatePose(player, held);
   checkReload(player, held);
+  const st = states.get(player.id);
+  if (st?.camCheck) checkCamera(player, st);
 }
 
 /** Every tick: the draw when a gun comes to hand, and inspecting it (jump while crouched). @param {import("@minecraft/server").Player} player */
@@ -783,10 +972,17 @@ export function ammoText(player, held) {
   const size = magSize(player, held);
   const reserve = reserveOf(player, held);
   const magColor = mag === 0 ? "§c" : mag <= size / 4 ? "§6" : "§f";
-  const mode = g.mode === "auto" || g.mode === "semi" ? fireMode(player, held).toUpperCase() : MODE_LABEL[g.mode];
   const st = stateOf(player);
+  const fm = g.mode === "auto" || g.mode === "semi" ? fireMode(player, held) : undefined;
+  if (fm === "gl") {
+    const loading = uglLoading.has(player.id);
+    const range = Math.round(grenadeRange(safe(() => player.getRotation().x) ?? 0));
+    return `§f${g.name} §e40mm GL ${loading ? "§6LOADING" : uglLoaded(player, held) ? "§aLOADED" : "§cEMPTY"} §8| §7${isCreative(player) ? "∞" : countItem(player, AMMO_40)} §8| §7lands ~${range} m`;
+  }
+  const mode = fm ? fm.toUpperCase() : MODE_LABEL[g.mode];
   const sights = st.ads ? ` §b[${st.zoom >= 2 ? `${Math.round(st.zoom * 10) / 10}x` : "ADS"}]` : "";
-  return `§f${g.name} §8${g.caliber}${mode ? ` §e${mode}` : ""}${sights} ${magColor}${mag}§7/${size} §8| §7${isCreative(player) ? "∞" : reserve}`;
+  const lands = g.projectile === id("grenade_40mm") ? ` §8| §7lands ~${Math.round(grenadeRange(safe(() => player.getRotation().x) ?? 0))} m` : "";
+  return `§f${g.name} §8${g.caliber}${mode ? ` §e${mode}` : ""}${sights} ${magColor}${mag}§7/${size} §8| §7${isCreative(player) ? "∞" : reserve}${lands}`;
 }
 
 // ------------------------------------------------------------------ AI soldiers' shots
@@ -801,6 +997,34 @@ const BOT_GUNS = {
   [id("nato_medic")]: ["fire_hk416", "HK416"], [id("redfang_demolition")]: ["fire_ak74", "AK-74"],
 };
 const lastBotSound = new Map();
+/** Damage of a soldier's round before the AI damage setting: rifle and machine-gun bullets, sniper rounds, and each
+ * of a shotgun's six pellets. */
+const BOT_DAMAGE = { [id("bullet")]: 4, [id("sniper_bullet")]: 13, [id("buckshot")]: 1.6 };
+const SOLDIER_GUN = /** @type {Record<string, {gun: string}>} */ (/** @type {unknown} */ (GUN_DATA.soldiers));
+
+/** A soldier's shot flies as a real bullet: his gun's muzzle velocity, drag and drop, the same as a player's, along
+ * the line the game aimed it. Pinned-down soldiers shoot wild, or not at all.
+ * @param {import("@minecraft/server").Entity} entity the game's projectile, removed
+ * @param {import("@minecraft/server").Entity} owner @param {import("@minecraft/server").Vector3} at @param {string} name */
+function botBullet(entity, owner, at, name) {
+  const type = entity.typeId;
+  const v = safe(() => entity.getVelocity());
+  const len = v ? Math.hypot(v.x, v.y, v.z) : 0;
+  const dir = v && len > 0.05 ? scale(v, 1 / len) : safe(() => owner.getViewDirection());
+  if (!dir) return;
+  safe(() => entity.remove());
+  const sup = suppressionOf(owner);
+  if (sup >= 40 && Math.random() < Math.min(0.5, (sup - 30) / 140)) return;
+  const g = GUNS[SOLDIER_GUN[owner.typeId]?.gun ?? ""];
+  const pellets = type === id("buckshot") ? 6 : 1;
+  const extra = (sup / 100) * 7;
+  for (let i = 0; i < pellets; i++) {
+    ballistics.launch(owner, at, scatter(dir, extra + (pellets > 1 ? 3.5 : 0)), {
+      speed: (g?.velocity ?? (type === id("sniper_bullet") ? 830 : 715)) / 20, drag: g?.drag ?? 0.0011,
+      damage: (BOT_DAMAGE[type] ?? 4) * settings().botDamage, headshot: 1.25, weapon: name, tracer: i === 0,
+    });
+  }
+}
 /** The soldier who fired each AI projectile still in the air (for the kill feed). @type {Map<string, string>} */
 const botShooter = new Map();
 
@@ -856,9 +1080,11 @@ export function init() {
     if (botShooter.size > 400) botShooter.delete(botShooter.keys().next().value ?? "");
     particle(entity.dimension, `${NS}:muzzle_flash`, loc);
     const key = owner.id;
-    if ((lastBotSound.get(key) ?? 0) + 2 > system.currentTick) return;
-    lastBotSound.set(key, system.currentTick);
-    sound(entity.dimension, `${NS}.${snd}`, loc, 0.9, 0.95 + Math.random() * 0.1);
+    if ((lastBotSound.get(key) ?? 0) + 2 <= system.currentTick) {
+      lastBotSound.set(key, system.currentTick);
+      sound(entity.dimension, `${NS}.${snd}`, loc, 0.9, 0.95 + Math.random() * 0.1);
+    }
+    if (entity.typeId !== id("rocket")) botBullet(entity, owner, loc, name);
   });
 
   // Hits by the soldiers' bullets: blood or sparks, a hit to the kill feed, and the damage setting.

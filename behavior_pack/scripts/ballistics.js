@@ -17,6 +17,24 @@ const SPENT = 1.5;
 /** The speed of sound in blocks a tick: faster bullets crack as they pass. */
 const SOUND_SPEED = 343 / 20;
 
+/** How a bullet's drag changes with its speed (Mach number), after the standard G1 drag curve: about flat while
+ * subsonic, rising steeply through the sound barrier and easing off again as the bullet goes faster. */
+const DRAG_CURVE = [[0, 0.79], [0.7, 0.8], [0.9, 0.95], [1.0, 1.45], [1.1, 1.62], [1.2, 1.6], [1.5, 1.43], [2.0, 1.2],
+  [2.5, 1.0], [3.0, 0.9], [4.0, 0.8]];
+
+/** The drag at a Mach number, relative to Mach 2.5. @param {number} mach */
+export function dragFactor(mach) {
+  if (mach <= DRAG_CURVE[0][0]) return DRAG_CURVE[0][1];
+  for (let i = 1; i < DRAG_CURVE.length; i++) {
+    const [m1, c1] = DRAG_CURVE[i];
+    if (mach <= m1) {
+      const [m0, c0] = DRAG_CURVE[i - 1];
+      return c0 + ((c1 - c0) * (mach - m0)) / (m1 - m0);
+    }
+  }
+  return DRAG_CURVE[DRAG_CURVE.length - 1][1];
+}
+
 const SKIP_TYPES = [`${NS}:capture_flag`, `${NS}:corpse`, `${NS}:bullet`, `${NS}:sniper_bullet`, `${NS}:rocket`, `${NS}:tank_shell`,
   `${NS}:frag_grenade`, `${NS}:smoke_grenade`, `${NS}:flashbang`, `${NS}:molotov`, `${NS}:buckshot`, "minecraft:item", "minecraft:xp_orb", "minecraft:arrow"];
 
@@ -46,6 +64,7 @@ const armourOf = (e) => (e.typeId === `${NS}:tank` ? "tank" : e.typeId === `${NS
  * @property {number} age
  * @property {number} flown  blocks so far
  * @property {number} born   the tick it was fired (its first step was taken then)
+ * @property {number} cd0    its drag factor at the muzzle (the shot's drag is given for the muzzle velocity)
  * @property {Shot} shot
  */
 
@@ -99,12 +118,36 @@ export function zeroed(dir, speed, zero) {
   return { x: (dir.x / flat) * Math.cos(pitch), y: Math.sin(pitch), z: (dir.z / flat) * Math.cos(pitch) };
 }
 
+/** A bullet's flight out to `dist` blocks, fired level (for the Gunsmith's figures): how long it takes, how far it
+ * has fallen below the line it was fired along, and how fast it still goes. @param {number} speed blocks a tick
+ * @param {number} drag @param {number} dist */
+export function flight(speed, drag, dist) {
+  const g = GRAVITY * settings().bulletDrop;
+  const cd0 = dragFactor(speed / SOUND_SPEED);
+  let v = speed;
+  let x = 0;
+  let fall = 0;
+  let vy = 0;
+  let t = 0;
+  while (x < dist && t < 400 && v > SPENT) {
+    const step = Math.min(v, dist - x);
+    const frac = step / v;
+    x += step;
+    fall += vy * frac;
+    vy += g * frac;
+    t += frac;
+    v *= Math.exp(-((drag * dragFactor(v / SOUND_SPEED)) / cd0) * step);
+  }
+  return { seconds: t / 20, drop: fall, speed: v * 20 };
+}
+
 /** Fires a bullet from `origin` along `dir` (a unit vector). The first step is taken at once.
  * @param {import("@minecraft/server").Entity} owner @param {import("@minecraft/server").Vector3} origin
  * @param {import("@minecraft/server").Vector3} dir @param {Shot} shot */
 export function launch(owner, origin, dir, shot) {
   /** @type {Bullet} */
-  const b = { owner, dim: owner.dimension, pos: { ...origin }, vel: scale(dir, shot.speed), v0: shot.speed, age: 0, flown: 0, born: system.currentTick, shot };
+  const b = { owner, dim: owner.dimension, pos: { ...origin }, vel: scale(dir, shot.speed), v0: shot.speed, age: 0, flown: 0,
+    born: system.currentTick, cd0: dragFactor(shot.speed / SOUND_SPEED), shot };
   if (step(b)) flying.push(b);
 }
 
@@ -208,7 +251,9 @@ function step(b) {
   b.pos = end;
   b.flown += len;
   b.age++;
-  const slowed = len * Math.exp(-b.shot.drag * len);
+  // air drag, stronger as the bullet slows into the transonic zone
+  const k = (b.shot.drag * dragFactor(len / SOUND_SPEED)) / b.cd0;
+  const slowed = len * Math.exp(-k * len);
   b.vel = scale(dir, slowed);
   b.vel.y -= GRAVITY * settings().bulletDrop;
   if (b.pos.y < -70 || b.pos.y > 400) return false;

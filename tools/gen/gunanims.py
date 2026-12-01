@@ -544,6 +544,53 @@ def build(gun, family=None, bones=None, pts=None):
             a.rest("rocket", "position", L - 1.1)
             out[action] = a
 
+    elif family == "revolver_gl":  # M32 MGL: the cylinder turns a chamber per shot; reloads open the breech, six rounds in
+        opened = BREECH_OPEN.get(gun, (0, 0, -40))
+        fire = mk(t["fire"])
+        recoil(fire, 6, 4)
+        fire.rest("cylinder", "rotation", 0.05)
+        fire.key("cylinder", "rotation", min(fire.length, 0.35), (0, 60, 0))  # six-fold: 60 degrees looks like rest
+        out["fire"] = fire
+        for empty in (False, True):
+            r = mk(t["reload_empty" if empty else "reload"])
+            L = r.length
+            tilt(r, 0.3, L - 0.5, (10, -24, -10), (0, 6, -6))
+            r.cue(0.45, "bolt_open")
+            r.rest("breech", "rotation", 0.4)
+            r.key("breech", "rotation", 0.8, opened)
+            r.key("breech", "rotation", L - 1.0, opened)
+            r.rest("breech", "rotation", L - 0.7)
+            # spent cases out, then six rounds in, the cylinder turned a chamber after each
+            r.cue(0.9, "casing_shell")
+            for i in range(6):
+                tt = 1.3 + i * (L - 2.6) / 6
+                r.cue(tt + 0.15, "shell_in")
+                r.key("cylinder", "rotation", tt, (0, 60 * i, 0))
+                r.key("cylinder", "rotation", tt + 0.2, (0, 60 * (i + 1), 0))
+            r.rest("cylinder", "rotation", L - 0.95)
+            r.cue(L - 0.75, "bolt_close")
+            near = delta(pts["support"], (-30, 10, 6))
+            r.rest("hand_l", "position", 0.9)
+            for i in range(6):
+                tt = 1.3 + i * (L - 2.6) / 6
+                r.key("hand_l", "position", tt - 0.15, (near[0], near[1] - 10, near[2] + 10))
+                r.key("hand_l", "position", tt + 0.1, near)
+            r.rest("hand_l", "position", L - 0.9)
+            out["reload_empty" if empty else "reload"] = r
+        for action in ("jam", "malfunction"):  # a misfire: open, turn the cylinder past the bad round, close
+            a = mk(t[action])
+            L = a.length
+            tilt(a, 0.3, L - 0.5, (8, -18, -6), (0, 4, -4))
+            a.rest("breech", "rotation", 0.4)
+            a.key("breech", "rotation", 0.7, opened)
+            a.key("breech", "rotation", L - 0.9, opened)
+            a.rest("breech", "rotation", L - 0.65)
+            a.rest("cylinder", "rotation", 0.8)
+            a.key("cylinder", "rotation", 1.1, (0, 60, 0))
+            a.cue(0.4, "bolt_open")
+            a.cue(L - 0.7, "bolt_close")
+            out[action] = a
+
     elif family == "launcher_front":  # RPG-7: a new rocket pushed into the muzzle
         fire = mk(t["fire"])
         recoil(fire, 8, 5)
@@ -583,6 +630,8 @@ def build(gun, family=None, bones=None, pts=None):
 
 
 KNOB = {"m24": (-7.3, 9.7, -9.3)}  # bolt knobs measured on the models (f, u, s)
+# How the M32's breech swings open for reloading (bone rotation), from its model.
+BREECH_OPEN = {"m32": (0, 0, -40)}
 
 
 def points(g):

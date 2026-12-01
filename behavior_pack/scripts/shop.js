@@ -32,7 +32,7 @@ export const GUN_PRICES = {
 export const AMMO_PACKS = {
   ammo_9mm: [34, 40], ammo_45acp: [28, 45], ammo_50ae: [14, 70], ammo_57: [50, 80], ammo_556: [60, 90],
   ammo_762x39: [60, 90], ammo_762x51: [40, 110], ammo_762x54r: [40, 110], ammo_338: [10, 150], ammo_50bmg: [10, 200],
-  ammo_12g: [16, 60], ammo_84mm: [1, 250], ammo_pg7v: [1, 200], ammo_545: [60, 90],
+  ammo_12g: [16, 60], ammo_84mm: [1, 250], ammo_pg7v: [1, 200], ammo_545: [60, 90], ammo_40mm: [6, 240],
 };
 /** Attachment prices. */
 export const ATTACHMENT_PRICES = {

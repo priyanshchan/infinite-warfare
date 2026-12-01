@@ -76,15 +76,44 @@ CATALOGUE = {
     "quick_mag": ("Quick-Pull Magazine", "magazine", fits("pistol", "smg", "rifle", "dmr", "sniper"), {"reload": 0.7}),
     "extended_tube": ("Extended Tube", "magazine", ["rem870"], {"mag_add": 3, "reload": 1.1}),
     "big_box": ("300-Round Box", "magazine", fits("lmg"), {"mag": 1.5, "reload": 1.25}),
+    # ---- v1.9: modelled in attach_more_a.py (optics, side, underbarrel launcher) and attach_more_b.py (the rest)
+    "micro_red_dot": ("Micro Red Dot (RMR)", "optic", fits("pistol", "smg", "shotgun"), {"zoom": 1, "ads": 0.8}),
+    "kobra_sight": ("Kobra Red Dot", "optic", fits("smg", "rifle", "lmg", "shotgun"), {"zoom": 1, "ads": 0.78}),
+    "pso_4x": ("PSO-1 4x Scope", "optic", fits("rifle", "lmg", "dmr", "sniper"), {"zoom": 4, "ads": 0.58}),
+    "lpvo_8x": ("1-8x LPVO", "optic", fits("rifle", "lmg", "dmr"), {"zoom": 8, "ads": 0.5, "spread": 1.02}),
+    "heavy_suppressor": ("Heavy Suppressor", "muzzle", fits("rifle", "lmg", "dmr", "sniper"),
+                         {"noise": 0.18, "flash": 1, "vrec": 0.82, "hrec": 0.85, "velocity": 1.02, "ads": 1.06}),
+    "pbs_suppressor": ("PBS-1 Suppressor", "muzzle", fits("smg", "rifle"), {"noise": 0.28, "flash": 1, "velocity": 0.96, "vrec": 0.9}),
+    "linear_comp": ("Linear Compensator", "muzzle", fits("smg", "rifle", "lmg", "shotgun"), {"vrec": 0.9, "hrec": 0.82}),
+    "duckbill_choke": ("Duckbill Choke", "muzzle", fits("shotgun"), {"spread": 0.85, "ads": 0.85, "hrec": 0.9}),
+    "ergo_grip": ("Ergonomic Grip", "underbarrel", fits("smg", "rifle", "lmg"), {"vrec": 0.78, "hrec": 0.88, "ads": 1.04}),
+    "half_grip": ("Half Grip", "underbarrel", fits("smg", "rifle", "lmg", "dmr"), {"vrec": 0.88, "hrec": 0.72}),
+    "grip_pod": ("Grip-Pod", "underbarrel", fits("rifle", "lmg", "dmr"), {"vrec": 0.85, "bipod": 1}),
+    "ugl_40mm": ("40mm Underbarrel Grenade Launcher", "underbarrel", fits("rifle"), {"ugl": 1, "ads": 1.08, "vrec": 0.92}),
+    "peq15": ("PEQ-15 Laser Module", "side", fits("smg", "rifle", "lmg", "dmr", "sniper"), {"spread": 0.7, "laser": 1}),
+    "weapon_light_hl": ("High-Lumen Weapon Light", "side", fits("pistol", "smg", "rifle", "shotgun", "lmg", "dmr", "sniper"),
+                        {"light": 1, "spread": 0.95}),
+    "folding_stock": ("Folding Stock", "stock", fits("smg", "rifle"), {"spread": 0.8, "vrec": 1.2, "hrec": 1.1}),
+    "recoil_pad_stock": ("Recoil-Pad Stock", "stock", fits("rifle", "lmg", "shotgun", "dmr", "sniper"), {"vrec": 0.82, "hrec": 0.9, "ads": 0.95}),
+    "coupled_mags": ("Coupled Magazines", "magazine", fits("smg", "rifle"), {"reload": 0.72, "ads": 1.04}),
 }
+
+# A helical magazine (the Bizon's) takes only the magazines that can be made as a longer or quicker helix.
+HELICAL_FITS = {"extended_mag": 1.3, "quick_mag": 1.0}
+for _att, (_n, _slot, _guns, _mods) in CATALOGUE.items():
+    if _slot == "magazine" and _att not in HELICAL_FITS and "bizon" in _guns:
+        _guns.remove("bizon")
+# The M32's top and side rails take the sights and lights a launcher would carry.
+for _att in ("reflex_sight", "red_dot", "holo_sight", "micro_red_dot", "laser_sight", "flashlight", "peq15", "weapon_light_hl"):
+    CATALOGUE[_att][2].append("m32")
 
 SLOT_ORDER = ["optic", "muzzle", "underbarrel", "side", "stock", "magazine"]
 
 # Each optic's sight line: its height above the rail mount, and how far behind the mount the eye looks in (the rear
 # lens), in gun units. The viewmodel aims down this line.
-SIGHT = {"sniper_16x": 11.0, "reflex_sight": 3.0, "red_dot": 8.0, "holo_sight": 7.5, "holo_magnifier": 8.0, "prism_2x": 7.0,
+SIGHT = {"micro_red_dot": 2.5, "kobra_sight": 7.0, "pso_4x": 8.0, "lpvo_8x": 7.5, "sniper_16x": 11.0, "reflex_sight": 3.0, "red_dot": 8.0, "holo_sight": 7.5, "holo_magnifier": 8.0, "prism_2x": 7.0,
          "combat_4x": 8.0, "variable_6x": 7.5, "marksman_8x": 8.8, "sniper_12x": 10.0, "night_vision_4x": 6.5}
-SIGHT_REAR = {"sniper_16x": -28.0, "reflex_sight": -3.0, "red_dot": -5.0, "holo_sight": -6.0, "holo_magnifier": -21.0, "prism_2x": -10.0,
+SIGHT_REAR = {"micro_red_dot": -2.0, "kobra_sight": -5.0, "pso_4x": -12.0, "lpvo_8x": -18.0, "sniper_16x": -28.0, "reflex_sight": -3.0, "red_dot": -5.0, "holo_sight": -6.0, "holo_magnifier": -21.0, "prism_2x": -10.0,
               "combat_4x": -11.0, "variable_6x": -18.0, "marksman_8x": -21.0, "sniper_12x": -25.0, "night_vision_4x": -14.0}
 
 
@@ -493,8 +522,23 @@ def b_big_box(a, profile):
     mag_shape(a, profile, 1.5, color=OD_D)
 
 
-BUILDERS = {k[0] if False else k: globals()[f"b_{k}"] for k in CATALOGUE}
+def _placeholder(a, *rest):
+    """A stand-in for an attachment whose model is not written yet: a small red block on the mount."""
+    a.box(-2, 2, 0, 2, -1, 1, RED, 0)
+
+
+BUILDERS = {k: globals().get(f"b_{k}", _placeholder) for k in CATALOGUE}
 MAGAZINE = {k for k, v in CATALOGUE.items() if v[1] == "magazine"}
+
+
+def mag_builder(att_id, profile):
+    """The builder for a magazine attachment on this gun's kind of magazine."""
+    if profile.get("kind") == "helical":
+        from guns_j import helical_mag
+        scale = HELICAL_FITS[att_id]
+        color = "#3a3d44" if att_id == "quick_mag" else None
+        return lambda a, p: helical_mag(a, p, scale, color)
+    return BUILDERS[att_id]
 
 
 def compatible(gun_key, mounts):
@@ -519,7 +563,7 @@ def fit_all(g):
                 continue
             m = {"f": p.get("f0", 0), "u": p.get("top", 0), "s": 0.0, "bore": 2.0, "length": 0}
             bone = g.part(f"a_{att_id}", m["f"], m["u"], parent="mag")
-            BUILDERS[att_id](At(g, m, bone.name), p)
+            mag_builder(att_id, p)(At(g, m, bone.name), p)
         else:
             m = g.mounts[slot]
             bone = g.part(f"a_{att_id}", m["f"], m["u"], m["s"], parent=f"att_{slot}")
@@ -559,7 +603,7 @@ def loadout(gun_key, att_ids):
             p = g.mag_profile
             m = {"f": p.get("f0", 0), "u": p.get("top", 0), "s": 0.0, "bore": 2.0, "length": 0}
             bone = g.part(f"a_{att_id}", m["f"], m["u"], parent="mag")
-            BUILDERS[att_id](At(g, m, bone.name), p)
+            mag_builder(att_id, p)(At(g, m, bone.name), p)
             hide = "def_mag"
         else:
             m = g.mounts[slot]
@@ -570,3 +614,24 @@ def loadout(gun_key, att_ids):
             g.bones[hide].cubes.clear()
         g.attachments.append(att_id)
     return g.finish()
+
+
+# =========================================================================== more attachments (v1.9)
+# Their models live in attach_more_a.py and attach_more_b.py, each with a BUILDERS dict (and SIGHT / SIGHT_REAR for
+# optics) merged in here; they import the helpers above.
+
+def _merge():
+    import importlib
+    for mod in ("attach_more_a", "attach_more_b"):
+        try:
+            m = importlib.import_module(mod)
+        except ModuleNotFoundError as e:
+            if e.name != mod:
+                raise
+            continue
+        BUILDERS.update(m.BUILDERS)
+        SIGHT.update(getattr(m, "SIGHT", {}))
+        SIGHT_REAR.update(getattr(m, "SIGHT_REAR", {}))
+
+
+_merge()
