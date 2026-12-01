@@ -182,12 +182,12 @@ def b_pso_4x(a):
         frod(a, df - 1.5, df + 1.5, cu, 0, 2.6, C, facets=2)
         fl(a, df - 0.5, df + 0.5, cu - 1, cu, 3.9, 4.4, GRY)
     # eyepiece end
-    for c in rod(a, -24, -15, cu, 0, 2.7, RUBBER):
+    for c in rod(a, -24, -15, cu, 0, 2.7, RUBBER, facets=2):
         ribs(c, ("right", "left"), 3, shade(RUBBER, 1.5))
-    rod(a, -15, -8, cu, 0, 2.4, C)
+    rod(a, -15, -8, cu, 0, 2.4, C, facets=2)
     a.lens(-25, cu - 1.5, cu + 1.5, -1.5, 1.5, BLUE)
     # tube, turret housing and drums
-    rod(a, -8, 13, cu, 0, 2.0, C)
+    rod(a, -8, 13, cu, 0, 2.0, C, facets=2)
     a.bevel(-4, 6, cu - 2.6, cu + 2.6, -2.6, 2.6, C, 1)
     vcyl(a, 2, cu + 2.6, cu + 4.5, 0, 2.0, C)  # elevation drum
     vcyl(a, 2, cu + 4.5, cu + 5.2, 0, 1.4, GRY, flat=True, n=2)
@@ -199,7 +199,7 @@ def b_pso_4x(a):
     fl(a, -3.5, -1.5, cu + 0.5, cu + 1.5, 2.5, 3.2, "#3f4248")  # lamp switch
     # objective end
     frod(a, 13, 15, cu, 0, 2.35, C, facets=2)
-    rod(a, 15, 20, cu, 0, 2.6, C)
+    rod(a, 15, 20, cu, 0, 2.6, C, facets=2)
     rod(a, 20, 26, cu, 0, 2.8, C, facets=3)  # sunshade
     recessed_lens(a, 26, cu, 2.7, 1.9, GLASS_F, hx(C, 0.8))
 
@@ -221,7 +221,7 @@ def b_lpvo_8x(a):
         fl(a, df - 1.5, df + 1.5, cu + 2.5, cu + 3.1, -1.8, 1.8, hx(M, 1.1))  # ring cap
         fl(a, df - 0.5, df + 0.5, cu + 2.6, cu + 3.3, -1.8, 1.8, GRY)  # its screws
     # tube
-    rod(a, -11, 10, cu, 0, 2.15, C)
+    rod(a, -11, 10, cu, 0, 2.15, C, facets=2)
     a.box(-2, 4, cu - 2.5, cu + 2.5, -2.5, 2.5, C)  # turret saddle
     vcyl(a, 1, cu + 2.5, cu + 4.7, 0, 1.8, C)  # elevation (capped)
     vcyl(a, 1, cu + 4.7, cu + 5.1, 0, 1.4, hx(C, 1.2), flat=True, n=2)
@@ -284,10 +284,9 @@ def _light(a, f0, f1, cu, cs, head_len=5):
     """A high-lumen weapon light along f from f0 (tail) to f1 (bezel) centred on (cu, cs)."""
     C = "#34373d"
     frod(a, f0 - 1, f0, cu, cs, 1.25, RUBBER)  # tail-cap push switch
-    for c in rod(a, f0, f0 + 2, cu, cs, 2.15, C):
-        ribs(c, ("right", "left"), 2, shade(C, 0.6))
+    frod(a, f0, f0 + 2, cu, cs, 2.15, hx(C, 0.85))  # tail cap
     b0 = f1 - head_len - 1
-    for c in rod(a, f0 + 2, b0, cu, cs, 1.95, C):  # body, knurled
+    for c in rod(a, f0 + 2, b0, cu, cs, 1.95, C, facets=2):  # body, knurled
         mark(c, "up", f0 + 4, f0 + 7, c.ext[2], c.ext[3], shade(C, 0.75))
     frod(a, b0, b0 + 1, cu, cs, 2.4, C)  # flare to the head
     rod(a, b0 + 1, f1 - 1, cu, cs, 2.65, C, facets=3)  # head core
@@ -339,8 +338,8 @@ def b_ugl_40mm(a):
     R, RB = 3.6, 2.7  # barrel and bore radius
     cu = -0.6 - R  # barrel axis below the rail
     # the rail clamp running along the handguard, and its cross bolts
-    rail = a.bevel(rear, front - 10, -2, 0.5, -3, 3, RC, 0.7)
-    for c in rail[:2]:
+    rail = [a.box(rear, front - 10, -2, 0.5, -3, 3, RC, 2)]
+    for c in rail:
         for f in range(int(rear) + 3, int(front - 12), 5):
             mark(c, "left", f, f + 1, -1.5, -0.5, DARK)
             mark(c, "right", f, f + 1, -1.5, -0.5, DARK)
@@ -356,7 +355,7 @@ def b_ugl_40mm(a):
     fl(a, rear + 4, rear + 6, cu - 1.5, cu + 1.5, 3.8, 4.4, "#4b4f56")  # barrel latch (left)
     fl(a, rear + 4.5, rear + 5.5, cu - 1, cu + 1, 4.4, 4.8, GRY)
     # barrel: the tube, grip rings, the front clamp and the open muzzle
-    bar = rod(a, rear + 15, front - 2, cu, 0, R, AL, facets=3)
+    bar = rod(a, rear + 15, front - 2, cu, 0, R, AL, facets=2)
     for c in bar:
         for f in range(int(rear) + 20, int(front - 6), 3):
             mark(c, "up", f, f + 1, c.ext[4], c.ext[5], shade(AL, 0.72))
@@ -367,7 +366,7 @@ def b_ugl_40mm(a):
     a.box(fc, fc + 3, -1.5, 0.5, -2.5, 2.5, RC)
     fl(a, fc + 1, fc + 2, cu + 1, cu + 2, R + 0.2, R + 0.8, GRY)
     for k in range(8):  # muzzle ring: the bore is open
-        a.box(front - 2.5, front, cu + RB, cu + R, -1.45, 1.45, shade(AL, 1.05), 1, roll=45 * k, pivot=(0, cu, 0))
+        fl(a, front - 2.5, front, cu + RB, cu + R, -1.5, 1.5, hx(AL, 1.05), roll=45 * k, pivot=(0, cu, 0))
     frod(a, front - 6, front - 2.5, cu, 0, RB + 0.1, "#141517", facets=2)  # the dark bore
     # trigger, guard and safety under the breech
     tb = cu - 4.8

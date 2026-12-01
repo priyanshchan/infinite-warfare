@@ -12,7 +12,7 @@ from gunbase import *  # noqa: F401,F403
 from gunbase import gun, mag_bones, roll_mark
 from guns_a import side_rail
 from guns_b import bore, cap_bevel, disc, edge, lines, loop, pins, soften, stud
-from guns_c import hi, pipe, ribbed, scyl, vcyl
+from guns_c import cone, hi, pipe, ribbed, scyl, vcyl
 from modelkit import rgba
 
 ANOD = "#2b2d31"       # black anodised aluminium
@@ -40,40 +40,50 @@ def tbar(g, fa, ua, fb, ub, s, w, color, noise=2, bone=None):
     return c
 
 
+def solid(g, f0, f1, cu, cs, r, color, n=16, bone=None, noise=2):
+    """A solid round bar that stays round when large: a pipe of n flat wall segments (a true polygon) closed by a
+    core rod small enough that its corners stay inside. The kit's rod is a star of turned squares whose corners
+    reach r * 1.41, fine for thin bars but a gear for a magazine or a cylinder. Returns (wall segments, core)."""
+    core_r = 0.68 * r
+    t = math.ceil(r - core_r + 0.2)
+    wall = pipe(g, f0, f1, cu, cs, r, t, color, n=n, inner=None, noise=noise, bone=bone)
+    core = g.rod(f0, f1, cu, cs, core_r, color, noise, bone=bone)
+    for c in core:
+        for face in (c.top, c.bottom):
+            face.fill(shade(color, 0.92))
+    return wall, core
+
+
 def round_40mm(g, f, u, s=0.0, bone=None, parts="all"):
     """A 40x46mm low-velocity grenade cartridge lying along f, its base at f: aluminium case with the rim,
     extractor groove and primer, the copper rotating band, the olive projectile body with its yellow HE band and
-    the gold ogive nose with the fuze tip. 40 mm across (r 3 units); the case is 46 mm (7 units) and the whole
-    round, as in life, about 100 mm (15.2 units). `parts` "head" draws only the case head (seen in the back of a
-    chamber), "nose" only the front from the rotating band on, "all" the whole round."""
+    the gold ogive nose with the fuze. 40 mm across (r 3 units); the case is 46 mm (7 units) long and the whole
+    round, as in life, about 100 mm (15 units). `parts`: "all" the whole round; "head" only the case head (the
+    back of a loaded chamber); "nose" only the ogive and fuze (the front of a loaded chamber)."""
     out = []
-    head = parts in ("all", "head")
-    nose = parts in ("all", "nose")
-    if head:
-        rim = g.rod(f, f + 0.6, u, s, 3.15, shade(CASE_AL, 0.85), bone=bone, facets=3)
-        for c in rim:
+    if parts in ("all", "head"):
+        out += pipe(g, f, f + 0.6, u, s, 3.15, 1, shade(CASE_AL, 0.9), n=12, inner=None, bone=bone)  # rim
+        core = g.rod(f, f + (7 if parts == "all" else 0.6), u, s, 2.1, CASE_AL, bone=bone)  # the case head's face
+        for c in core:
             c.bottom.fill(shade(CASE_AL, 0.95))
-            c.bottom.noise(2, 5)
-        out += rim
+        out += core
         if hi():
             out.append(_flat(g, f - 0.15, f + 0.85, u - 0.6, u + 0.6, s - 0.6, s + 0.6, shade(BRASS, 0.9),
-                              inflate=-0.1, bone=bone))  # primer
-        out += g.rod(f + 0.6, f + 1.2, u, s, 2.75, shade(CASE_AL, 0.65), bone=bone, facets=2)  # extractor groove
-        case = g.rod(f + 1.2, f + 7, u, s, 3.0, CASE_AL, bone=bone)
-        for c in case:
-            mark(c, "up", f + 2.5, f + 3, c.ext[2], c.ext[3], shade(CASE_AL, 0.8), c.ext[4], c.ext[5])  # crimp line
-        out += case
-    if nose:
-        out += g.rod(f + 7, f + 7.7, u, s, 3.05, COPPER, bone=bone, facets=3)  # rotating band
-        body = g.rod(f + 7.7, f + 10.4, u, s, 2.95, GREN_OD, bone=bone)
-        for c in body:
-            for side in ("up", "right", "left", "down"):
-                mark(c, side, f + 9, f + 9.6, c.ext[2], c.ext[3], "#d4b93c", c.ext[4], c.ext[5])  # HE band
-        out += body
-        for i, (r, l) in enumerate(((2.75, 1.0), (2.4, 1.0), (1.95, 0.9), (1.45, 0.8))):  # the ogive in steps
-            f0 = f + 10.4 + sum(x[1] for x in ((2.75, 1.0), (2.4, 1.0), (1.95, 0.9), (1.45, 0.8))[:i])
-            out += g.rod(f0, f0 + l, u, s, r, shade(GREN_GOLD, 1.0 - 0.04 * i), bone=bone)
-        out += g.rod(f + 14.1, f + 14.8, u, s, 0.9, shade(GREN_GOLD, 0.85), bone=bone)  # fuze nose
+                             inflate=-0.1, bone=bone))  # primer
+    if parts == "all":
+        out += pipe(g, f + 0.6, f + 1.2, u, s, 2.75, 1, shade(CASE_AL, 0.62), n=12, inner=None, bone=bone)  # groove
+        for c in pipe(g, f + 1.2, f + 7, u, s, 3.0, 1, CASE_AL, n=12, inner=None, bone=bone):  # case
+            mark(c, "up", f + 6.2, f + 6.6, 0, 0, shade(CASE_AL, 0.78), c.ext[4], c.ext[5])  # the crimp
+            out.append(c)
+        out += pipe(g, f + 7, f + 7.7, u, s, 3.05, 1, COPPER, n=12, inner=None, bone=bone)  # rotating band
+        for c in pipe(g, f + 7.7, f + 10.5, u, s, 2.95, 1, GREN_OD, n=12, inner=None, bone=bone):  # body
+            mark(c, "up", f + 9.2, f + 9.8, 0, 0, "#d4b93c", c.ext[4], c.ext[5])  # yellow HE band
+            out.append(c)
+        out += g.rod(f + 7, f + 10.5, u, s, 2.0, GREN_OD, bone=bone)
+    if parts in ("all", "nose"):
+        out += cone(g, f + 10.5, f + 14.2, u, s, 2.95, 1.0, 1, GREN_GOLD, n=12, inner=None, bone=bone)  # ogive
+        out += g.rod(f + 10.5, f + 13.8, u, s, 1.6, shade(GREN_GOLD, 0.9), bone=bone)
+        out += g.rod(f + 14.0, f + 14.7, u, s, 0.9, shade(GREN_GOLD, 0.8), bone=bone)  # fuze nose
         out.append(_flat(g, f + 14.6, f + 15.2, u - 0.4, u + 0.4, s - 0.4, s + 0.4, shade(SILVER, 0.8), bone=bone))
     return out
 
@@ -81,27 +91,38 @@ def round_40mm(g, f, u, s=0.0, bone=None, parts="all"):
 # =========================================================================== PP-19 Bizon
 
 def helical_mag(a, profile, scale_len=1.0, color=None):
-    """A helical magazine (the Bizon's) drawn from its mag_profile with attach.py's At helper, in the mount frame
-    of the magazine (f0, top). A longer helix (scale_len > 1) grows forward and a little fatter."""
+    """A helical magazine (the Bizon's) drawn from its mag_profile in the frame of the magazine attachment's
+    mount (At: the mount is at the cylinder's rear end f0 on its axis `top`). A longer helix (scale_len > 1)
+    grows forward and a little fatter."""
     p = profile
     col = color or p["color"]
     k = scale_len - 1.0
     L = p["length"] * (1 + 0.5 * k)
     r = p["radius"] * (1 + 0.12 * k)
-    dark = shade(col, 0.7)
-    a.rod(0, 1.5, 0, 0, r + 0.2, dark)  # rear end cap
-    a.box(-0.5, 6, -1, p["radius"] + 1.5, -3.2, 3.2, col)  # the feed tower up into the receiver
-    a.box(-1, 0, 0, 3, -1.5, 1.5, shade(col, 1.15), 1)  # the catch lug the paddle holds
-    for c in a.rod(1.5, L - 2.5, 0, 0, r, col):
-        ribs(c, ("right", "left", "up", "down"), 4, shade(col, 0.75))
-    f = 5.0
-    while f + 1 < L - 3:
-        a.rod(f, f + 1, 0, 0, r + 0.25, shade(col, 1.12))  # the moulded hoops
+    g, m, bone = a.g, a.m, a.bone
+    F, U = m["f"], m["u"]
+    _helix(g, F, U, L, r, col, bone)
+    a.box(-0.5, 6.5, 0, p["radius"] + 1.5, -3.2, 3.2, col)  # the feed tower up into the receiver
+    a.box(-1, 0, 1, 4, -1.5, 1.5, shade(col, 1.15), 1)  # the catch lug the paddle holds
+
+
+def _helix(g, F, U, L, r, col, bone=None):
+    """The body of a helical magazine from F (rear) to F + L on the axis at U: end caps, ribbed body, the moulded
+    hoops, the spine underneath, the front boss and the latch hook."""
+    dark = shade(col, 0.78)
+    solid(g, F, F + 1.5, U, 0, r + 0.3, dark, bone=bone)  # rear cap
+    wall, core = solid(g, F + 1.5, F + L - 2.5, U, 0, r, col, bone=bone)
+    for c in wall:
+        for y in range(1, c.front.h, 4):
+            c.front.hline(y, shade(c.front.get(0, y), 0.8))  # the fine ribs between the hoops
+    f = F + 5.0
+    while f + 1 < F + L - 3:
+        pipe(g, f, f + 1, U, 0, r + 0.35, 1, shade(col, 1.15), n=16, inner=None, bone=bone)  # moulded hoops
         f += 5.0
-    a.box(3, L - 3, -r - 0.6, -r + 0.4, -1, 1, shade(col, 0.85), 2)  # spine underneath
-    a.rod(L - 2.5, L, 0, 0, r + 0.3, dark)  # front cap
-    a.rod(L, L + 0.8, 0, 0, 2.0, shade(col, 1.2))  # its centre boss
-    a.box(L - 2.5, L, r - 0.5, r + 1.5, -1.5, 1.5, dark, 1)  # the front latch hook
+    g.box(F + 3, F + L - 3, U - r - 0.7, U - r + 0.5, -1, 1, shade(col, 0.9), 2, bone=bone)  # spine underneath
+    solid(g, F + L - 2.5, F + L, U, 0, r + 0.35, dark, bone=bone)  # front cap
+    g.rod(F + L, F + L + 0.8, U, 0, 1.6, shade(col, 1.25), bone=bone)  # its centre boss
+    g.box(F + L - 3, F + L - 0.5, U + r - 0.5, U + r + 1.5, -1.5, 1.5, dark, 1, bone=bone)  # the front latch hook
 
 
 def bizon():
@@ -230,25 +251,14 @@ def bizon():
     # ------------------------------------------------ the 64-round helical magazine (def_mag)
     MF0, MU, MR, ML = 12.0, -1.0, 5.5, 39.0
     mag_bones(g, MF0, MU)
-    rear = g.rod(MF0, MF0 + 1.5, MU, 0, MR + 0.25, shade(MAGC, 0.8))
-    tower = g.bevel(MF0 - 0.5, MF0 + 6.5, MU, 6, -3.2, 3.2, MAGC, 1)  # the feed tower into the receiver
+    _helix(g, MF0, MU, ML, MR, MAGC)
+    g.bevel(MF0 - 0.5, MF0 + 6.5, MU, 6, -3.2, 3.2, MAGC, 1)  # the feed tower up into the receiver
     g.box(MF0 - 1, MF0, MU + 1, MU + 4, -1.5, 1.5, shade(MAGC, 1.15), 1)  # the catch lug under the paddle
-    body = g.rod(MF0 + 1.5, MF0 + ML - 2.5, MU, 0, MR, MAGC)
-    for c in body:
-        ribs(c, ("right", "left", "up", "down"), 4, shade(MAGC, 0.78))
-    f = MF0 + 5
-    while f + 1 < MF0 + ML - 3:
-        g.rod(f, f + 1, MU, 0, MR + 0.25, shade(MAGC, 1.12))  # the moulded hoops round the helix
-        f += 5
-    spine = g.box(MF0 + 3, MF0 + ML - 3, MU - MR - 0.6, MU - MR + 0.4, -1, 1, shade(MAGC, 0.85), 2)
-    for c in body[:1]:
-        roll_mark(c, "left", MF0 + 8, MF0 + 16, MU + 1, shade(MAGC, 1.5))  # the moulded 9x18 / 9x19 marks
     if hi():
         for side, sv in (("left", 3.2), ("right", -3.2)):
             stud(g, MF0 + 3, 2.5, sv, side, shade(MAGC, 1.4), 0.9)  # the tower's rivets
-    g.rod(MF0 + ML - 2.5, MF0 + ML, MU, 0, MR + 0.3, shade(MAGC, 0.8))  # front cap
-    cap = g.rod(MF0 + ML, MF0 + ML + 0.8, MU, 0, 2.0, shade(MAGC, 1.2))  # its centre boss
-    g.box(MF0 + ML - 3, MF0 + ML - 0.5, MU + MR - 0.5, 5, -1.5, 1.5, shade(MAGC, 0.8), 1)  # the front latch hook
+        for f in (MF0 + 9, MF0 + 11, MF0 + 13):
+            _flat(g, f, f + 1, MU + 0.5, MU + 1.5, 5.4, 5.9, shade(MAGC, 1.5))  # the moulded calibre mark
     g.mag_profile = dict(kind="helical", f0=MF0, top=MU, width=2 * MR, color=MAGC, length=ML, radius=MR)
     g.use("frame")
     # ------------------------------------------------ factory sights (def_optic): tangent leaf, front post
@@ -325,7 +335,7 @@ def m32():
     g = gun("m32", "rifle", "launcher_rear")
     MET = "#303236"       # black hard-anodised frame
     MET_L = "#3b3e43"
-    CYL = "#34373c"       # the cylinder
+    CYL = "#4a4e55"       # the cylinder (bare steel, a shade lighter)
     PL = "#2a2c30"        # polymer grips and stock
     CU = 14.5             # cylinder axis
     PR = 6.5              # chamber pitch radius
@@ -419,8 +429,8 @@ def m32():
             _flat(g, f, f + 1, 29.8, 30.8, 2.6, 2.9, WHITE)  # the rail's slot numbers
     # front frame: the narrow strap in front of the cylinder carrying the barrel, the axis and the strut
     ff = g.bevel(26.5, 30, 11.5, 28, -3.2, 3.2, MET, 1)
-    g.rod(26.5, 30, BU, 0, 4.6, MET)  # round the barrel's breech end
-    g.rod(26.5, 30, CU, 0, 2.6, MET)  # the axis boss
+    solid(g, 26.5, 30, BU, 0, 4.6, MET)  # round the barrel's breech end
+    solid(g, 26.5, 30, CU, 0, 2.8, MET, n=12)  # the axis boss
     g.rod(30, 31.2, CU, 0, 1.8, SILVER)  # the axis pin's front end
     for side, sv in (("left", 3.2), ("right", -3.2)):
         stud(g, 28.25, 25, sv, side, shade(SILVER, 0.6), 0.9)
@@ -437,8 +447,8 @@ def m32():
     g.teeth_rail(31, 44.5, 15.5, -2.5, 2.5, MET_L, down=True)
     g.box(44.5, 45.5, 14, 27, -3.5, 3.5, MET, 2)  # front face of the housing
     # the barrel: short, thick, rifled; its muzzle ring
-    g.rod(45, 54, BU, 0, 3.8, MET)
-    g.rod(30, 45, BU, 0, 3.6, MET)  # (inside the housing)
+    for c in solid(g, 45, 54, BU, 0, 3.8, MET)[0]:
+        c.front.hline(1, shade(c.front.get(0, 1), 0.75))
     for c in pipe(g, 54, 57, BU, 0, 4.1, 1.2, MET_L, n=16):
         for y in range(0, c.back.h, 2):
             c.back.px(c.back.w // 2, y, shade(DARK, 1.8))  # the lands of the rifling
@@ -465,7 +475,7 @@ def m32():
                 if ((X + x) * 1.0 + y * 0.55) % (W / 6.0) < 1.1:
                     face.px(x, y, shade(face.get(x, y), 0.55))
         X += face.w
-    g.rod(CF0 + 1, CF0 + 11, CU, 0, CR - 1.2, CYL)  # the solid rear of the cylinder round the cases
+    solid(g, CF0 + 1, CF0 + 11, CU, 0, CR - 1.3, shade(CYL, 0.9))  # the solid rear of the cylinder round the cases
     for c in pipe(g, CF0, CF0 + 1, CU, 0, CR - 0.3, 2.5, shade(CYL, 1.15), n=16):  # ratchet ring
         c.bottom.fill(shade(CYL, 1.2))
     for i in range(12):  # its teeth
@@ -477,8 +487,8 @@ def m32():
         cu, cs = CU + PR * math.cos(a), -PR * math.sin(a)
         for c in pipe(g, CF0 + 11, CF1 + 0.4, cu, cs, 3.45, 0.8, shade(CYL, 1.08), n=12):
             c.top.fill(shade(CYL, 1.3))  # the bright muzzle rim
-        round_40mm(g, CF0 + 0.1, cu, cs, parts="head")
-        round_40mm(g, CF0 + 0.1, cu, cs, parts="nose")
+        round_40mm(g, CF0 - 0.2, cu, cs, parts="head")
+        round_40mm(g, CF0 - 0.2, cu, cs, parts="nose")
     g.use("breech")
     # ------------------------------------------------ the M2A1 reflex sight on the rail (def_optic)
     g.mount("optic", 4, 31, length=40, parent="breech")
