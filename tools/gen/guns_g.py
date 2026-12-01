@@ -4,13 +4,10 @@ Built after the real guns in the kit's (f, u, s) frame (see kit.py) to the same 
 AKM: real relief for anything that stands proud, painted marks for engravings and markings."""
 from __future__ import annotations
 
-import math
-
 from gunbase import *  # noqa: F401,F403
-from gunbase import cartridge, gun, knurl, mag_bones, mag_lips, qd_cup, roll_mark, sling_swivel
+from gunbase import cartridge, gun, mag_bones, mag_lips, qd_cup, roll_mark
 from guns_a import engrave, side_rail
-from guns_b import (bore, cap_bevel, curve_mag, disc, edge, end_dot, knob, lines, loop, on_seg, pins, slotted, soften,
-                    stud)
+from guns_b import bore, cap_bevel, curve_mag, disc, edge, end_dot, lines, loop, on_seg, pins, rbox, slotted, stud
 
 
 # =========================================================================== AK-74M
@@ -470,19 +467,236 @@ def hk416():
     return g
 
 
+# =========================================================================== KRISS Vector
+
 def vector():
+    """KRISS Vector SMG (Gen II, .45 ACP): tall aluminium upper with a full-length top rail, the angular polymer
+    lower whose Super V recoil housing slants up from the magwell to the barrel shroud, the short lower rail,
+    big squared trigger guard, a Glock 21 magazine with its extension in the magwell ahead of the guard,
+    flip-up sights, a thread protector and the side-folding stock."""
     g = gun("vector", "rifle", "ar")
-    g.bevel(-8, 30, 8, 18, -4, 4, POLY, 1)
-    g.part("bolt", 9, 13)
-    g.part("charging_handle", 20, 15, -5)
-    g.muzzle = (78.0, 13.5)
-    mag_bones(g, 13, 2)
-    g.box(8, 18, -10, 2, -3, 3, BLACK)
-    g.mag_profile = dict(f0=8, top=2, width=6, segs=[(0, 8), (1, 6), (3, 6)], color=BLACK, kind="rifle")
-    g.mount("optic", 8, 19, length=24)
-    g.mount("muzzle", 72, 13.5, bore=2.2)
-    g.mount("underbarrel", 40, 8, length=14, default=False)
-    g.mount("side", 40, 13.5, 4.5, length=10, default=False)
-    g.mount("stock", -8, 13)
+    B = 14.0  # bore line
+    UP = "#464a51"  # the anodised aluminium upper
+    PL = "#2b2d32"  # the polymer lower and furniture
+    # ------------------------------------------------ upper receiver, barrel shroud, top rail
+    upc = g.box(-14, 33, 11, 21, -3, 4, UP)
+    up_r = g.box(-14, 7, 11, 21, -4, -3, UP)  # the right skin, cut for the ejection port
+    g.box(16, 33, 11, 21, -4, -3, UP)
+    g.box(7, 16, 11, 13, -4, -3, UP)
+    g.box(7, 16, 19, 21, -4, -3, UP)
+    mark(upc, "right", 7, 16, 13, 19, DARK)
+    g.box(-14, 42, 21, 22, -3.5, 3.5, UP, 2)
+    for sv in (3.5, -3.5):
+        edge(g, -14, 42, 21.5, sv, UP, 1.2)
+    for s0, s1, side in ((4, 4.5, "left"), (-4.5, -4, "right")):  # the raised panels at the rear of the upper
+        pnl = g.box(-12.5, 5, 13, 19.5, s0, s1, shade(UP, 1.08), 2)
+        mark(pnl, side, -12.5, 5, 19, 19.5, shade(UP, 1.3))
+        g.box(-12.5, 5, 12, 13, s0 - (0 if side == "left" else 0), s1, shade(UP, 0.9), 1)
+    g.box(5, 7, 13, 19.5, -4.8, -4, shade(UP, 1.1), 2)  # brass deflector behind the port
+    for s0, s1 in ((4, 4.4), (-4.4, -4)):  # the lip along the top of the upper under the rail
+        g.box(-13, 33, 20, 21, s0, s1, shade(UP, 1.15), 1)
+        g.box(7, 33, 11, 11.8, s0, s1, shade(UP, 0.85), 1)  # and the step along its foot
+    g.box(16, 17, 13, 19, -4.5, -4, shade(UP, 0.9), 1)  # the port's front lip
+    g.box(24, 28, 12.2, 14.2, -4.8, -4, shade(UP, 1.1), 1)  # the catch the folded stock clips onto
+    g.box(25, 27, 12.6, 13.8, -5.4, -4.8, SILVER, 1)
+    for f in (-12, 3):  # the top rail's end screws
+        stud(g, f, 21.5, 3.5, "left", shade(SILVER, 0.7), 0.8)
+        stud(g, f, 21.5, -3.5, "right", shade(SILVER, 0.7), 0.8)
+    g.teeth_rail(-13, 42, 22, -3, 3)
+    shroud = slotted(g, 33, 42, 10, 21, -3.3, 3.3, UP, [(12, 14, [(34.5, 37), (38.5, 41)]),
+                                                         (16, 18, [(34.5, 37), (38.5, 41)])])
+    for sv in (3.3, -3.3):
+        edge(g, 33, 42, 10.5, sv - (0.5 if sv > 0 else -0.5), UP, 0.8)
+        edge(g, 33, 42, 20.5, sv - (0.5 if sv > 0 else -0.5), UP, 1.2)
+    g.box(41.5, 42.5, 10.5, 20.5, -2.8, 2.8, shade(UP, 0.85), 2)  # the front face
+    for side, sv in (("left", 4), ("right", -4)):  # the screws holding the upper to the lower
+        for f, u in ((-11, 12.5), (30, 12.5)):
+            stud(g, f, u, sv, side, shade(SILVER, 0.7), 0.9)
+    left = upc
+    roll_mark(left, "left", -9, 3, 18.5, shade(UP, 1.6))  # KRISS USA  VECTOR SMG
+    roll_mark(left, "left", -8, -1, 17, shade(UP, 1.45))  # CAL .45 ACP
+    # side rail on the right of the shroud, sling point on the left
+    side_rail(g, 34, 41.5, 15, -3.3, "right", UP)
+    qd_cup(g, 36, 12, 3.3, "left", UP)
+    qd_cup(g, 24.5, 0, 4.2, "left", PL)  # and one on the housing
+    # ------------------------------------------------ polymer lower: trigger housing, magwell, Super V housing
+    low = g.box(-6, 27, 3, 11, -4.2, 4.2, PL)
+    g.box(-14, -4, 4.5, 11, -4, 4, PL)  # the tail under the stock hinge
+    g.box(-14.5, -14, 11, 21.5, -3.6, 3.6, shade(UP, 0.85), 2)  # the end plate the hinge bolts to
+    g.box(-14, -10, 9, 11.5, -4.2, 4.2, PL, 2)
+    loop(g, -13, -9.5, 6, 8.5, 4, 5, STEEL)  # rear sling loop
+    for s0, s1, side in ((4.2, 4.6, "left"), (-4.6, -4.2, "right")):  # the raised panel round the selector
+        pn = g.box(-5, 11, 4, 10, s0, s1, shade(PL, 1.1), 2)
+        mark(pn, side, -5, 11, 9.5, 10, shade(PL, 1.35))
+    edge(g, -14, -4, 5, 3.6, PL, 0.8)
+    edge(g, -14, -4, 5, -3.6, PL, 0.8)
+    edge(g, -6, 11.5, 3.5, 3.7, PL, 0.8)
+    edge(g, -6, 11.5, 3.5, -3.7, PL, 0.8)
+    for side in ("left", "right"):
+        mark(low, side, -6, 27, 10.4, 11, shade(PL, 0.7))  # the seam with the upper
+    well = g.box(11.5, 21, -4, 3, -3.6, 3.6, PL)
+    g.bevel(11, 21.5, -5.5, -3.5, -4.3, 4.3, PL, 0.8)  # flared mouth
+    # Super V housing: the block ahead of the well, its underside slanting up from the well to the shroud
+    vh = g.box(21, 27, -5.5, 11, -4.2, 4.2, PL)
+    slant = g.box(21, 40, -5.5, -1, -4.2, 4.2, PL, tilt=45, pivot=(21, -5.5))
+    g.box(27, 33, 3, 11, -4.2, 4.2, PL)
+    g.box(27, 34, 8, 11, -3.3, 3.3, PL)
+    for s0, s1, side in ((4.2, 4.7, "left"), (-4.7, -4.2, "right")):  # the raised V on each side
+        g.box(23, 38, -3.2, -2, s0, s1, shade(PL, 1.15), 1, tilt=45, pivot=(21, -5.5))
+        g.box(21.8, 23, -4.5, 9.5, s0, s1, shade(PL, 1.15), 1)
+        g.box(23, 31, 9.5, 10.5, s0, s1, shade(PL, 1.15), 1)
+        mark(vh, side, 23, 27, 6, 9, shade(PL, 0.8))
+    for f in (12.5, 14.5, 16.5, 18.5):  # grip ribs down the sides of the well
+        for s0, s1 in ((3.6, 4.1), (-4.1, -3.6)):
+            g.box(f, f + 1, -3.5, 2.5, s0, s1, shade(PL, 1.12), 1)
+    g.teeth_rail(34.5, 41.5, 10, -2.5, 2.5, UP, down=True)  # short lower rail
+    for f in (35.5, 40):
+        pins(g, f, 9.5, 2.5, size=0.8)
+    g.box(41, 42, 7, 10, -2.5, 2.5, UP, 1)  # the rail's front stop
+    # big squared trigger guard and trigger
+    g.box(0, 11.5, -2, -0.8, -1.4, 1.4, PL, 2)
+    g.box(10.5, 11.8, -2, 3, -1.4, 1.4, PL, 2)
+    g.box(-1.5, 1, -2, 3, -1.4, 1.4, PL, 2, tilt=-14, pivot=(0, 3))
+    g.box(9.5, 11, -1.2, 0, -1.4, 1.4, PL, 1, tilt=40, pivot=(10.5, -0.8))  # the rounded inner corner
+    g.box(0.5, 2, -1.2, 0, -1.4, 1.4, PL, 1, tilt=-40, pivot=(1, -0.8))
+    g.box(4, 5, 1, 3, -0.5, 0.5, STEEL, 1)
+    g.box(4, 5, -0.5, 1.5, -0.5, 0.5, STEEL, 1, tilt=18, pivot=(4.5, 1.5))
+    # magazine release paddle at the front of the guard, bolt catch, ambidextrous safety, push pins
+    g.box(9.4, 10.5, -0.8, 2.5, -1, 1, shade(PL, 1.25), 1)
+    disc(g, 12.5, 1.5, 3.6, 4.4, 1.0, shade(PL, 1.3))  # ambidextrous magazine release buttons
+    disc(g, 12.5, 1.5, -4.4, -3.6, 1.0, shade(PL, 1.3))
+    g.box(4, 5.5, 1.6, 3, -0.6, 0.6, SILVER, 1)  # the flat trigger shoe
+    g.box(7, 10, 5, 6.5, -5, -4.2, shade(PL, 1.2), 1)  # bolt catch, both sides
+    g.box(7, 10, 5, 6.5, 4.2, 5, shade(PL, 1.2), 1)
+    lines(g.box(7.5, 9.5, 4.2, 5.2, 4.2, 5, shade(PL, 1.2), 1), "left", 7.5, 9.5, 4.2, 5.2, 1, shade(PL, 0.7), vertical=True)
+    for sv, side in ((4.2, "left"), (-4.2, "right")):
+        d = 1 if side == "left" else -1
+        disc(g, -2, 8, sv, sv + 0.8 * d, 1.5, shade(PL, 1.1)) if d > 0 else disc(g, -2, 8, sv - 0.8, sv, 1.5, shade(PL, 1.1))
+        s0, s1 = sorted((sv + 0.6 * d, sv + 1.6 * d))
+        g.box(-6, -2, 7.4, 8.6, s0, s1, shade(PL, 1.25), 1, tilt=-20, pivot=(-2, 8))  # lever on SAFE
+    engrave(low, "left", 1, 9.5, ["x"], WHITE)  # S
+    engrave(low, "left", -1.5, 5.5, ["x"], RED)  # F
+    for f, u in ((-11, 8), (24.5, 8.5)):  # takedown pins
+        disc(g, f, u, 4.2, 5, 1.0, shade(STEEL, 0.9))
+        disc(g, f, u, -5, -4.2, 1.0, shade(STEEL, 0.9))
+    for f, u in ((2, 6), (6.5, 7)):
+        pins(g, f, u, 4.2, size=0.8)
+    # pistol grip with its beavertail
+    grip = g.pistol_grip(-6.5, 1.5, 3, 15, 6, PL, angle=14)
+    g.box(-9.5, -5, 2, 4.5, -2.8, 2.8, PL, 2, tilt=-8, pivot=(-5, 3))
+    g.box(-7.6, -5.8, -9, -1, -3.4, 3.4, PL, 2, tilt=-14, pivot=(-2.5, 3))  # palm swell
+    # ------------------------------------------------ bolt (in the port) and the left-side charging handle
+    g.part("bolt", 11, 16)
+    bb = g.box(7.5, 15.5, 13.5, 18.5, -3.6, -2.6, STEEL, 2, bone="bolt")
+    mark(bb, "right", 13, 15.5, 13.5, 18.5, shade(STEEL, 1.25))  # breech face
+    mark(bb, "right", 13.5, 14.5, 15, 17, DARK)  # extractor
+    g.box(9, 12, 14, 15, -3.9, -3.4, shade(STEEL, 0.8), 1, bone="bolt")  # the bolt's guide rib
+    mark(upc, "left", 17, 30.5, 15.5, 16.5, DARK)  # the charging slot
+    g.part("charging_handle", 28.5, 16, 5)
+    g.use("charging_handle")
+    g.box(27, 30, 15.2, 16.8, 3.6, 5, STEEL, 1)
+    g.box(27.5, 30, 14.8, 17.2, 5, 7, shade(UP, 1.2), 1)  # the folding handle, open
+    g.box(28, 29.5, 15.3, 16.7, 7, 7.6, shade(UP, 1.3), 1)
+    g.use("frame")
+    # ------------------------------------------------ barrel and muzzle thread
+    g.rod(40, 44, B, 0, 1.7, STEEL)
+    g.rod(42.5, 43.2, B, 0, 2.2, shade(UP, 0.9))  # the barrel nut at the shroud's face
+    g.muzzle = (47.5, B)
+    # ------------------------------------------------ Glock 21 magazine with its extension
+    MF0, MTOP, MD, MW = 13, 8, 6.5, 4.6
+    mag_bones(g, MF0 + MD / 2, MTOP)
+    mb = g.box(MF0, MF0 + MD, -14, MTOP, -MW / 2, MW / 2, PL)
+    for sv in (MW / 2 - 0.6, -MW / 2 + 0.6):  # the rounded front edges (upright chamfers)
+        rbox(g, MF0 + MD - 1.1, MF0 + MD - 0.1, -14, MTOP, sv - 0.5, sv + 0.5, shade(PL, 1.12), 1, 0.2,
+             (0.0, 0.0, 45.0), (MF0 + MD - 0.6, -3, sv))
+    for side in ("left", "right"):
+        mark(mb, side, MF0 + 0.5, MF0 + 1, -13, -4, shade(PL, 0.75))
+        for u in (-12, -10, -8, -6):  # the round-count holes down the back
+            mark(mb, side, MF0 + 0.5, MF0 + 1.5, u, u + 0.8, DARK)
+    g.box(MF0 + MD - 0.4, MF0 + MD + 0.2, -13, 2, -1.2, 1.2, shade(PL, 1.1), 1)  # the front rib
+    ext = g.box(MF0 - 0.3, MF0 + MD + 0.3, -19, -14, -MW / 2 - 0.3, MW / 2 + 0.3, shade(PL, 1.08), 3)  # extension
+    for side in ("left", "right"):
+        lines(ext, side, MF0 + 0.5, MF0 + MD - 0.5, -18, -15, 1.5, shade(PL, 0.75))
+    g.box(MF0 - 0.6, MF0 + MD + 0.6, -14.6, -13.8, -MW / 2 - 0.6, MW / 2 + 0.6, shade(PL, 1.15), 1)  # its collar
+    bp = g.bevel(MF0 - 0.8, MF0 + MD + 0.8, -20.5, -19, -MW / 2 - 0.6, MW / 2 + 0.6, shade(PL, 0.8), 0.5)
+    g.box(MF0 + MD, MF0 + MD + 1.3, -20.5, -19.5, -1.5, 1.5, shade(PL, 0.8), 1)  # the lip of the base plate
+    g.box(MF0 + 1, MF0 + MD - 1, MTOP, MTOP + 1, -MW / 2, -MW / 2 + 1, PL, 1)  # feed lips and the top round
+    g.box(MF0 + 1, MF0 + MD - 1, MTOP, MTOP + 1, MW / 2 - 1, MW / 2, PL, 1)
+    cartridge(g, MF0 + 0.8, MTOP + 0.6, 0, MD - 1.5, 1.1)
+    g.mag_profile = dict(f0=MF0 + MD / 2 - 5, top=MTOP, width=MW, segs=[(0, MTOP + 19)], color=PL,
+                         kind="smg_straight")
+    # ------------------------------------------------ mounts and factory parts
+    g.use("frame")
+    g.mount("optic", 12, 25, length=40)
+    g.use("def_optic")  # flip-up sights, up
+    g.box(-11, -5, 25, 26.5, -3, 3, UP, 2)
+    for s0, s1 in ((1.8, 3), (-3, -1.8)):
+        g.box(-10, -6, 26.5, 30.5, s0, s1, UP, 2)
+    g.box(-9, -7, 26.5, 29.5, -1.8, 1.8, UP, 2)
+    ap = g.box(-9, -7, 29.5, 31, -1.2, 1.2, UP, 1)
+    end_dot(ap, DARK)
+    disc(g, -6, 26, 3, 3.8, 0.9, SILVER)
+    for s0, s1 in ((1.8, 3), (-3, -1.8)):
+        g.box(-9.5, -6.5, 30.5, 31, s0, s1, shade(UP, 1.15), 1)
+    disc(g, -8, 28, -4, -3, 1.0, UP)  # windage drum
+    disc(g, -8, 28, 3, 4, 1.0, UP)  # and its lock on the left
+    g.box(-11, -10, 25, 26, -3.6, 3.6, shade(UP, 0.9), 1)  # the rail clamp
+    g.box(35, 40.5, 25, 26.5, -3, 3, UP, 2)
+    for s0, s1 in ((1.6, 2.8), (-2.8, -1.6)):
+        g.box(36, 39.5, 26.5, 30.5, s0, s1, UP, 2)
+    g.box(36, 39.5, 26.5, 28, -1.6, 1.6, UP, 2)
+    g.box(37.2, 38.2, 28, 31, -0.5, 0.5, DARK, 1)  # post
+    disc(g, 40, 26, 3, 3.8, 0.9, SILVER)
+    for s0, s1 in ((1.6, 2.8), (-2.8, -1.6)):
+        g.box(36.5, 39, 30.5, 31, s0, s1, shade(UP, 1.15), 1)
+    g.box(39.5, 40.5, 25, 26, -3.6, 3.6, shade(UP, 0.9), 1)
+    disc(g, 37.7, 27.2, -3.6, -2.8, 0.8, UP)  # elevation screw
+    g.use("frame")
+    g.mount("muzzle", 44, B, bore=1.7)
+    g.use("def_muzzle")  # knurled thread protector
+    g.rod(47, 47.5, B, 0, 1.8, shade(BLACK, 1.2))
+    bore(g, 47.6, B, 0.9)
+    for c in g.rod(44, 47, B, 0, 2.1, BLACK):
+        for f in (44.5, 45.5, 46.5):
+            for side in ("right", "left", "up", "down"):
+                mark(c, side, f, f + 0.5, c.ext[2], c.ext[3], DARK, c.ext[4], c.ext[5])
+    g.use("frame")
+    g.mount("underbarrel", 38, 7, length=7, default=False)
+    g.mount("side", 38, 15, -6.3, length=7, default=False)
+    # stock hinge (stays on the gun)
+    g.box(-16, -14, 13, 21, -3.2, 3.2, UP, 2)
+    for u in (14, 17, 20):
+        g.box(-17, -16, u - 1, u + 0.5, -4, -2.5, shade(UP, 1.15), 1)
+    g.rod(-17, -16, 17, -3.2, 0.5, SILVER)
+    disc(g, -15, 19.5, 3.2, 4, 0.8, SILVER)  # the folding release
+    g.mount("stock", -16, 17)
+    g.use("def_stock")  # side-folding stock, open
+    g.box(-19, -16, 13.5, 20.5, -2.8, 2.8, PL, 2)
+    for u in (15.5, 18.5):  # the stock's hinge knuckles between the receiver's
+        g.box(-17, -16, u - 1, u + 0.5, -4, -2.5, shade(UP, 1.0), 1)
+    top = g.box(-45, -18, 16, 20, -2.2, 2.2, PL)
+    for side in ("left", "right"):
+        for f in (-40, -34, -28):
+            mark(top, side, f, f + 4, 17, 19, DARK)  # the lightening slots
+    g.box(-44, -19, 19.5, 20.5, -1.6, 1.6, shade(PL, 1.15), 1)  # cheek ridge
+    g.box(-44, -16, 4, 6.5, -1.8, 1.8, PL, tilt=17.5, pivot=(-44, 5.25))  # the brace up to the hinge
+    g.box(-43, -40, 3, 7, -2.2, 2.2, PL, 2)  # its foot on the butt
+    disc(g, -41.5, 5, -2.6, 2.6, 0.8, SILVER)  # and its pin
+    g.box(-20, -17, 12, 14, -2, 2, PL, 2)
+    disc(g, -18, 19, 2.8, 3.5, 0.8, SILVER)  # the latch button
+    qd_cup(g, -45, 17, 3, "left", UP)
+    qd_cup(g, -45, 17, -3, "right", UP)
+    edge(g, -43, -18, 20, 1.7, PL, 1.2, k=0.8)
+    edge(g, -43, -18, 20, -1.7, PL, 1.2, k=0.8)
+    butt = g.box(-47, -43, 2, 20.5, -3, 3, PL)
+    for side in ("left", "right"):
+        mark(butt, side, -46, -44, 4, 18, shade(PL, 0.8))
+    pad = g.box(-49, -47, 1.5, 21, -3.2, 3.2, RUBBER, 2)
+    g.box(-48.5, -45, 21, 22, -2.6, 2.6, PL, 2)  # the cap over the butt
+    for side in ("left", "right"):
+        lines(pad, side, -49, -47, 2, 20.5, 1.5, shade(RUBBER, 1.6))
+    g.box(-46, -43, 2, 4, -1.5, 1.5, DARK, 1)  # sling slot in the toe
+    g.box(-44, -42, 13.5, 20.5, -2.4, 2.4, PL, 2)  # the length-adjust collar
+    stud(g, -43, 17, 2.4, "left", SILVER, 0.8)
     g.use("frame")
     return g

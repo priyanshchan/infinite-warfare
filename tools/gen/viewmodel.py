@@ -38,7 +38,7 @@ SUPPORT = {
     "m249": (44, 10, 0), "pkm": (44, 8, 0), "rem870": (40, 4, 0),
     "awm": (32, 4, 0), "svd": (44, 7, 0), "barrett": (44, 4, 0),
     "carl_gustaf": (9, 2, 0), "rpg7": (17, 4, 0),
-    "ak74": (46, 6, 0), "hk416": (40, 8, 0), "vector": (24, 4, 0), "m24": (34, 4, 0), "saiga12": (40, 6, 0),
+    "ak74": (46, 6, 0), "hk416": (40, 8, 0), "vector": (24, 4, 0), "m24": (34, 6, 0), "saiga12": (46, 6, 0),
 }
 SCOPED = {"awm", "svd", "carl_gustaf", "rpg7", "m24"}  # guns whose factory sight is a scope in def_optic
 

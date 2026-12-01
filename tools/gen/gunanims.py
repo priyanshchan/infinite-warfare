@@ -548,6 +548,9 @@ def build(gun, family=None, bones=None, pts=None):
     return out
 
 
+KNOB = {"m24": (-7.3, 9.7, -9.3)}  # bolt knobs measured on the models (f, u, s)
+
+
 def points(g):
     """Key points of a held gun (f, u, s): grip, support hand, magazine bottom, charging handle, slide, bolt knob."""
     from kit import GRIP
@@ -571,7 +574,9 @@ def points(g):
             pts[key] = p if part != "slide" else (p[0] - 8, p[1] + 2, p[2])
     if "handle" not in pts and "bolt" in g.bones:
         pts["handle"] = gf(g.bones["bolt"].pivot)
-    if "knob" in pts:
+    if g.key in KNOB:
+        pts["knob"] = KNOB[g.key]
+    elif "knob" in pts:
         k = pts["knob"]
         pts["knob"] = (k[0] + 2, k[1], k[2] - 8)  # the knob stands out to the right
     return pts
