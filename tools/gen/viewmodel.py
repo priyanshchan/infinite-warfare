@@ -280,17 +280,121 @@ def shared_animations(ns):
 
 
 # ------------------------------------------------------------------ the scope view
+#
+# While the player aims through a magnified optic the gun is hidden and the optic's scope view shows instead: the
+# scope seen from just behind its eyepiece, as a 3D model. The rim of the eyepiece (a 16-sided ring), the tube
+# receding to the lens, the reticle in the lens, and round it the turrets, the mount and the receiver. The world
+# shows through the lens and all round the scope. Every part is built along the line of sight from the eye, in gun
+# units; nothing behind the lens may enter the cone the lens looks down (the world must show through it).
 
 # Which reticle each magnified optic shows, and the factory scopes'.
 RETICLE = {"prism_2x": "prism", "combat_4x": "acog", "holo_magnifier": "holo", "variable_6x": "duplex",
-           "marksman_8x": "duplex", "sniper_12x": "mildot", "sniper_16x": "mildot", "night_vision_4x": "nv",
+           "marksman_8x": "tactical", "sniper_12x": "mildot", "sniper_16x": "fine", "night_vision_4x": "nv",
+           "pso_4x": "pso", "lpvo_8x": "lpvo",
            "awm": "mildot", "m24": "duplex", "svd": "pso", "rpg7": "pgo", "carl_gustaf": "pgo"}
-HOUSING = "#050506"     # the scope's body around the eyepiece
-TUBE = "#24272c"        # the inside of the tube, a ring round the glass
+# The body round the eyepiece: "tube" (a rifle scope with turrets) unless listed.
+BODY = {"prism_2x": "prism", "combat_4x": "prism", "holo_magnifier": "magnifier", "night_vision_4x": "nv",
+        "pso_4x": "pso", "svd": "pso", "rpg7": "pgo", "carl_gustaf": "pgo"}
+BIG = {"sniper_12x", "sniper_16x", "awm", "marksman_8x"}  # big scopes have a focus knob on the left too
+FIBER = {"combat_4x": "#53d86a", "prism_2x": "#e9a425"}   # the fibre-optic light pipe on a prism sight
 INK = "#080808"         # etched reticle lines
-LIT = {"acog": "#e2482c", "prism": "#e9a425", "holo": "#ff3b30", "nv": "#4dff7c"}
-SCOPE_DIST = 40.0       # gun units from the eye to the scope view's plane
-FIELD = 22.0            # degrees from the centre to the edge of the glass
+LIT = {"acog": "#e2482c", "prism": "#e9a425", "holo": "#ff3b30", "nv": "#4dff7c", "lpvo": "#ff3b30"}
+D_RIM, D_LENS, D_RET = 22.0, 30.0, 40.0   # from the eye: the eyepiece's rim, the end of the tube, the reticle
+A_LENS, A_WALL, A_RIM = 14.5, 19.5, 25.0  # degrees off the line of sight: the clear glass, the rim's inner and outer edge
+N_FACETS = 16
+RIM_C = "#25272b"       # the eyepiece
+RUBBER = "#151515"      # rubber eyecups
+BODY_C = "#2b2e33"      # scope bodies
+BODY_HI = "#4a4f57"
+BODY_LO = "#1a1b1e"
+WALL_LO = (16, 17, 19)  # the inside of the tube, top (in shadow) to bottom (lit)
+WALL_HI = (104, 109, 117)
+EDGE = "#0b0b0c"        # the dark ring at the edge of the glass
+
+
+def _mix(a, b, t, steps=6):
+    """A colour between a and b (RGB), t in 0..1 rounded to a few steps (each colour takes a texel)."""
+    t = round(max(0.0, min(1.0, t)) * steps) / steps
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
+
+
+def _rgb(hexcolor):
+    return tuple(int(hexcolor[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def _box(g, bone, f0, f1, u0, u1, s0, s1, color, rot=None, pivot=None):
+    """A flat-colour box of exact size (gun frame), optionally turned (model-space Euler) about a gun-frame pivot."""
+    origin = (GRIP[0] + s0, GRIP[1] + f0, GRIP[2] - u1)
+    c = g.bones[bone].flat_cube(origin, (s1 - s0, f1 - f0, u1 - u0), color, 0.0, rot, g.at(*pivot) if pivot else None)
+    c.ext = (f0, f1, u0, u1, s0, s1)
+    return c
+
+
+def _facet(g, bone, f0, f1, cu, cs, r0, r1, a, color, n=N_FACETS):
+    """One facet of a ring round the line of sight: a slab from radius r0 to r1 turned `a` degrees about the axis."""
+    w = 2 * r1 * math.tan(math.pi / n) + 0.12
+    return _box(g, bone, f0, f1, cu + r0, cu + r1, cs - w / 2, cs + w / 2, color, (0, a, 0), (f0, cu, cs))
+
+
+def _annulus(g, bone, f0, f1, cu, cs, r0, r1, color, n=N_FACETS):
+    """A ring of n facets. `color` is a colour or a function of the facet's angle from the top (degrees)."""
+    for k in range(n):
+        a = 360.0 * (k + 0.5) / n
+        _facet(g, bone, f0, f1, cu, cs, r0, r1, a, color(a) if callable(color) else color, n)
+
+
+def _bottom_lit(a):
+    return _mix(WALL_LO, WALL_HI, (1 - math.cos(math.radians(a))) / 2)
+
+
+def _top_lit(base):
+    lo, hi = _rgb(base), tuple(min(255, int(v * 1.9) + 14) for v in _rgb(base))
+    return lambda a: _mix(lo, hi, (1 + math.cos(math.radians(a))) / 2 * 0.8)
+
+
+def _turret(g, bone, d, f0, cu, cs, axis, sign, base, top, r, cap=BODY_HI):
+    """A turret (an octagonal drum with a knurled cap) standing out from the scope along `axis` ('u' up or 's'
+    sideways, `sign` +1/-1), from `base` to `top` (distances from the line of sight), radius r, centred d from the
+    eye."""
+    fc = f0 + d
+    for rot in (None, 45.0):
+        if axis == "u":
+            u0, u1 = cu + sign * base, cu + sign * top
+            u0, u1 = min(u0, u1), max(u0, u1)
+            _box(g, bone, fc - r, fc + r, u0, u1, cs - r * 0.83, cs + r * 0.83, BODY_C,
+                 (0, 0, rot) if rot else None, (fc, (u0 + u1) / 2, cs))
+        else:
+            s0, s1 = cs + sign * base, cs + sign * top
+            s0, s1 = min(s0, s1), max(s0, s1)
+            _box(g, bone, fc - r, fc + r, cu - r * 0.83, cu + r * 0.83, s0, s1, BODY_C,
+                 (rot, 0, 0) if rot else None, (fc, cu, (s0 + s1) / 2))
+    # the cap: a little wider, lighter, with knurling on the face towards the eye
+    h = (top - base) * 0.38
+    if axis == "u":
+        u0, u1 = (cu + top - h, cu + top) if sign > 0 else (cu - top, cu - top + h)
+        _box(g, bone, fc - r - 0.6, fc + r + 0.6, u0, u1, cs - r - 0.6, cs + r + 0.6, cap)
+        for k in range(-3, 4):
+            x = cs + k * (r + 0.6) / 3.6
+            _box(g, bone, fc - r - 0.9, fc - r - 0.6, u0 + 0.3, u1 - 0.3, x - 0.25, x + 0.25, BODY_LO)
+    else:
+        s0, s1 = (cs + top - h, cs + top) if sign > 0 else (cs - top, cs - top + h)
+        _box(g, bone, fc - r - 0.6, fc + r + 0.6, cu - r - 0.6, cu + r + 0.6, s0, s1, cap)
+        for k in range(-3, 4):
+            y = cu + k * (r + 0.6) / 3.6
+            _box(g, bone, fc - r - 0.9, fc - r - 0.6, y - 0.25, y + 0.25, s0 + 0.3, s1 - 0.3, BODY_LO)
+
+
+def _receiver(g, bone, f0, cu, cs):
+    """The top of the gun under the scope: the mount, the rail and the receiver, low enough to stay out of the
+    lens's view."""
+    _box(g, bone, f0 + 14, f0 + 58, cu - 30, cu - 17.6, cs - 8, cs + 8, BODY_LO)          # receiver
+    _box(g, bone, f0 + 16, f0 + 58, cu - 17.6, cu - 17, cs - 6.5, cs + 6.5, "#202226")    # rail base
+    for k in range(9):                                                                   # rail teeth
+        f = f0 + 22 + k * 4
+        _box(g, bone, f, f + 2, cu - 17, cu - 16.2, cs - 6.5, cs + 6.5, "#34373c")
+    _box(g, bone, f0 + 34, f0 + 56, cu - 16.2, cu - 15.4, cs - 7.5, cs + 7.5, BODY_C)     # the scope mount's base
+    for sgn in (-1, 1):                                                                  # its cross-bolt nuts
+        _box(g, bone, f0 + 37, f0 + 41, cu - 17.5, cu - 14.8, cs + sgn * 7.5, cs + sgn * 9.5, BODY_HI)
 
 
 def _line(g, bone, fp, cu, cs, x0, x1, y0, y1, color, thick, roll=0.0):
@@ -343,6 +447,41 @@ def reticle(g, bone, fp, cu, cs, r, kind):
     elif kind == "holo":  # the holographic ring and dot, magnified
         _ring(g, bone, fp, cu, cs, r * 0.32, ink, 0.45, 40)
         _dot(g, bone, fp, cu, cs, 0, 0, ink, 0.7)
+    elif kind == "fine":  # a fine cross right across the glass, a pinpoint centre
+        _line(g, bone, fp, cu, cs, -r, r, 0, 0, ink, 0.14)
+        _line(g, bone, fp, cu, cs, 0, 0, -r, r, ink, 0.14)
+        for sgn in (-1, 1):  # thin outer posts
+            _line(g, bone, fp, cu, cs, min(sgn * r, sgn * r * 0.7), max(sgn * r, sgn * r * 0.7), 0, 0, ink, 0.4)
+            _line(g, bone, fp, cu, cs, 0, 0, min(sgn * r, sgn * r * 0.7), max(sgn * r, sgn * r * 0.7), ink, 0.4)
+    elif kind == "tactical":  # a fine mil cross with hash marks, and holdover lines and wind dots below it
+        _line(g, bone, fp, cu, cs, -r, r, 0, 0, ink, 0.15)
+        _line(g, bone, fp, cu, cs, 0, 0, -r * 0.68, r, ink, 0.15)
+        step = r * 0.075
+        for k in range(1, 12):
+            t = 0.55 if k % 2 else 0.95
+            for sgn in (-1, 1):
+                if k * step < r * 0.95:
+                    _line(g, bone, fp, cu, cs, sgn * k * step, sgn * k * step, -t / 2, t / 2, ink, 0.12)
+                    if sgn > 0:
+                        _line(g, bone, fp, cu, cs, -t / 2, t / 2, k * step, k * step, ink, 0.12)
+        for k, w in ((1, 0.32), (2, 0.42), (3, 0.52), (4, 0.6)):  # the holdover lines
+            y = -k * r * 0.15
+            _line(g, bone, fp, cu, cs, -r * w, r * w, y, y, ink, 0.13)
+            for j in range(1, 6):  # wind dots along each
+                x = j * r * w / 5
+                for sgn in (-1, 1):
+                    _dot(g, bone, fp, cu, cs, sgn * x, y + 0.45, ink, 0.32)
+        _line(g, bone, fp, cu, cs, 0, 0, -r, -r * 0.68, ink, 0.6)  # the bottom post
+    elif kind == "lpvo":  # a lit horseshoe and dot over a fine cross with heavy posts
+        for k in range(30):
+            a = math.radians(200 + 300 * k / 29)  # open at the bottom
+            _dot(g, bone, fp, cu, cs, r * 0.16 * math.sin(a), r * 0.16 * math.cos(a), ink, 0.32)
+        _dot(g, bone, fp, cu, cs, 0, 0, ink, 0.45)
+        for sgn in (-1, 1):
+            _line(g, bone, fp, cu, cs, min(sgn * r, sgn * r * 0.45), max(sgn * r, sgn * r * 0.45), 0, 0, INK, 0.7)
+            _line(g, bone, fp, cu, cs, min(sgn * r * 0.22, sgn * r * 0.45), max(sgn * r * 0.22, sgn * r * 0.45), 0, 0, INK, 0.14)
+        _line(g, bone, fp, cu, cs, 0, 0, -r, -r * 0.45, INK, 0.7)
+        _line(g, bone, fp, cu, cs, 0, 0, -r * 0.45, -r * 0.22, INK, 0.14)
     elif kind == "pso":  # PSO-1: chevrons for 1000 m, 1100, 1200, 1300; a lateral scale; the rangefinder curve
         for k, sz in enumerate((1.6, 1.2, 1.2, 1.2)):
             y = -k * r * 0.12
@@ -367,28 +506,67 @@ def reticle(g, bone, fp, cu, cs, r, kind):
         _line(g, bone, fp, cu, cs, -r * 0.5, r * 0.5, 0, 0, INK, 0.2)
 
 
-def add_scope_view(g, name, sight, kind):
-    """The view through a magnified optic: a black scope body round a round glass, the tube's inner ring and the
-    reticle, filling the view while the player aims through it (bone `name`, under `sway`, hidden otherwise)."""
+def add_scope_view(g, name, sight, kind, body="tube", big=False, fiber=None):
+    """The scope view of one optic (bone `name`, under `sway`, hidden until the player aims through it)."""
     f_s, u_s, s_s = sight
     eye_f = f_s - EYE_RELIEF / FP_SCALE
-    fp = eye_f + SCOPE_DIST
-    r_in = SCOPE_DIST * math.tan(math.radians(FIELD))
-    r_out = SCOPE_DIST * math.tan(math.radians(72))
-    bone = g.model.bone(name, g.at(fp, u_s, s_s), "sway")
+    t = lambda deg: math.tan(math.radians(deg))
+    bone = g.model.bone(name, g.at(eye_f + D_RET, u_s, s_s), "sway")
     g.bones[name] = bone
-    n = 48
-    w = 2 * r_out * math.tan(math.pi / n) + 0.6
-    for k in range(n):  # the housing: slabs round the glass, each turned to its angle about the line of sight
-        roll = 360.0 * k / n
-        g.flat(fp + 1, fp + 2, u_s + r_in + 0.9, u_s + r_out, s_s - w / 2, s_s + w / 2, HOUSING, roll=roll,
-               pivot=(fp, u_s, s_s), bone=name)
-    wi = 2 * (r_in + 1.2) * math.tan(math.pi / n) + 0.3
-    for k in range(n):  # the tube's inner ring, a little nearer the eye
-        roll = 360.0 * (k + 0.5) / n
-        g.flat(fp, fp + 1, u_s + r_in, u_s + r_in + 1.2, s_s - wi / 2, s_s + wi / 2, TUBE, roll=roll,
-               pivot=(fp, u_s, s_s), bone=name)
-    reticle(g, name, fp + 0.5, u_s, s_s, r_in, kind)
+    f_rim, f_lens = eye_f + D_RIM, eye_f + D_LENS
+    rubber = body in ("pso", "pgo", "nv")
+    a_rim = A_RIM + (2.5 if rubber else -2.0 if body == "magnifier" else 0.0)
+    r_in, r_out = D_RIM * t(A_WALL), D_RIM * t(a_rim)
+    r_wall = D_LENS * t(A_LENS + 1.1)
+    r_glass = D_LENS * t(A_LENS)
+    # the eyepiece: its rim facing the eye, a lit lip on the inside edge and a highlight round the outside
+    _annulus(g, name, f_rim, f_rim + 1.5, u_s, s_s, r_in, r_out, RUBBER if rubber else RIM_C)
+    _annulus(g, name, f_rim - 0.25, f_rim + 0.4, u_s, s_s, r_in, r_in + 0.45, _bottom_lit)
+    _annulus(g, name, f_rim - 0.15, f_rim + 0.4, u_s, s_s, r_out - 0.5, r_out, _top_lit(RUBBER if rubber else RIM_C))
+    if rubber:  # a rubber eyecup flares out round the rim
+        _annulus(g, name, f_rim + 1.5, f_rim + 5, u_s, s_s, r_out - 1.0, r_out + 0.2, RUBBER)
+    # the tube: its wall runs from the rim to the lens (lit from below), and a dark edge round the glass
+    _annulus(g, name, f_rim + 0.5, f_lens, u_s, s_s, r_wall, r_wall + 0.6, _bottom_lit)
+    _annulus(g, name, f_lens, f_lens + 0.6, u_s, s_s, r_glass, r_wall + 0.6, EDGE)
+    # what stands round the scope, outside the lens's view
+    if body in ("tube", "pso"):
+        _turret(g, name, 46, eye_f, u_s, s_s, "u", 1, 14.0, 31.0, 5.0)                    # elevation
+        _turret(g, name, 46, eye_f, u_s, s_s, "s", -1 if body == "pso" else 1, 14.0, 29.0, 4.6)  # windage
+        if big:
+            _turret(g, name, 44, eye_f, u_s, s_s, "s", -1, 14.0, 24.0, 6.2, cap=BODY_C)   # focus
+        if body == "pso":  # the PSO-1's lamp battery and its housing on the left
+            _box(g, name, eye_f + 36, eye_f + 46, u_s - 20, u_s - 13, s_s - 21, s_s - 13, BODY_C)
+            _box(g, name, eye_f + 35.4, eye_f + 36, u_s - 19, u_s - 14, s_s - 20, s_s - 14, BODY_HI)
+    elif body == "prism":  # a squared housing just proud of the round eyepiece, a light pipe along the top
+        f0 = eye_f + D_RIM + 4
+        top, side = (D_RIM + 4) * t(28.0), (D_RIM + 4) * t(27.0)
+        _box(g, name, f0, f0 + 16, u_s + top - 2.5, u_s + top, s_s - side, s_s + side, BODY_C)       # top
+        _box(g, name, f0 - 0.3, f0, u_s + top - 2.5, u_s + top, s_s - side, s_s + side, BODY_HI)
+        for sgn in (-1, 1):                                                                          # shoulders
+            s0, s1 = (s_s + side - 2.5, s_s + side) if sgn > 0 else (s_s - side, s_s - side + 2.5)
+            _box(g, name, f0, f0 + 16, u_s - top * 0.35, u_s + top, s0, s1, BODY_C)
+            _box(g, name, f0 - 0.3, f0, u_s - top * 0.35, u_s + top, s0, s1, BODY_LO)
+        if fiber:
+            _box(g, name, f0 + 2, f0 + 15, u_s + top, u_s + top + 1.4, s_s - 0.9, s_s + 0.9, fiber)
+            _box(g, name, f0 + 1, f0 + 3, u_s + top, u_s + top + 2.2, s_s - 1.5, s_s + 1.5, BODY_LO)
+    elif body == "magnifier":  # the flip mount's lever on the right
+        _box(g, name, eye_f + 30, eye_f + 38, u_s - 2.5, u_s + 2.5, s_s + 11, s_s + 19, BODY_C)
+        _box(g, name, eye_f + 29.6, eye_f + 30, u_s - 2, u_s + 2, s_s + 11.5, s_s + 18.5, BODY_HI)
+    elif body == "nv":  # a box body, the battery cap on the left, the infrared lamp on top
+        f0 = eye_f + D_RIM + 7
+        top, side = (D_RIM + 7) * t(30.0), (D_RIM + 7) * t(31.0)
+        _box(g, name, f0, f0 + 22, u_s + top - 3, u_s + top, s_s - side * 0.6, s_s + side * 0.6, BODY_C)
+        _box(g, name, f0 - 0.3, f0, u_s + top - 3, u_s + top, s_s - side * 0.6, s_s + side * 0.6, BODY_HI)
+        _turret(g, name, 40, eye_f, u_s, s_s, "s", -1, side, side + 7, 4.0)
+        _box(g, name, eye_f + 38, eye_f + 46, u_s + top, u_s + top + 4, s_s - 3, s_s + 3, BODY_LO)
+        _box(g, name, eye_f + 37.7, eye_f + 38, u_s + top + 0.5, u_s + top + 3.5, s_s - 2.5, s_s + 2.5, "#5a1414")
+    elif body == "pgo":  # the sight's body on the launcher's left
+        _box(g, name, eye_f + 26, eye_f + 46, u_s - 12, u_s + 10, s_s - 22, s_s - 13, BODY_C)
+        _box(g, name, eye_f + 25.7, eye_f + 26, u_s - 11, u_s + 9, s_s - 21.5, s_s - 13.5, BODY_HI)
+    if body != "pgo":
+        _receiver(g, name, eye_f, u_s, s_s)
+    r_ret = D_RET * t(A_LENS)
+    reticle(g, name, eye_f + D_RET, u_s, s_s, r_ret, kind)
     return bone
 
 
@@ -397,17 +575,21 @@ def add_scope_views(g):
     views = {}
     for a in getattr(g, "attachments", []):
         if attach.CATALOGUE[a][1] == "optic" and attach.CATALOGUE[a][3].get("zoom", 1) >= 2:
-            views[a] = add_scope_view(g, f"scope_{a}", optic_sight(g, a), RETICLE.get(a, "duplex"))
+            views[a] = add_scope_view(g, f"scope_{a}", optic_sight(g, a), RETICLE.get(a, "duplex"),
+                                      BODY.get(a, "tube"), a in BIG, FIBER.get(a))
     if g.key in SCOPED:
-        views[""] = add_scope_view(g, "scope_factory", iron_sight(g), RETICLE.get(g.key, "duplex"))
+        views[""] = add_scope_view(g, "scope_factory", iron_sight(g), RETICLE.get(g.key, "duplex"),
+                                   BODY.get(g.key, "tube"), g.key in BIG)
     g.scope_views = views
     return views
 
 
 def scope_animation(ns, g):
-    """While the player aims through a magnified optic: its scope view shows and the gun (and arms) hide."""
+    """While the player aims through a magnified optic: its scope view shows (sized across the line of sight by the
+    player's own setting, frontline:sv percent) and the gun and the hands hide."""
     ads = f"q.property('{ns}:ads') == 1"
     optic = f"q.property('{ns}:a_optic')"
+    size = f"(q.property('{ns}:sv') > 0 ? q.property('{ns}:sv') * 0.01 : 1.0)"
     order = attach.slot_items("optic")
     conds = []
     bones = {}
@@ -415,9 +597,19 @@ def scope_animation(ns, g):
         cond = f"({ads} && {optic} == 0)" if att_id == "" else f"({ads} && {optic} == {order.index(att_id) + 1})"
         conds.append(cond)
         on = f"({cond} ? 1.0 : 0.0)"
-        bones["scope_factory" if att_id == "" else f"scope_{att_id}"] = {"scale": [on, on, on]}
+        wide = f"({cond} ? {size} : 0.0)"
+        bones["scope_factory" if att_id == "" else f"scope_{att_id}"] = {"scale": [wide, on, wide]}
     if not conds:
         return None
     off = f"(({' || '.join(conds)}) ? 0.0 : 1.0)"
-    bones["gun"] = {"scale": [off, off, off]}
+    for b in ("gun", "hand_r", "hand_l"):
+        bones[b] = {"scale": [off, off, off]}
     return {"loop": True, "bones": bones}
+
+
+def scope_hidden(g):
+    """Third person: the scope views never show."""
+    views = getattr(g, "scope_views", {})
+    if not views:
+        return None
+    return {"loop": True, "bones": {("scope_factory" if a == "" else f"scope_{a}"): {"scale": 0} for a in views}}

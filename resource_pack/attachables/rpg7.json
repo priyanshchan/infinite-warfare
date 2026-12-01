@@ -32,7 +32,8 @@
         "reload_empty": "animation.frontline.gun.rpg7.reload_empty",
         "jam": "animation.frontline.gun.rpg7.jam",
         "malfunction": "animation.frontline.gun.rpg7.malfunction",
-        "scope": "animation.frontline.vm.rpg7.scope"
+        "scope": "animation.frontline.vm.rpg7.scope",
+        "scope_hidden": "animation.frontline.vm.rpg7.scope_hidden"
       },
       "scripts": {
         "animate": [
@@ -55,6 +56,9 @@
           "shots",
           {
             "scope": "c.is_first_person"
+          },
+          {
+            "scope_hidden": "!c.is_first_person"
           }
         ]
       },

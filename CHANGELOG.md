@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.10.0: scopes you look through
+
+- **A new scope view:** aiming through a magnified optic now puts you behind the scope itself, seen from just behind its
+  eyepiece as a 3D model.
+  - You see the 16-sided rim, the tube running in to the lens, the reticle in the lens, and the turrets, the mount and the
+    top of the gun around it.
+  - The world shows through the lens and all around the scope, not over a black screen.
+  - Prism sights have a squared housing with a light pipe. The PSO-1, the night-vision scope and the launcher sights have
+    rubber eyecups.
+- **New reticles:** a mil-scale tree with holdover lines and wind dots (8x marksman), a fine crosshair (16x), and a lit
+  horseshoe and dot (1-8x LPVO). The PSO-1 attachment now shows the PSO-1 reticle.
+- **Zoom fixed:**
+  - The game will not let an add-on narrow the view past 30 degrees. The scopes asked for less than that, so 3x and stronger
+    scopes did not zoom properly. They now zoom as far as the game allows.
+  - The zoom works from your own Field of View setting (set it in the Field Radio).
+  - **Deep zoom:** 3x and stronger scopes slow you while you look through them, which narrows the view further where the
+    game lets movement change it. It can be turned off.
+- **Rangefinder:** scopes of 4x and up show the range to what is under the crosshair.
+- **Field Radio > Sights and scopes:** sight alignment, your Field of View, the scope view's size, and deep zoom.
+- The scope views no longer show around players seen in third person.
+
 ## 1.9.2: every bullet counts
 
 - **Rapid fire did almost no damage.** Anything just hurt is immune for about half a second, so most rounds of automatic

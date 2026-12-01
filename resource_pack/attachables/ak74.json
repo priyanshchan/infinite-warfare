@@ -33,6 +33,7 @@
         "jam": "animation.frontline.gun.ak74.jam",
         "malfunction": "animation.frontline.gun.ak74.malfunction",
         "scope": "animation.frontline.vm.ak74.scope",
+        "scope_hidden": "animation.frontline.vm.ak74.scope_hidden",
         "attachments": "animation.frontline.gun.ak74.attachments"
       },
       "scripts": {
@@ -56,6 +57,9 @@
           "shots",
           {
             "scope": "c.is_first_person"
+          },
+          {
+            "scope_hidden": "!c.is_first_person"
           },
           "attachments"
         ]

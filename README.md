@@ -167,9 +167,9 @@ The gunplay is modelled on the Java mod *TaCZ (Timeless and Classics Zero)*: the
 
 ### Scopes
 
-Aiming zooms the view (the camera's field of view) by the magnification of whatever you look through:
+Aiming zooms the view (the camera's field of view) towards the magnification of whatever you look through:
 
-| Sight | Zoom |
+| Sight | Magnification |
 | --- | --- |
 | Iron sights | 1.15x |
 | Reflex, red dot, holographic | 1.25x |
@@ -183,12 +183,29 @@ Aiming zooms the view (the camera's field of view) by the magnification of whate
 | 12x sniper | 12x |
 | 16x long-range | 16x |
 
-- **Magnified scopes (2x and up) put you behind the glass:** the gun gives way to the scope view. You see a black scope body, the tube's
-  ring and the scope's own reticle over the zoomed world.
+![Scope views](docs/images/scopes.png)
+
+- **Magnified scopes (2x and up) put you behind the glass:** the gun gives way to the scope itself, seen from just behind
+  its eyepiece as a 3D model. You see the 16-sided rim, the tube running in to the lens (lit from below), the reticle in the
+  lens, and around it the turrets, the mount and the top of the gun. The world shows through the lens and all around the scope.
+  - Rifle scopes have elevation and windage turrets; the big sniper scopes add a focus knob.
+  - Prism sights (2x, 4x combat) have a squared housing with a light pipe on top.
+  - The PSO-1, the night-vision scope and the RPG and Carl Gustaf sights have rubber eyecups.
 - **Reticles:**
-  - mil-dot (12x, 16x, AWM), duplex (1-6x, 8x, M24), a lit chevron with a bullet-drop ladder (4x combat)
+  - mil-dot (12x, AWM), a fine crosshair (16x), duplex (1-6x, M24)
+  - a mil-scale "tree" with holdover lines and wind dots (8x marksman)
+  - a lit horseshoe and dot over heavy posts (1-8x LPVO)
+  - a lit chevron with a bullet-drop ladder (4x combat)
   - circle and dot (2x prism), the holographic ring (3x magnifier), a green duplex (night vision)
   - the PSO-1's chevrons, lateral scale and rangefinder curve, and the PGO-7's range scale
+- **Rangefinder:** scopes of 4x and up show the range in metres to whatever is under the crosshair, next to the zoom on the
+  status bar.
+- **How far the view can zoom:** the game will not let an add-on narrow the camera past 30 degrees, which is about 2x from
+  the default view. Set **Your Field of View** in **Field Radio, then Sights and scopes** to your own Video setting: the zoom
+  works from it, and the wider your normal view, the stronger the zoom.
+- **Deep zoom** (on by default, same menu): scopes of 3x and up also slow you while you look through them (a little at 3-4x,
+  more at 6x, most at 8x and up). Where the game's "field of view can be altered by gameplay" option is on, slowing down narrows
+  the view further, so strong scopes zoom past the camera's limit.
 - **1x sights** bring the gun to your eye with its sight on the crosshair.
 - The view sways a little with your breathing and steps, less while aiming.
 
@@ -243,7 +260,7 @@ Craft them at a crafting table, or take them from fallen soldiers.
 | **Magazine** | Extended, Drum, Quick-Pull, Coupled (jungle style), Extended Shotgun Tube, 300-Round Box |
 
 What they do:
-- **Optics** steady your aim. Magnified ones **zoom when you aim** (right click). The night-vision
+- **Optics** steady your aim. Magnified ones **zoom when you aim** (right click) and put you behind the scope (see Scopes). The night-vision
   scope gives night vision while you aim through it.
 - **Suppressors** make the shot quiet and hide the muzzle flash. **Compensators** cut horizontal recoil, **muzzle brakes** cut vertical
   recoil, and **chokes** tighten the shotgun's pattern.
@@ -456,11 +473,14 @@ python3 tools/build.py                    # validate and package dist/*.mcaddon
   - `gundata.js` (generated): gun stats, animation timings, mounts and the attachment catalogue
   - `vehicledata.js` (generated): each vehicle's seats, gun pivots and muzzles, exhausts and size
 
-### Sight alignment
+### Sights and scopes
 
-If the sights do not sit exactly under the crosshair when you aim on your screen, use **Field Radio, then Sight
-alignment**. Three sliders move the gun left/right, up/down and closer/further while aiming. They are saved with you and
-apply to every gun.
+**Field Radio, then Sights and scopes** holds each player's own view settings. They are saved with you and apply to every gun:
+- **Sight alignment:** if the sights do not sit exactly under the crosshair when you aim, three sliders move the gun
+  left/right, up/down and closer/further while aiming.
+- **Your Field of View:** set it to your Video setting (60 by default). Scopes zoom from it.
+- **Scope view size:** if a scope's ring looks too big or too small on your screen, scale it (50 to 200%).
+- **Deep zoom:** strong scopes slow you while you look through them, which narrows the view further (see Scopes).
 
 ### Status
 

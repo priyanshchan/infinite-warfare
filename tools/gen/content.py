@@ -240,8 +240,10 @@ def attachables():
             scope = viewmodel.scope_animation(NS, g)
             if scope:
                 ANIMATIONS[f"animation.{NS}.vm.{key}.scope"] = scope
+                ANIMATIONS[f"animation.{NS}.vm.{key}.scope_hidden"] = viewmodel.scope_hidden(g)
                 animations["scope"] = f"animation.{NS}.vm.{key}.scope"
-                animate.append({"scope": "c.is_first_person"})
+                animations["scope_hidden"] = f"animation.{NS}.vm.{key}.scope_hidden"
+                animate += [{"scope": "c.is_first_person"}, {"scope_hidden": "!c.is_first_person"}]
             if getattr(g, "attachments", None):
                 name = f"animation.{NS}.gun.{key}.attachments"
                 ANIMATIONS[name] = attachment_animation(g)
@@ -355,6 +357,8 @@ def player_entity():
         props[f"{NS}:{name}"] = {"type": "int", "range": [0, top], "default": 0, "client_sync": True}
     for name in CAL_PROPS:
         props[f"{NS}:{name}"] = {"type": "int", "range": [-40, 40], "default": 0, "client_sync": True}
+    # the size of the scope view across the line of sight, in percent (Field Radio > Sights and scopes)
+    props[f"{NS}:sv"] = {"type": "int", "range": [0, 200], "default": 100, "client_sync": True}
     write(BP / "entities" / "player.json", vanilla)
     # The game's own first-person player (resource pack), with one change: while a gun is in hand (frontline:armed),
     # the attack swing is held at rest, so firing with left click does not swing the arm and the gun with it.

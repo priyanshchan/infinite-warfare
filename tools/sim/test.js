@@ -274,13 +274,46 @@ await advance(10);
 check(mc.particles.some((p) => p.effect === "frontline:laser_dot"), "a laser puts a red dot where the gun points");
 check(mc.placed.some((p) => p.type === "minecraft:light_block_13"), "a flashlight lights up where the gun points");
 check(alice.effects.has("night_vision"), "aiming through the night-vision scope gives night vision");
-check(alice.fov !== undefined && Math.abs(alice.fov - weapons.fovFor(4)) < 0.01, "aiming through a 4x scope zooms the view to 4x");
+check(alice.fov === 30, "aiming through a 4x scope zooms the view as far as the game allows (30 degrees)");
+check(alice.effects.get("slowness")?.o?.amplifier === 1, "deep zoom: a 4x scope slows you a little, narrowing the view further");
+check(/\[4x\] §3\d+ m/.test(weapons.ammoText(alice, rifle2.typeId)), "a 4x scope reads the range to what is under the crosshair");
 rightClick(rifle2);
 att.fit(rifle2, "side", undefined);
 att.fit(rifle2, "optic", undefined);
 alice.inventory.slots[0] = rifle2;
 await advance(10);
 check(!alice.effects.has("night_vision"), "night vision ends when you stop aiming");
+check(!alice.effects.has("slowness"), "and the scope's slowness with it");
+// your own field of view: the zoom works from it; the scope view's size; deep zoom off
+weapons.setScopeSettings(alice, { fov: 90, size: 140, deep: false });
+check(alice.props.get("frontline:sv") === 140, "the scope view's size reaches the model");
+att.fit(rifle2, "optic", "frontline:prism_2x");
+alice.inventory.slots[0] = rifle2;
+await advance(10);
+rightClick(rifle2);
+await advance(10);
+check(Math.abs(alice.fov - 53.13) < 0.05, "a 2x prism halves a 90 degree view (53 degrees)");
+check(!alice.effects.has("slowness"), "a 2x prism never slows you");
+rightClick(rifle2);
+await advance(10);
+att.fit(rifle2, "optic", "frontline:marksman_8x");
+alice.inventory.slots[0] = rifle2;
+await advance(10);
+rightClick(rifle2);
+await advance(10);
+check(alice.fov === 30 && !alice.effects.has("slowness"), "with deep zoom off an 8x scope only narrows the view to 30 degrees");
+rightClick(rifle2);
+await advance(10);
+weapons.setScopeSettings(alice, { fov: 60, size: 100, deep: true });
+rightClick(rifle2);
+await advance(10);
+check(alice.effects.get("slowness")?.o?.amplifier === 3, "with deep zoom on an 8x scope slows you most");
+rightClick(rifle2);
+await advance(10);
+check(!alice.effects.has("slowness"), "and lets you go when you lower it");
+att.fit(rifle2, "optic", undefined);
+alice.inventory.slots[0] = rifle2;
+await advance(5);
 check(mc.placed.at(-1).type === "minecraft:air", "the flashlight's light goes out when it is taken off");
 
 // ---- the rocket launcher fires a rocket entity; a hit explodes
@@ -844,6 +877,7 @@ stubborn.inventory.slots[0] = m4s;
 stubborn.inventory.slots[1] = new ItemStack("frontline:ammo_556", 60);
 stubborn.setDynamicProperty("fl:mode:frontline:m4a1", "semi");
 await advance(30);
+weapons.setAds(stubborn, true); // aimed, so the group is tight and the climb shows
 const shotsUp = [];
 for (let i = 0; i < 7; i++) {
   world.afterEvents.playerSwingStart.fire({ player: stubborn, heldItemStack: m4s, swingSource: "Attack" });

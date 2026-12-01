@@ -79,6 +79,34 @@ def loadouts():
     sheet.save(OUT / "attachments.png")
 
 
+SCOPES = [("awm", None), ("m4a1", "combat_4x"), ("m4a1", "variable_6x"), ("m4a1", "marksman_8x"), ("m4a1", "lpvo_8x"),
+          ("svd", None), ("m4a1", "night_vision_4x"), ("rpg7", None)]
+
+
+def scope_views():
+    """What the player sees through magnified optics (the gun and hands give way to the scope view)."""
+    import viewmodel
+    imgs = []
+    for k, optic in SCOPES:
+        g = H.build_gun(k)
+        want = f"scope_{optic}" if optic else "scope_factory"
+        for b in g.model.bones:
+            if (b.name.startswith("scope_") and b.name != want) or b.name.startswith("a_"):
+                b.cubes = []
+        sight = viewmodel.optic_sight(g, optic) if optic else viewmodel.iron_sight(g)
+        rot, pos = viewmodel.ads_delta(g, sight)
+        hidden = ((0, 0, 0), (0, 0, 0), 0.0)
+        extra = {"ads": (rot, pos, 1.0), "gun": hidden, "hand_r": hidden, "hand_l": hidden}
+        img = viewer.first_person(g.model, g.hold, size=(480, 270), fov=60.0, extra=extra)
+        name = attach.CATALOGUE[optic][0] if optic else f"{NAMES[k]} scope"
+        imgs.append(label(img, name))
+    cols = 2
+    sheet = Image.new("RGB", (480 * cols, 270 * ((len(imgs) + cols - 1) // cols)))
+    for i, im in enumerate(imgs):
+        sheet.paste(im, ((i % cols) * 480, (i // cols) * 270))
+    sheet.save(OUT / "scopes.png")
+
+
 def animations():
     rows = [("m4a1", "reload", [0.3, 0.7, 1.4, 2.0]), ("awm", "fire", [0.05, 0.55, 0.75, 0.95]),
             ("rem870", "reload", [0.6, 1.2, 2.6, 3.2]), ("carl_gustaf", "reload", [0.3, 1.0, 1.9, 3.6])]
@@ -102,7 +130,8 @@ def main():
     held_views()
     loadouts()
     animations()
-    print("docsheets: gun_sides, guns, attachments, animations")
+    scope_views()
+    print("docsheets: gun_sides, guns, attachments, animations, scopes")
 
 
 if __name__ == "__main__":

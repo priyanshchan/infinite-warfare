@@ -33,6 +33,7 @@
         "jam": "animation.frontline.gun.scar_h.jam",
         "malfunction": "animation.frontline.gun.scar_h.malfunction",
         "scope": "animation.frontline.vm.scar_h.scope",
+        "scope_hidden": "animation.frontline.vm.scar_h.scope_hidden",
         "attachments": "animation.frontline.gun.scar_h.attachments"
       },
       "scripts": {
@@ -56,6 +57,9 @@
           "shots",
           {
             "scope": "c.is_first_person"
+          },
+          {
+            "scope_hidden": "!c.is_first_person"
           },
           "attachments"
         ]

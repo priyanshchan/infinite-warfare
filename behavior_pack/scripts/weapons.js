@@ -307,6 +307,8 @@ for (const [key, g] of Object.entries(GUNS)) POSE_IDS[g.pose].push(key);
  * @property {number} modeAt     tick of the last fire-mode switch
  * @property {boolean} ads       aiming down the sights
  * @property {number} zoom       the magnification in use while aiming
+ * @property {number} deep       the deep-zoom Slowness amplifier while aiming through a strong scope (-1: none)
+ * @property {boolean} slowed    whether the scope's Slowness is on
  * @property {number} lastUse    tick of the last right click (a held button repeats it)
  * @property {number} run        rounds in the current string of fire (the muzzle climbs more over the first few)
  * @property {number} offV       recoil the shots carry that the view could not show (degrees up)
@@ -321,7 +323,7 @@ const states = new Map();
 function stateOf(player) {
   let s = states.get(player.id);
   if (!s) {
-    s = { next: 0, trigger: 0, firing: false, acc: 0, bloom: 0, owed: 0, lastShot: -100, attKey: "", attShown: [], attRefresh: 0, nv: false, warned: -100, burst: 0, held: "", modeAt: -100, ads: false, zoom: 1, lastUse: -100, run: 0, offV: 0, offH: 0, camCheck: undefined, camFails: 0, camOK: false };
+    s = { next: 0, trigger: 0, firing: false, acc: 0, bloom: 0, owed: 0, lastShot: -100, attKey: "", attShown: [], attRefresh: 0, nv: false, warned: -100, burst: 0, held: "", modeAt: -100, ads: false, zoom: 1, deep: -1, slowed: false, lastUse: -100, run: 0, offV: 0, offH: 0, camCheck: undefined, camFails: 0, camOK: false };
     states.set(player.id, s);
   }
   return s;
@@ -469,8 +471,69 @@ export function zoomOf(g, mods) {
   return g.scope ?? 1.15;
 }
 
-/** The field of view, in degrees, that gives a magnification (a 70 degree view divided down). @param {number} zoom */
-export const fovFor = (zoom) => (2 * Math.atan(Math.tan((35 * Math.PI) / 180) / zoom) * 180) / Math.PI;
+/** The narrowest and widest field of view the game lets an add-on set, in degrees: the same range as the Field of
+ * View slider in Video settings. A scope can narrow the view only this far with the camera. */
+export const FOV_MIN = 30;
+export const FOV_MAX = 110;
+
+/** The field of view, in degrees, that gives a magnification of the player's own view (`base`, their Field of View
+ * setting), or as near as the game allows. @param {number} zoom @param {number} [base] */
+export function fovFor(zoom, base = 60) {
+  const fov = (2 * Math.atan(Math.tan((base * Math.PI) / 360) / zoom) * 180) / Math.PI;
+  return Math.max(FOV_MIN, Math.min(FOV_MAX, fov));
+}
+
+/** How a player sees through scopes (Field Radio > Sights and scopes): their own Field of View setting (the zoom
+ * works from it), the scope view's size in percent, and deep zoom (strong scopes slow the player, which narrows the
+ * view further where the game lets movement change it).
+ * @typedef {{ fov: number, size: number, deep: boolean }} ScopeSettings */
+
+/** @param {import("@minecraft/server").Player} player @returns {ScopeSettings} */
+export function scopeSettings(player) {
+  const raw = safe(() => player.getDynamicProperty("fl:scope"));
+  /** @type {ScopeSettings} */
+  const out = { fov: 60, size: 100, deep: true };
+  try {
+    const v = typeof raw === "string" ? JSON.parse(raw) : undefined;
+    if (v && typeof v === "object") {
+      if (Number.isFinite(v.fov)) out.fov = Math.max(FOV_MIN, Math.min(FOV_MAX, Math.round(v.fov)));
+      if (Number.isFinite(v.size)) out.size = Math.max(50, Math.min(200, Math.round(v.size)));
+      if (typeof v.deep === "boolean") out.deep = v.deep;
+    }
+  } catch {
+    // unreadable: the defaults
+  }
+  return out;
+}
+
+/** Saves and applies a player's scope settings. @param {import("@minecraft/server").Player} player @param {ScopeSettings} v */
+export function setScopeSettings(player, v) {
+  const clean = { fov: Math.max(FOV_MIN, Math.min(FOV_MAX, Math.round(v.fov))), size: Math.max(50, Math.min(200, Math.round(v.size))), deep: Boolean(v.deep) };
+  safe(() => player.setDynamicProperty("fl:scope", JSON.stringify(clean)));
+  prop(player, "sv", clean.size);
+  const st = stateOf(player);
+  if (st.ads) {
+    // look through the sights again with the new settings
+    setAds(player, false);
+    setAds(player, true);
+  }
+}
+
+/** Deep zoom: how hard a scope of this magnification slows the player while they look through it (the Slowness
+ * amplifier; -1 for none). The camera stops at 30 degrees, so stronger scopes narrow the view further this way. @param {number} zoom */
+export const deepZoom = (zoom) => (zoom >= 8 ? 3 : zoom >= 6 ? 2 : zoom >= 3 ? 1 : -1);
+
+/** Keeps the deep-zoom slowness on while the player looks through a strong scope, and takes it off (only the one
+ * the scope put on) when they stop. @param {import("@minecraft/server").Player} player @param {State} st */
+function steady(player, st) {
+  if (st.deep >= 0) {
+    safe(() => player.addEffect("slowness", 40, { amplifier: st.deep, showParticles: false }));
+    st.slowed = true;
+  } else if (st.slowed) {
+    st.slowed = false;
+    safe(() => player.removeEffect("slowness"));
+  }
+}
 
 /** Into or out of the sights: the gun comes up to the eye (the model reads frontline:ads), the view zooms to the
  * optic's magnification and a magnified optic shows its scope view.
@@ -486,10 +549,15 @@ export function setAds(player, on) {
   if (on && g) {
     const zoom = zoomOf(g, modifiers(item));
     st.zoom = zoom;
-    safe(() => player.camera.setFov({ fov: fovFor(zoom), easeOptions: ease }));
+    const view = scopeSettings(player);
+    safe(() => player.camera.setFov({ fov: fovFor(zoom, view.fov), easeOptions: ease }));
+    st.deep = view.deep ? deepZoom(zoom) : -1;
+    steady(player, st);
     sound(player.dimension, `${NS}.ads`, player.location, 0.6, 1.0 + Math.random() * 0.1);
   } else {
     st.zoom = 1;
+    st.deep = -1;
+    steady(player, st);
     // back to the player's own field of view
     const cleared = safe(() => {
       player.runCommand("camera @s fov_clear 0.15 out_quad");
@@ -876,6 +944,7 @@ function gunExtras(player, st, n) {
   const aim = g && aiming(player);
   if (n % 5 === 0) {
     if (st.ads && (!g || safe(() => player.isSprinting))) setAds(player, false); // sprinting or a new item drops the sights
+    else if (st.ads && st.deep >= 0 && n % 20 === 0) steady(player, st);
     if (mods && aim && mods.nv) {
       safe(() => player.addEffect("night_vision", 400, { amplifier: 0, showParticles: false }));
       st.nv = true;
@@ -977,6 +1046,22 @@ function handling(player) {
 
 const MODE_LABEL = { auto: "AUTO", semi: "SEMI", pump: "PUMP", bolt: "BOLT", launcher: "" };
 
+/** A scope's range reading: metres to whatever is under the crosshair (out to 600), or undefined.
+ * @param {import("@minecraft/server").Player} player */
+export function rangefinder(player) {
+  const eye = safe(() => player.getHeadLocation());
+  if (!eye) return undefined;
+  let best = Infinity;
+  const hits = safe(() => player.getEntitiesFromViewDirection({ maxDistance: 600 })) ?? [];
+  for (const h of hits) if (h.entity && h.entity.id !== player.id && h.distance < best) best = h.distance;
+  const b = safe(() => player.getBlockFromViewDirection({ maxDistance: 600 }));
+  if (b && b.block) {
+    const at = add(b.block.location, b.faceLocation ?? { x: 0.5, y: 0.5, z: 0.5 });
+    best = Math.min(best, Math.hypot(at.x - eye.x, at.y - eye.y, at.z - eye.z));
+  }
+  return Number.isFinite(best) ? Math.round(best) : undefined;
+}
+
 /** The ammo readout for the HUD. @param {import("@minecraft/server").Player} player @param {string} held */
 export function ammoText(player, held) {
   const g = GUNS[held];
@@ -1003,7 +1088,8 @@ export function ammoText(player, held) {
     return `§f${g.name} §e40mm GL ${loading ? "§6LOADING" : uglLoaded(player, held) ? "§aLOADED" : "§cEMPTY"} §8| §7${isCreative(player) ? "∞" : countItem(player, AMMO_40)} §8| §7lands ~${range} m`;
   }
   const mode = fm ? fm.toUpperCase() : MODE_LABEL[g.mode];
-  const sights = st.ads ? ` §b[${st.zoom >= 2 ? `${Math.round(st.zoom * 10) / 10}x` : "ADS"}]` : "";
+  const range = st.ads && st.zoom >= 4 ? rangefinder(player) : undefined;
+  const sights = st.ads ? ` §b[${st.zoom >= 2 ? `${Math.round(st.zoom * 10) / 10}x` : "ADS"}]${range !== undefined ? ` §3${range} m` : ""}` : "";
   const lands = g.projectile === id("grenade_40mm") ? ` §8| §7lands ~${Math.round(grenadeRange(safe(() => player.getRotation().x) ?? 0))} m` : "";
   return `§f${g.name} §8${g.caliber}${mode ? ` §e${mode}` : ""}${sights} ${magColor}${mag}§7/${size} §8| §7${isCreative(player) ? "∞" : reserve}${lands}`;
 }
@@ -1090,7 +1176,10 @@ export function init() {
   world.afterEvents.playerSpawn.subscribe(({ player }) => {
     stateOf(player).ads = true;
     system.run(() => setAds(player, false)); // a fresh life starts with the normal view
-    system.runTimeout(() => setSightOffset(player, sightOffset(player)), 5); // the player's own sight alignment
+    system.runTimeout(() => {
+      setSightOffset(player, sightOffset(player)); // the player's own sight alignment
+      prop(player, "sv", scopeSettings(player).size); // and scope view size
+    }, 5);
   });
 
   world.afterEvents.entitySpawn.subscribe(({ entity }) => {

@@ -191,7 +191,8 @@ class Bone:
     def flat_cube(self, origin, size, color, inflate=0.0, rotation=None, pivot=None):
         """A cube of one flat colour that takes no texture space (its faces share a palette texel)."""
         c = Cube(origin, (1, 1, 1), inflate, rotation, pivot, self.res)
-        c.size = tuple(int(v) for v in size)
+        # whole pixels, or exact sizes (a flat cube's faces all sample one texel, so any size maps cleanly)
+        c.size = tuple(int(v) if float(v).is_integer() else round(float(v), 3) for v in size)
         c.flat = color
         c.bone = self.name
         self.cubes.append(c)

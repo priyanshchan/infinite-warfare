@@ -33,6 +33,7 @@
         "jam": "animation.frontline.gun.ump45.jam",
         "malfunction": "animation.frontline.gun.ump45.malfunction",
         "scope": "animation.frontline.vm.ump45.scope",
+        "scope_hidden": "animation.frontline.vm.ump45.scope_hidden",
         "attachments": "animation.frontline.gun.ump45.attachments"
       },
       "scripts": {
@@ -56,6 +57,9 @@
           "shots",
           {
             "scope": "c.is_first_person"
+          },
+          {
+            "scope_hidden": "!c.is_first_person"
           },
           "attachments"
         ]

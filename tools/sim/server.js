@@ -266,7 +266,13 @@ export function makePlayer(name) {
   p.getGameMode = () => p.mode;
   p.cooldowns = [];
   p.fov = undefined;
-  p.camera = { setFov: (o) => { p.fov = o?.fov; } };
+  p.camera = {
+    setFov: (o) => {
+      // the game's range is that of the Field of View slider
+      if (o?.fov !== undefined && (o.fov < 30 || o.fov > 110)) throw new Error(`fov ${o.fov} out of range`);
+      p.fov = o?.fov;
+    },
+  };
   p.runCommand = (c) => { commands.push(c); if (c.includes("fov_clear")) p.fov = undefined; return { successCount: 1 }; };
   p.startItemCooldown = (category, ticks) => p.cooldowns.push({ category, ticks, at: tick });
   p.sendMessage = (m) => p.messages.push(m);

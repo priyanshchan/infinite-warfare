@@ -81588,9 +81588,9 @@
       "bones": {
         "scope_prism_2x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -81599,6 +81599,28 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.mp5.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_prism_2x": {
+          "scale": 0
         }
       }
     },
@@ -81898,9 +81920,9 @@
       "bones": {
         "scope_prism_2x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -81909,6 +81931,28 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.ump45.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_prism_2x": {
+          "scale": 0
         }
       }
     },
@@ -82208,58 +82252,58 @@
       "bones": {
         "scope_holo_magnifier": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_prism_2x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_combat_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_variable_6x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_marksman_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_night_vision_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_pso_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_lpvo_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -82268,6 +82312,49 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.m4a1.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_holo_magnifier": {
+          "scale": 0
+        },
+        "scope_prism_2x": {
+          "scale": 0
+        },
+        "scope_combat_4x": {
+          "scale": 0
+        },
+        "scope_variable_6x": {
+          "scale": 0
+        },
+        "scope_marksman_8x": {
+          "scale": 0
+        },
+        "scope_night_vision_4x": {
+          "scale": 0
+        },
+        "scope_pso_4x": {
+          "scale": 0
+        },
+        "scope_lpvo_8x": {
+          "scale": 0
         }
       }
     },
@@ -82658,58 +82745,58 @@
       "bones": {
         "scope_holo_magnifier": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_prism_2x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_combat_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_variable_6x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_marksman_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_night_vision_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_pso_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_lpvo_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -82718,6 +82805,49 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.ak47.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_holo_magnifier": {
+          "scale": 0
+        },
+        "scope_prism_2x": {
+          "scale": 0
+        },
+        "scope_combat_4x": {
+          "scale": 0
+        },
+        "scope_variable_6x": {
+          "scale": 0
+        },
+        "scope_marksman_8x": {
+          "scale": 0
+        },
+        "scope_night_vision_4x": {
+          "scale": 0
+        },
+        "scope_pso_4x": {
+          "scale": 0
+        },
+        "scope_lpvo_8x": {
+          "scale": 0
         }
       }
     },
@@ -83101,51 +83231,51 @@
       "bones": {
         "scope_holo_magnifier": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_prism_2x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_combat_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_variable_6x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_night_vision_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_pso_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_lpvo_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -83154,6 +83284,46 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.m249.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_holo_magnifier": {
+          "scale": 0
+        },
+        "scope_prism_2x": {
+          "scale": 0
+        },
+        "scope_combat_4x": {
+          "scale": 0
+        },
+        "scope_variable_6x": {
+          "scale": 0
+        },
+        "scope_night_vision_4x": {
+          "scale": 0
+        },
+        "scope_pso_4x": {
+          "scale": 0
+        },
+        "scope_lpvo_8x": {
+          "scale": 0
         }
       }
     },
@@ -83460,9 +83630,9 @@
       "bones": {
         "scope_prism_2x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -83471,6 +83641,28 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.rem870.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_prism_2x": {
+          "scale": 0
         }
       }
     },
@@ -83665,58 +83857,58 @@
       "bones": {
         "scope_combat_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_variable_6x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_marksman_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_sniper_12x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_night_vision_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_sniper_16x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_pso_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_factory": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -83725,6 +83917,49 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.awm.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_combat_4x": {
+          "scale": 0
+        },
+        "scope_variable_6x": {
+          "scale": 0
+        },
+        "scope_marksman_8x": {
+          "scale": 0
+        },
+        "scope_sniper_12x": {
+          "scale": 0
+        },
+        "scope_night_vision_4x": {
+          "scale": 0
+        },
+        "scope_sniper_16x": {
+          "scale": 0
+        },
+        "scope_pso_4x": {
+          "scale": 0
+        },
+        "scope_factory": {
+          "scale": 0
         }
       }
     },
@@ -83954,72 +84189,72 @@
       "bones": {
         "scope_holo_magnifier": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_prism_2x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_combat_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_variable_6x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_marksman_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_sniper_12x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_night_vision_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_pso_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_lpvo_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_factory": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -84028,6 +84263,55 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.svd.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_holo_magnifier": {
+          "scale": 0
+        },
+        "scope_prism_2x": {
+          "scale": 0
+        },
+        "scope_combat_4x": {
+          "scale": 0
+        },
+        "scope_variable_6x": {
+          "scale": 0
+        },
+        "scope_marksman_8x": {
+          "scale": 0
+        },
+        "scope_sniper_12x": {
+          "scale": 0
+        },
+        "scope_night_vision_4x": {
+          "scale": 0
+        },
+        "scope_pso_4x": {
+          "scale": 0
+        },
+        "scope_lpvo_8x": {
+          "scale": 0
+        },
+        "scope_factory": {
+          "scale": 0
         }
       }
     },
@@ -84264,9 +84548,9 @@
       "bones": {
         "scope_factory": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -84275,6 +84559,28 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.carl_gustaf.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_factory": {
+          "scale": 0
         }
       }
     },
@@ -84324,9 +84630,9 @@
       "bones": {
         "scope_factory": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -84335,6 +84641,28 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.rpg7.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_factory": {
+          "scale": 0
         }
       }
     },
@@ -84514,9 +84842,9 @@
       "bones": {
         "scope_prism_2x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -84525,6 +84853,28 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.p90.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_prism_2x": {
+          "scale": 0
         }
       }
     },
@@ -84705,58 +85055,58 @@
       "bones": {
         "scope_holo_magnifier": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_prism_2x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_combat_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_variable_6x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_marksman_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_night_vision_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_pso_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_lpvo_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -84765,6 +85115,49 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.scar_h.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_holo_magnifier": {
+          "scale": 0
+        },
+        "scope_prism_2x": {
+          "scale": 0
+        },
+        "scope_combat_4x": {
+          "scale": 0
+        },
+        "scope_variable_6x": {
+          "scale": 0
+        },
+        "scope_marksman_8x": {
+          "scale": 0
+        },
+        "scope_night_vision_4x": {
+          "scale": 0
+        },
+        "scope_pso_4x": {
+          "scale": 0
+        },
+        "scope_lpvo_8x": {
+          "scale": 0
         }
       }
     },
@@ -85155,51 +85548,51 @@
       "bones": {
         "scope_combat_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_variable_6x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_marksman_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_sniper_12x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_night_vision_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_sniper_16x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_pso_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -85208,6 +85601,46 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.barrett.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_combat_4x": {
+          "scale": 0
+        },
+        "scope_variable_6x": {
+          "scale": 0
+        },
+        "scope_marksman_8x": {
+          "scale": 0
+        },
+        "scope_sniper_12x": {
+          "scale": 0
+        },
+        "scope_night_vision_4x": {
+          "scale": 0
+        },
+        "scope_sniper_16x": {
+          "scale": 0
+        },
+        "scope_pso_4x": {
+          "scale": 0
         }
       }
     },
@@ -85402,51 +85835,51 @@
       "bones": {
         "scope_holo_magnifier": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_prism_2x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_combat_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_variable_6x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_night_vision_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_pso_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_lpvo_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -85455,6 +85888,46 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.pkm.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_holo_magnifier": {
+          "scale": 0
+        },
+        "scope_prism_2x": {
+          "scale": 0
+        },
+        "scope_combat_4x": {
+          "scale": 0
+        },
+        "scope_variable_6x": {
+          "scale": 0
+        },
+        "scope_night_vision_4x": {
+          "scale": 0
+        },
+        "scope_pso_4x": {
+          "scale": 0
+        },
+        "scope_lpvo_8x": {
+          "scale": 0
         }
       }
     },
@@ -85761,58 +86234,58 @@
       "bones": {
         "scope_holo_magnifier": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_prism_2x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_combat_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_variable_6x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_marksman_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_night_vision_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_pso_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_lpvo_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -85821,6 +86294,49 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.ak74.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_holo_magnifier": {
+          "scale": 0
+        },
+        "scope_prism_2x": {
+          "scale": 0
+        },
+        "scope_combat_4x": {
+          "scale": 0
+        },
+        "scope_variable_6x": {
+          "scale": 0
+        },
+        "scope_marksman_8x": {
+          "scale": 0
+        },
+        "scope_night_vision_4x": {
+          "scale": 0
+        },
+        "scope_pso_4x": {
+          "scale": 0
+        },
+        "scope_lpvo_8x": {
+          "scale": 0
         }
       }
     },
@@ -86211,58 +86727,58 @@
       "bones": {
         "scope_holo_magnifier": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_prism_2x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_combat_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_variable_6x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_marksman_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_night_vision_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_pso_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_lpvo_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -86271,6 +86787,49 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.hk416.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_holo_magnifier": {
+          "scale": 0
+        },
+        "scope_prism_2x": {
+          "scale": 0
+        },
+        "scope_combat_4x": {
+          "scale": 0
+        },
+        "scope_variable_6x": {
+          "scale": 0
+        },
+        "scope_marksman_8x": {
+          "scale": 0
+        },
+        "scope_night_vision_4x": {
+          "scale": 0
+        },
+        "scope_pso_4x": {
+          "scale": 0
+        },
+        "scope_lpvo_8x": {
+          "scale": 0
         }
       }
     },
@@ -86661,9 +87220,9 @@
       "bones": {
         "scope_prism_2x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -86672,6 +87231,28 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.vector.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_prism_2x": {
+          "scale": 0
         }
       }
     },
@@ -86971,58 +87552,58 @@
       "bones": {
         "scope_combat_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_variable_6x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_marksman_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_sniper_12x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_night_vision_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_sniper_16x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_pso_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_factory": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -87031,6 +87612,49 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 11) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 0)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.m24.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_combat_4x": {
+          "scale": 0
+        },
+        "scope_variable_6x": {
+          "scale": 0
+        },
+        "scope_marksman_8x": {
+          "scale": 0
+        },
+        "scope_sniper_12x": {
+          "scale": 0
+        },
+        "scope_night_vision_4x": {
+          "scale": 0
+        },
+        "scope_sniper_16x": {
+          "scale": 0
+        },
+        "scope_pso_4x": {
+          "scale": 0
+        },
+        "scope_factory": {
+          "scale": 0
         }
       }
     },
@@ -87260,9 +87884,9 @@
       "bones": {
         "scope_prism_2x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -87271,6 +87895,28 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.saiga12.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_prism_2x": {
+          "scale": 0
         }
       }
     },
@@ -87472,65 +88118,65 @@
       "bones": {
         "scope_holo_magnifier": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_prism_2x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_combat_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_variable_6x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_marksman_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_sniper_12x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_night_vision_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_pso_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_lpvo_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -87539,6 +88185,52 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 9) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.m110.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_holo_magnifier": {
+          "scale": 0
+        },
+        "scope_prism_2x": {
+          "scale": 0
+        },
+        "scope_combat_4x": {
+          "scale": 0
+        },
+        "scope_variable_6x": {
+          "scale": 0
+        },
+        "scope_marksman_8x": {
+          "scale": 0
+        },
+        "scope_sniper_12x": {
+          "scale": 0
+        },
+        "scope_night_vision_4x": {
+          "scale": 0
+        },
+        "scope_pso_4x": {
+          "scale": 0
+        },
+        "scope_lpvo_8x": {
+          "scale": 0
         }
       }
     },
@@ -87810,58 +88502,58 @@
       "bones": {
         "scope_holo_magnifier": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_prism_2x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_combat_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_variable_6x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_marksman_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_night_vision_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_pso_4x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "scope_lpvo_8x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -87870,6 +88562,49 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 4) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 6) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 7) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 8) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 10) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 14) || (q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 15)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.fal.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_holo_magnifier": {
+          "scale": 0
+        },
+        "scope_prism_2x": {
+          "scale": 0
+        },
+        "scope_combat_4x": {
+          "scale": 0
+        },
+        "scope_variable_6x": {
+          "scale": 0
+        },
+        "scope_marksman_8x": {
+          "scale": 0
+        },
+        "scope_night_vision_4x": {
+          "scale": 0
+        },
+        "scope_pso_4x": {
+          "scale": 0
+        },
+        "scope_lpvo_8x": {
+          "scale": 0
         }
       }
     },
@@ -88260,9 +88995,9 @@
       "bones": {
         "scope_prism_2x": {
           "scale": [
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)",
             "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)",
-            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? 1.0 : 0.0)"
+            "((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5) ? (q.property('frontline:sv') > 0 ? q.property('frontline:sv') * 0.01 : 1.0) : 0.0)"
           ]
         },
         "gun": {
@@ -88271,6 +89006,28 @@
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
             "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
           ]
+        },
+        "hand_r": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
+          ]
+        },
+        "hand_l": {
+          "scale": [
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)",
+            "(((q.property('frontline:ads') == 1 && q.property('frontline:a_optic') == 5)) ? 0.0 : 1.0)"
+          ]
+        }
+      }
+    },
+    "animation.frontline.vm.bizon.scope_hidden": {
+      "loop": true,
+      "bones": {
+        "scope_prism_2x": {
+          "scale": 0
         }
       }
     },

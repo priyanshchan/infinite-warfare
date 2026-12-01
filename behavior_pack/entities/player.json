@@ -123,6 +123,15 @@
           ],
           "default": 0,
           "client_sync": true
+        },
+        "frontline:sv": {
+          "type": "int",
+          "range": [
+            0,
+            200
+          ],
+          "default": 100,
+          "client_sync": true
         }
       }
     },

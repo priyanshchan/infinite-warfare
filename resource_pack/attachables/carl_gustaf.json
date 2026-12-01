@@ -32,7 +32,8 @@
         "reload_empty": "animation.frontline.gun.carl_gustaf.reload_empty",
         "jam": "animation.frontline.gun.carl_gustaf.jam",
         "malfunction": "animation.frontline.gun.carl_gustaf.malfunction",
-        "scope": "animation.frontline.vm.carl_gustaf.scope"
+        "scope": "animation.frontline.vm.carl_gustaf.scope",
+        "scope_hidden": "animation.frontline.vm.carl_gustaf.scope_hidden"
       },
       "scripts": {
         "animate": [
@@ -55,6 +56,9 @@
           "shots",
           {
             "scope": "c.is_first_person"
+          },
+          {
+            "scope_hidden": "!c.is_first_person"
           }
         ]
       },
