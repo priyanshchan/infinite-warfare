@@ -308,7 +308,7 @@ Each side fields its own vehicles, all detailed 3D models (400 to 840 parts each
 
 | Side | Soldiers |
 | --- | --- |
-| **NATO** | Rifleman (woodland and desert camo), Marksman (ghillie hood, sniper rifle), Anti-Tank Gunner (rocket launcher) |
+| **NATO** | Rifleman (woodland and desert camo), Machine Gunner (M249), Breacher (Remington 870, throws flashbangs), Combat Medic (HK416, heals the wounded), Marksman (ghillie hood, sniper rifle), Anti-Tank Gunner (rocket launcher) |
 | **Red Fang** | Fighter (three outfits), Machine Gunner (PKM), Shotgunner (Saiga-12K), Demolitionist (throws Molotovs), Sniper, RPG Gunner |
 
 Soldiers fire visible tracer rounds, never hurt their own side, and attack the other side's soldiers, and the other side's players
@@ -344,8 +344,13 @@ once they have spotted them.
 
 - **Pinned down:** bullets cracking past a soldier slow him, and he shoots less and worse while it lasts.
 - **Falling back:** a badly hurt soldier backs away from the enemy, patches himself up and comes back.
-- **Grenades:** riflemen, fighters, machine gunners and shotgunners lob frag grenades at enemies they know are hiding behind cover. A
-  **GRENADE** warning shows when one lands near you.
+- **Grenades:** riflemen, fighters, machine gunners and shotgunners lob frag grenades at enemies they know are hiding behind cover
+  (NATO breachers throw flashbangs). A **GRENADE** warning shows when one lands near you.
+- **Medics:** NATO combat medics patch up the worst-hurt soldier or player of their side within 6 blocks.
+- **AI armour:** in battles with AI soldiers, each side's director keeps an AI-crewed tank or APC in the field (alternating). It drives
+  on the flags its side does not hold. Its turret picks targets on its own: armour first with armour-piercing rounds, then players its
+  side has spotted (or who come within 20 blocks), then soldiers, with HE or the machine guns. A player of its side who climbs in takes
+  it over; enemies are thrown out.
 
 - **Death animation:** a soldier who dies crumples and falls, backwards onto its back or forwards onto its face. The body lies there
   for a few seconds, then sinks into the ground.

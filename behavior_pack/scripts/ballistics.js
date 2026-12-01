@@ -38,7 +38,7 @@ const armourOf = (e) => (e.typeId === `${NS}:tank` ? "tank" : e.typeId === `${NS
 
 /**
  * @typedef {object} Bullet
- * @property {import("@minecraft/server").Player} owner
+ * @property {import("@minecraft/server").Entity} owner   the shooter (a player, or a vehicle its AI crew fires)
  * @property {import("@minecraft/server").Dimension} dim
  * @property {import("@minecraft/server").Vector3} pos
  * @property {import("@minecraft/server").Vector3} vel  blocks a tick
@@ -76,7 +76,9 @@ function whizzPast(b, dir, upTo, target) {
     if (distance(add(b.pos, scale(dir, t)), head) > 2.5) continue;
     missedThisTick.add(s.id);
     const origin = sub(b.pos, scale(dir, Math.min(b.flown, 30))); // roughly where it came from
-    for (const fn of nearMiss) safe(() => fn(s, b.owner, origin));
+    if (b.owner.typeId !== "minecraft:player") continue; // only players' shots alarm soldiers about a player
+    const shooter = /** @type {import("@minecraft/server").Player} */ (b.owner);
+    for (const fn of nearMiss) safe(() => fn(s, shooter, origin));
   }
 }
 
@@ -98,7 +100,7 @@ export function zeroed(dir, speed, zero) {
 }
 
 /** Fires a bullet from `origin` along `dir` (a unit vector). The first step is taken at once.
- * @param {import("@minecraft/server").Player} owner @param {import("@minecraft/server").Vector3} origin
+ * @param {import("@minecraft/server").Entity} owner @param {import("@minecraft/server").Vector3} origin
  * @param {import("@minecraft/server").Vector3} dir @param {Shot} shot */
 export function launch(owner, origin, dir, shot) {
   /** @type {Bullet} */
@@ -185,9 +187,9 @@ function step(b) {
     } else safe(() => t.applyDamage(dmg, { cause: EntityDamageCause.projectile, damagingEntity: owner }));
     particle(dim, isVehicle(t) ? `${NS}:sparks` : `${NS}:blood`, end);
     if (b.shot.explode) safe(() => b.shot.explode?.(dim, end, t));
-    if (!markedThisTick.has(owner.id)) {
+    if (!markedThisTick.has(owner.id) && owner.typeId === "minecraft:player") {
       markedThisTick.add(owner.id);
-      cue(owner, `${NS}.hitmarker`, head ? 1 : 0.8, head ? 1.35 : 1 + Math.random() * 0.1);
+      cue(/** @type {import("@minecraft/server").Player} */ (owner), `${NS}.hitmarker`, head ? 1 : 0.8, head ? 1.35 : 1 + Math.random() * 0.1);
     }
     return false;
   }

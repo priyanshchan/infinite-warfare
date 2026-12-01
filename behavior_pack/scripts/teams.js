@@ -151,13 +151,16 @@ export function init() {
 }
 
 export const SOLDIER_TYPES = {
-  nato: [id("nato_rifleman"), id("nato_marksman"), id("nato_heavy")],
+  nato: [id("nato_rifleman"), id("nato_marksman"), id("nato_heavy"), id("nato_gunner"), id("nato_breacher"), id("nato_medic")],
   redfang: [id("redfang_fighter"), id("redfang_sniper"), id("redfang_rpg"), id("redfang_gunner"), id("redfang_shotgunner"), id("redfang_demolition")],
 };
 
 /** How often each kind of soldier is sent (relative weights); anti-tank soldiers more when the enemy has armour. */
 const MIX = {
-  nato: { [id("nato_rifleman")]: 0.68, [id("nato_marksman")]: 0.16, [id("nato_heavy")]: 0.16 },
+  nato: {
+    [id("nato_rifleman")]: 0.4, [id("nato_gunner")]: 0.14, [id("nato_breacher")]: 0.1, [id("nato_medic")]: 0.12,
+    [id("nato_marksman")]: 0.1, [id("nato_heavy")]: 0.14,
+  },
   redfang: {
     [id("redfang_fighter")]: 0.4, [id("redfang_gunner")]: 0.14, [id("redfang_shotgunner")]: 0.14, [id("redfang_demolition")]: 0.1,
     [id("redfang_sniper")]: 0.1, [id("redfang_rpg")]: 0.12,

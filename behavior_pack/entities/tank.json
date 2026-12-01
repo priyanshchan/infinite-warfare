@@ -90,6 +90,56 @@
             }
           ]
         }
+      },
+      "frontline:ai_crew_nato": {
+        "minecraft:navigation.walk": {
+          "can_path_over_water": false,
+          "avoid_water": true,
+          "can_walk": true,
+          "can_pass_doors": false,
+          "can_open_doors": false,
+          "avoid_damage_blocks": true
+        },
+        "minecraft:behavior.move_to_block": {
+          "priority": 3,
+          "tick_interval": 40,
+          "search_range": 64,
+          "search_height": 10,
+          "goal_radius": 7,
+          "stay_duration": 200,
+          "speed_multiplier": 0.9,
+          "start_chance": 1.0,
+          "target_selection_method": "nearest",
+          "target_blocks": [
+            "frontline:flag_neutral",
+            "frontline:flag_redfang"
+          ]
+        }
+      },
+      "frontline:ai_crew_redfang": {
+        "minecraft:navigation.walk": {
+          "can_path_over_water": false,
+          "avoid_water": true,
+          "can_walk": true,
+          "can_pass_doors": false,
+          "can_open_doors": false,
+          "avoid_damage_blocks": true
+        },
+        "minecraft:behavior.move_to_block": {
+          "priority": 3,
+          "tick_interval": 40,
+          "search_range": 64,
+          "search_height": 10,
+          "goal_radius": 7,
+          "stay_duration": 200,
+          "speed_multiplier": 0.9,
+          "start_chance": 1.0,
+          "target_selection_method": "nearest",
+          "target_blocks": [
+            "frontline:flag_neutral",
+            "frontline:flag_nato"
+          ]
+        }
       }
     },
     "components": {
@@ -217,6 +267,28 @@
         "add": {
           "component_groups": [
             "frontline:seats_redfang"
+          ]
+        }
+      },
+      "frontline:ai_crew_nato": {
+        "add": {
+          "component_groups": [
+            "frontline:ai_crew_nato"
+          ]
+        }
+      },
+      "frontline:ai_crew_redfang": {
+        "add": {
+          "component_groups": [
+            "frontline:ai_crew_redfang"
+          ]
+        }
+      },
+      "frontline:ai_crew_off": {
+        "remove": {
+          "component_groups": [
+            "frontline:ai_crew_nato",
+            "frontline:ai_crew_redfang"
           ]
         }
       }

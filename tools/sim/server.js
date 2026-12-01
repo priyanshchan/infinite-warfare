@@ -125,7 +125,10 @@ function makeEntity(typeId, location, dim) {
       const self = this;
       if (c === "minecraft:health") return this.health;
       if (c === "minecraft:projectile") return this.projectile;
-      if (c === "minecraft:rideable") return { getRiders: () => self.riders, addRider: (p) => { self.riders.push(p); p.ridingOn = self; return true; } };
+      if (c === "minecraft:rideable") return {
+        getRiders: () => self.riders, addRider: (p) => { self.riders.push(p); p.ridingOn = self; return true; },
+        ejectRider: (p) => { self.riders = self.riders.filter((r) => r !== p); p.ridingOn = undefined; },
+      };
       if (c === "minecraft:riding") return self.ridingOn ? { entityRidingOn: self.ridingOn } : undefined;
       if (c === "minecraft:inventory") return this.inventory ? { container: this.inventory } : undefined;
       if (c === "minecraft:equippable") return this.equipment;

@@ -74,6 +74,75 @@
         "Array.skins[query.variant]"
       ]
     },
+    "controller.render.frontline.nato_gunner": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.skin_0"
+          ]
+        },
+        "geometries": {
+          "Array.geos": [
+            "Geometry.skin_0"
+          ]
+        }
+      },
+      "geometry": "Array.geos[query.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.variant]"
+      ]
+    },
+    "controller.render.frontline.nato_breacher": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.skin_0"
+          ]
+        },
+        "geometries": {
+          "Array.geos": [
+            "Geometry.skin_0"
+          ]
+        }
+      },
+      "geometry": "Array.geos[query.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.variant]"
+      ]
+    },
+    "controller.render.frontline.nato_medic": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.skin_0"
+          ]
+        },
+        "geometries": {
+          "Array.geos": [
+            "Geometry.skin_0"
+          ]
+        }
+      },
+      "geometry": "Array.geos[query.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.variant]"
+      ]
+    },
     "controller.render.frontline.redfang_fighter": {
       "arrays": {
         "textures": {
@@ -232,7 +301,10 @@
             "Texture.skin_9",
             "Texture.skin_10",
             "Texture.skin_11",
-            "Texture.skin_12"
+            "Texture.skin_12",
+            "Texture.skin_13",
+            "Texture.skin_14",
+            "Texture.skin_15"
           ]
         },
         "geometries": {
@@ -249,7 +321,10 @@
             "Geometry.skin_9",
             "Geometry.skin_10",
             "Geometry.skin_11",
-            "Geometry.skin_12"
+            "Geometry.skin_12",
+            "Geometry.skin_13",
+            "Geometry.skin_14",
+            "Geometry.skin_15"
           ]
         }
       },

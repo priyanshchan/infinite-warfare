@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.8.0: AI armour and more NATO soldiers
+
+- **AI-crewed tanks and APCs:**
+  - In battles each side keeps one in the field. It drives on the flags its side does not hold.
+  - Its turret finds targets on its own, traverses onto them and picks the round: AP for armour, HE or machine guns for infantry.
+  - It respects stealth: it only engages players its side has spotted, or ones within 20 blocks.
+  - A player of its side can take it over; enemies are thrown out.
+- **New NATO soldiers:**
+  - Machine Gunner (M249)
+  - Breacher (Remington 870, throws flashbangs at enemies in cover)
+  - Combat Medic (HK416), who heals wounded soldiers and players of his side
+  - NATO now sends six kinds of soldier, like the Red Fang.
+
 ## 1.7.0: stealth, smarter soldiers and reworked vehicles
 
 - **Stealth:**

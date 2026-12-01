@@ -4319,42 +4319,60 @@ export const GUN_DATA = {
         4
       ]
     },
+    "frontline:nato_gunner": {
+      "gun": "frontline:m249",
+      "skins": [
+        5
+      ]
+    },
+    "frontline:nato_breacher": {
+      "gun": "frontline:rem870",
+      "skins": [
+        6
+      ]
+    },
+    "frontline:nato_medic": {
+      "gun": "frontline:hk416",
+      "skins": [
+        7
+      ]
+    },
     "frontline:redfang_fighter": {
       "gun": "frontline:ak47",
       "skins": [
-        5,
-        6,
-        7
+        8,
+        9,
+        10
       ]
     },
     "frontline:redfang_sniper": {
       "gun": "frontline:svd",
       "skins": [
-        8
+        11
       ]
     },
     "frontline:redfang_gunner": {
       "gun": "frontline:pkm",
       "skins": [
-        9
+        12
       ]
     },
     "frontline:redfang_shotgunner": {
       "gun": "frontline:saiga12",
       "skins": [
-        10
+        13
       ]
     },
     "frontline:redfang_demolition": {
       "gun": "frontline:ak74",
       "skins": [
-        11
+        14
       ]
     },
     "frontline:redfang_rpg": {
       "gun": "frontline:rpg7",
       "skins": [
-        12
+        15
       ]
     }
   },

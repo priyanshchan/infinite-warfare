@@ -797,6 +797,8 @@ const BOT_GUNS = {
   [id("nato_heavy")]: ["rocket_launch", "Carl Gustaf M4"], [id("redfang_fighter")]: ["fire_ak47", "AKM"],
   [id("redfang_sniper")]: ["fire_svd", "SVD Dragunov"], [id("redfang_rpg")]: ["rocket_launch", "RPG-7"],
   [id("redfang_gunner")]: ["fire_pkm", "PKM"], [id("redfang_shotgunner")]: ["fire_saiga12", "Saiga-12K"],
+  [id("nato_gunner")]: ["fire_m249", "M249 SAW"], [id("nato_breacher")]: ["fire_rem870", "Remington 870"],
+  [id("nato_medic")]: ["fire_hk416", "HK416"], [id("redfang_demolition")]: ["fire_ak74", "AK-74"],
 };
 const lastBotSound = new Map();
 /** The soldier who fired each AI projectile still in the air (for the kill feed). @type {Map<string, string>} */

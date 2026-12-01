@@ -908,6 +908,16 @@ def vehicles():
         # each side's model seats its crew in its own places
         groups = {f"{NS}:seats_nato": {"minecraft:rideable": rideable(nato_spec, spec["seats"])},
                   f"{NS}:seats_redfang": {"minecraft:rideable": rideable(red_spec, spec["seats"])}}
+        # An AI crew drives on the nearest flag its side does not hold (the script works the guns).
+        for side in SIDES:
+            groups[f"{NS}:ai_crew_{side}"] = {
+                "minecraft:navigation.walk": {"can_path_over_water": False, "avoid_water": True, "can_walk": True,
+                                              "can_pass_doors": False, "can_open_doors": False, "avoid_damage_blocks": True},
+                "minecraft:behavior.move_to_block": {
+                    "priority": 3, "tick_interval": 40, "search_range": 64, "search_height": 10, "goal_radius": 7,
+                    "stay_duration": 200, "speed_multiplier": 0.9, "start_chance": 1.0, "target_selection_method": "nearest",
+                    "target_blocks": [nid("flag_neutral"), nid(f"flag_{other(side)}")]},
+            }
         write(BP / "entities" / f"{kind}.json", {
             "format_version": "1.21.0",
             "minecraft:entity": {"description": description, "component_groups": groups, "components": comps,
@@ -918,6 +928,9 @@ def vehicles():
                                      f"{NS}:paint_redfang": {"set_property": {f"{NS}:team": 1},
                                                              "remove": {"component_groups": [f"{NS}:seats_nato"]},
                                                              "add": {"component_groups": [f"{NS}:seats_redfang"]}},
+                                     **{f"{NS}:ai_crew_{side}": {"add": {"component_groups": [f"{NS}:ai_crew_{side}"]}}
+                                        for side in SIDES},
+                                     f"{NS}:ai_crew_off": {"remove": {"component_groups": [f"{NS}:ai_crew_{side}" for side in SIDES]}},
                                  }},
         })
         anims = {"wheels": f"animation.{NS}.{kind}.wheels", "gun": f"animation.{NS}.{kind}.gun"}

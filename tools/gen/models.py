@@ -129,6 +129,12 @@ OUTFITS = {
                           vest="#4b5534", helmet="#56603a", gloves="#2a2a26", boots="#2e2a22", hair="#3a2a1a", ghillie=True),
     "nato_heavy": dict(team="nato", skin=1, uniform=("#5b6a3c", [("#3f4b29", 0.55), ("#6e5a3a", 0.62), ("#2a2d22", 0.72)]),
                        vest="#3f4a2c", helmet="#4f5934", gloves="#2a2a26", boots="#2e2a22", hair="#1a1410", heavy=True),
+    "nato_gunner": dict(team="nato", skin=2, uniform=("#5b6a3c", [("#3f4b29", 0.55), ("#6e5a3a", 0.62), ("#2a2d22", 0.72)]),
+                        vest="#3f4a2c", helmet="#56603a", gloves="#2a2a26", boots="#2e2a22", hair="#7a5a32", ammo=True),
+    "nato_breacher": dict(team="nato", skin=5, uniform=("#8a8060", [("#6e6a48", 0.5), ("#a89870", 0.62), ("#5a4a36", 0.74)]),
+                          vest="#4a4a3e", helmet="#5a5848", gloves="#2a2a26", boots="#3a3226", hair="#1a1410", goggles=True),
+    "nato_medic": dict(team="nato", skin=0, uniform=("#5b6a3c", [("#3f4b29", 0.55), ("#6e5a3a", 0.62), ("#2a2d22", 0.72)]),
+                       vest="#56603a", helmet="#56603a", gloves="#2a2a26", boots="#2e2a22", hair="#3a2a1a", medic=True),
     # Red Fang
     "redfang_black": dict(team="redfang", skin=5, uniform=("#26262a", []), vest="#3a3a32", mask="#18181b", gloves="#1a1a1c",
                           boots="#1e1c1a", pants="#202024", headgear="beanie", headgear_col="#202024"),
@@ -241,6 +247,11 @@ def soldier(key, outfit_key, res=2):
             face.hline(face.h - 2, "#2a2a26")  # goggle band
         nvg = head.cube((-1, 29, -5.6), (2, 2, 1))
         paint(nvg, "#26262a", noise=2)
+        if o.get("goggles"):  # ballistic goggles pushed up on the helmet
+            gog = head.cube((-4, 29.4, -4.9), (8, 2, 1))
+            paint(gog, "#1e1e20", noise=2)
+            gog.front.fill("#c98a2a", 1 * k, 1, 3 * k + 1, gog.front.h - 1)
+            gog.front.fill("#c98a2a", 5 * k - 1, 1, 7 * k, gog.front.h - 1)
         head.cube((-4.8, 28, -1), (1, 2, 2), inflate=0.1).fill("#3a3a36")  # rail mounts
         head.cube((3.8, 28, -1), (1, 2, 2), inflate=0.1).fill("#3a3a36")
         for face in (hd.right, hd.left):  # chin strap
@@ -307,6 +318,20 @@ def soldier(key, outfit_key, res=2):
         paint(radio, "#2a2a2a", noise=3)
         ant = body.cube((-3.2, 24, 3.2), (1, 9, 1), inflate=-0.35)
         paint(ant, "#1a1a1a", noise=1)
+        if o.get("ammo"):  # a 200-round pouch on the front and a spare can on the pack
+            pouch = body.cube((-3.8, 12.6, -4.2), (4, 3, 2))
+            paint(pouch, "#4a5530", noise=3, seed=seed + 72)
+            can = body.cube((-2.5, 19.5, 5.6), (5, 3, 2))
+            paint(can, "#55603a", noise=3, seed=seed + 73)
+            can.top.fill("#2a2a26", 1 * k, 0, 4 * k, can.top.h)
+        if o.get("medic"):  # the aid bag on the back, with its white band and green cross
+            bag = body.cube((-3.5, 13.5, 5.6), (7, 7, 3))
+            paint(bag, "#4b5534", noise=4, seed=seed + 74)
+            bf = bag.back
+            bf.fill("#e8e8e0", 0, 1 * k, bf.w, 2 * k)
+            cx, cy = bf.w // 2, bf.h // 2 + k
+            bf.fill("#2e6a3a", cx - k, cy - 2 * k, cx + k, cy + 2 * k)
+            bf.fill("#2e6a3a", cx - 2 * k, cy - k, cx + 2 * k, cy + k)
         if o.get("heavy"):
             for i, x in enumerate((-2.5, 0.5)):
                 r = body.cube((x, 20, 5.2), (2, 9, 2))
@@ -346,6 +371,9 @@ def soldier(key, outfit_key, res=2):
                     if rng.random() < 0.5:
                         face.px(rng.randrange(face.w), y, "#3d4529")
         outer = arm.right if side == "right" else arm.left
+        if o.get("medic"):  # white armbands
+            for face in arm.sides:
+                face.fill("#e8e8e0", 0, 6 * k, face.w, 8 * k)
         if team == "nato" and side == "left":
             emblem(outer, "nato", cy=3 * k, r=int(1.5 * k))
         if team == "redfang" and side == "left":  # red armband

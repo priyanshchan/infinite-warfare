@@ -2,17 +2,21 @@
 // recover when badly hurt, and grenades for enemies who hide behind cover.
 import { system, world } from "@minecraft/server";
 import {
-  add, cue, distance, enemyOf, flatDistance, id, isCreative, normalize, notify, NS, players, safe, scale, sound,
-  spread, teamOf,
+  add, cue, distance, enemyOf, flatDistance, id, isCreative, isSoldier, normalize, notify, NS, particle, players, safe, scale,
+  sound, spread, teamOf,
 } from "./core.js";
 import * as ballistics from "./ballistics.js";
 import { alarm, clearSight, hunted } from "./stealth.js";
 
 /** Soldiers that carry hand grenades, and which. */
 export const GRENADIERS = {
-  [id("nato_rifleman")]: "frag_grenade", [id("redfang_fighter")]: "frag_grenade",
-  [id("redfang_shotgunner")]: "frag_grenade", [id("redfang_gunner")]: "frag_grenade",
+  [id("nato_rifleman")]: "frag_grenade", [id("nato_gunner")]: "frag_grenade", [id("nato_breacher")]: "flashbang",
+  [id("redfang_fighter")]: "frag_grenade", [id("redfang_shotgunner")]: "frag_grenade", [id("redfang_gunner")]: "frag_grenade",
 };
+/** Soldiers that patch up the wounded around them. */
+export const MEDICS = new Set([id("nato_medic")]);
+/** How far a medic reaches, how much he heals and how often. */
+const MEDIC = { reach: 6, heal: 6, every: 60 };
 /** The grenade's gravity in blocks a tick a tick (its projectile definition). */
 const GRENADE_GRAVITY = 0.05;
 
@@ -26,6 +30,39 @@ const retreating = new Map();
 const lastRetreat = new Map();
 /** Per dimension: the tick anyone may throw again (no grenade storms). @type {Map<string, number>} */
 const nextAnyGrenade = new Map();
+/** Medic id -> the tick he may treat someone again. @type {Map<string, number>} */
+const nextTreatment = new Map();
+
+/** A medic treats the worst-hurt friend within reach (soldiers and players of his side), himself last.
+ * @param {import("@minecraft/server").Entity} medic @param {number} now */
+function treat(medic, now) {
+  if ((nextTreatment.get(medic.id) ?? 0) > now) return;
+  const side = teamOf(medic);
+  if (!side) return;
+  let worst;
+  let worstRatio = 0.75;
+  for (const e of safe(() => medic.dimension.getEntities({ location: medic.location, maxDistance: MEDIC.reach })) ?? []) {
+    if (e === medic || teamOf(e) !== side || !(e.typeId === "minecraft:player" || isSoldier(e))) continue;
+    const hp = safe(() => e.getComponent("minecraft:health"));
+    if (!hp || hp.currentValue <= 0) continue;
+    const ratio = hp.currentValue / Math.max(1, hp.effectiveMax);
+    if (ratio < worstRatio) {
+      worstRatio = ratio;
+      worst = e;
+    }
+  }
+  const self = safe(() => medic.getComponent("minecraft:health"));
+  if (!worst && self && self.currentValue / Math.max(1, self.effectiveMax) < 0.75) worst = medic;
+  if (!worst) return;
+  const hp = safe(() => worst.getComponent("minecraft:health"));
+  if (!hp) return;
+  safe(() => hp.setCurrentValue(Math.min(hp.effectiveMax, hp.currentValue + MEDIC.heal)));
+  nextTreatment.set(medic.id, now + MEDIC.every);
+  particle(worst.dimension, `${NS}:heal`, add(worst.location, { x: 0, y: 1, z: 0 }));
+  sound(worst.dimension, `${NS}.heal`, worst.location, 0.8, 1);
+  if (worst !== medic) safe(() => medic.lookAt(add(worst.location, { x: 0, y: 1, z: 0 })));
+  if (worst.typeId === "minecraft:player") notify(/** @type {import("@minecraft/server").Player} */ (worst), "§aA medic patched you up", 30);
+}
 
 /** How pinned down a soldier is (0-100). @param {import("@minecraft/server").Entity} s */
 export const suppressionOf = (s) => suppression.get(s.id) ?? 0;
@@ -136,6 +173,7 @@ function tick() {
       safe(() => s.addEffect("regeneration", 160, { amplifier: 1, showParticles: false }));
       suppress(s, 40);
     }
+    if (MEDICS.has(s.typeId)) treat(s, now);
     // grenades for enemies in cover
     const type = GRENADIERS[s.typeId];
     if (!type || isRetreating(s) || suppressionOf(s) >= 70) continue;
@@ -187,5 +225,6 @@ export function init() {
     retreating.delete(sid);
     nextGrenade.delete(sid);
     lastRetreat.delete(sid);
+    nextTreatment.delete(sid);
   });
 }

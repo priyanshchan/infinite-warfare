@@ -9,12 +9,12 @@
 // badly damaged ones catch fire and burn down until repaired, and a destroyed one leaves a burning wreck.
 import { EntityDamageCause, system, world } from "@minecraft/server";
 import {
-  add, cue, distance, id, isVehicle, normalize, notify, NS, onUse, particle, particleWith, players, ready, safe, scale,
-  shake, smokeClouds, sound, spread, teamOf, tell,
+  add, cue, distance, enemyOf, id, isCreative, isSoldier, isVehicle, normalize, notify, NS, onUse, particle, particleWith, players,
+  ready, safe, scale, shake, smokeClouds, sound, spread, teamOf, tell,
 } from "./core.js";
 import { explode, splash } from "./explosives.js";
 import * as ballistics from "./ballistics.js";
-import { noise } from "./stealth.js";
+import { clearSight, hunted, noise, smokeBetween } from "./stealth.js";
 import { VEHICLE_MODELS } from "./vehicledata.js";
 
 /** @typedef {"jeep" | "tank" | "apc"} Kind */
@@ -193,6 +193,9 @@ export const mannedGun = crewWeapon;
  * @property {import("@minecraft/server").Vector3 | undefined} last  where it was at the last effects tick
  * @property {number} speed     blocks a tick
  * @property {boolean} burning
+ * @property {import("@minecraft/server").Entity | undefined} target  the AI crew's target
+ * @property {number} aiWeapon  the weapon the AI crew has picked
+ * @property {number} nextBurst the tick the AI crew may open fire again
  */
 
 /** @type {Map<string, VState>} */
@@ -220,6 +223,7 @@ function stateOf(v) {
     yaw: Number(safe(() => v.getProperty(`${NS}:${spec.yawProp}`)) ?? 0) || 0,
     pitch: Number(safe(() => v.getProperty(`${NS}:${spec.pitchProp}`)) ?? 0) || 0,
     until: 0, acc: 0, heat: 0, hot: false, loadedAt: 0, ammo, smoke: spec.smoke, smokeAt: 0, last: undefined, speed: 0, burning: false,
+    target: undefined, aiWeapon: 0, nextBurst: 0,
   };
   states.set(v.id, st);
   return st;
@@ -275,10 +279,15 @@ export function gunPoint(v, g, p, st) {
 
 /** @param {import("@minecraft/server").Entity} v @param {VState} st @param {import("@minecraft/server").Player} op */
 function aim(v, st, op) {
+  steer(v, st, op.getRotation());
+}
+
+/** Turns the turret (or mount) and the gun towards a view direction, at their own speed.
+ * @param {import("@minecraft/server").Entity} v @param {VState} st @param {{x: number, y: number}} look */
+function steer(v, st, look) {
   const k = kindOf(v);
   if (!k) return;
   const spec = KINDS[k];
-  const look = op.getRotation();
   const want = wrap(look.y - v.getRotation().y);
   const step = spec.traverse / 20;
   st.yaw = wrap(st.yaw + clamp(wrap(want - st.yaw), -step, step));
@@ -294,7 +303,7 @@ function aim(v, st, op) {
 
 // ------------------------------------------------------------------ firing
 
-/** What a round does where it lands. @type {Record<string, (dim: import("@minecraft/server").Dimension, at: import("@minecraft/server").Vector3, target: import("@minecraft/server").Entity | undefined, owner: import("@minecraft/server").Player) => void>} */
+/** What a round does where it lands. @type {Record<string, (dim: import("@minecraft/server").Dimension, at: import("@minecraft/server").Vector3, target: import("@minecraft/server").Entity | undefined, owner: import("@minecraft/server").Entity) => void>} */
 const IMPACTS = {
   ap: (dim, at) => {
     particle(dim, `${NS}:sparks`, at);
@@ -314,28 +323,35 @@ const IMPACTS = {
   },
 };
 
-/** The weapon a gunner has picked: hotbar slot 1, 2, 3 (and beyond: the last). @param {import("@minecraft/server").Entity} v @param {import("@minecraft/server").Player} op */
+/** The weapon a gunner has picked: hotbar slot 1, 2, 3 (and beyond: the last); an AI crew's pick.
+ * @param {import("@minecraft/server").Entity} v @param {import("@minecraft/server").Entity} op */
 function selected(v, op) {
   const list = weaponsOf(v);
-  const i = Math.min(Math.max(0, safe(() => op.selectedSlotIndex) ?? 0), list.length - 1);
+  const slot = op.typeId === "minecraft:player" ? safe(() => /** @type {import("@minecraft/server").Player} */ (op).selectedSlotIndex) ?? 0
+    : stateOf(v).aiWeapon;
+  const i = Math.min(Math.max(0, slot), list.length - 1);
   return { key: list[i], index: i, w: WEAPONS[list[i]] };
 }
 
-/** Fires one round of a weapon. @param {import("@minecraft/server").Entity} v @param {import("@minecraft/server").Player} op @param {VState} st @param {Weapon} w */
+/** Fires one round of a weapon. `op` is the gunner, or the vehicle itself when its AI crew fires (less accurately).
+ * @param {import("@minecraft/server").Entity} v @param {import("@minecraft/server").Entity} op @param {VState} st @param {Weapon} w */
 function fireRound(v, op, st, w) {
   const model = modelOf(v);
   const g = model?.turret ?? model?.gun;
   if (!g) return false;
+  const pl = op.typeId === "minecraft:player" ? /** @type {import("@minecraft/server").Player} */ (op) : undefined;
   if ((st.ammo[w.ammo] ?? 0) <= 0) {
-    cue(op, `${NS}.dry_fire`, 1, 0.7);
-    notify(op, `§cOut of ${w.name} ammunition §7- an Ammo Box rearms vehicles`, 30);
+    if (pl) {
+      cue(pl, `${NS}.dry_fire`, 1, 0.7);
+      notify(pl, `§cOut of ${w.name} ammunition §7- an Ammo Box rearms vehicles`, 30);
+    }
     st.until = 0;
     return false;
   }
   st.ammo[w.ammo]--;
   const dim = v.dimension;
   const muzzle = gunPoint(v, g, w.coax ? (g.coax ?? g.muzzle) : g.muzzle, st);
-  const dir = spread(barrelDirection(v, st), w.spread);
+  const dir = spread(barrelDirection(v, st), w.spread * (pl ? 1 : AI_SPREAD));
   const label = `${vehicleName(v)} ${w.name}`;
   if (w.projectile) {
     const shell = safe(() => dim.spawnEntity(id(w.projectile ?? ""), muzzle));
@@ -351,12 +367,12 @@ function fireRound(v, op, st, w) {
       weapon: label, tracer: true, vs: w.vs, explode: impact ? (d, at, t) => impact(d, at, t, op) : undefined,
     });
   }
-  noise(op, muzzle, w.noise);
+  if (pl) noise(pl, muzzle, w.noise);
   if (w.shell) {
     particle(dim, `${NS}:cannon_flash`, muzzle);
     particle(dim, `${NS}:cannon_blast`, muzzle);
     sound(dim, `${NS}.${w.sound}`, muzzle, 1.6, 0.9 + Math.random() * 0.1);
-    for (const r of ridersOf(v)) shake(r, r === op ? 0.35 : 0.2, 0.35);
+    for (const r of ridersOf(v)) shake(r, r === pl ? 0.35 : 0.2, 0.35);
     // the blast kicks up dust round the hull
     for (const side of [-1, 1]) particle(dim, `${NS}:dust`, hullPoint(v, [side * 1.6, 0.2, 2.5]));
   } else {
@@ -367,7 +383,7 @@ function fireRound(v, op, st, w) {
       particleWith(dim, `${NS}:casing_${w.casing}`, add(muzzle, scale(dir, -1.2)),
         { "variable.eject": normalize(add(right, { x: 0, y: 0.8, z: 0 })), "variable.speed": 3 });
     }
-    shake(op, w.ammo === "m2" || w.ammo.startsWith("ac_") ? 0.06 : 0.03, 0.05);
+    if (pl) shake(pl, w.ammo === "m2" || w.ammo.startsWith("ac_") ? 0.06 : 0.03, 0.05);
   }
   return true;
 }
@@ -404,7 +420,7 @@ function trigger(v, op) {
   }
 }
 
-/** Automatic fire while the trigger is held. @param {import("@minecraft/server").Entity} v @param {import("@minecraft/server").Player} op @param {VState} st */
+/** Automatic fire while the trigger is held. @param {import("@minecraft/server").Entity} v @param {import("@minecraft/server").Entity} op @param {VState} st */
 function autoFire(v, op, st) {
   const { w } = selected(v, op);
   st.heat = Math.max(0, st.heat - 0.6);
@@ -423,8 +439,10 @@ function autoFire(v, op, st) {
     st.heat += w.heat ?? 0;
     if (st.heat >= 100) {
       st.hot = true;
-      cue(op, `${NS}.dry_fire`, 1, 0.7);
-      notify(op, "§cGun overheated §7- let it cool", 40);
+      if (op.typeId === "minecraft:player") {
+        cue(/** @type {import("@minecraft/server").Player} */ (op), `${NS}.dry_fire`, 1, 0.7);
+        notify(/** @type {import("@minecraft/server").Player} */ (op), "§cGun overheated §7- let it cool", 40);
+      }
     }
   }
   if (fired) saveAmmo(v, st);
@@ -636,6 +654,130 @@ function briefCrew(v) {
   if (briefed.size > 400) briefed.clear();
 }
 
+// ------------------------------------------------------------------ AI crews
+
+/** How far AI crews engage, by vehicle type (blocks). */
+const AI_RANGE = { jeep: 40, tank: 72, apc: 56 };
+/** AI gunners are less accurate than players, and load slower. */
+const AI_SPREAD = 2.5;
+const AI_RELOAD = 1.4;
+
+/** Whether an AI crew mans a vehicle. @param {import("@minecraft/server").Entity} v */
+export const hasAICrew = (v) => safe(() => v.hasTag("fl_ai_crew")) ?? false;
+
+/** Puts an AI crew in a vehicle: it drives on the flags its side does not hold and fights whatever it meets.
+ * @param {import("@minecraft/server").Entity} v */
+export function crewWithAI(v) {
+  const side = teamOf(v) ?? sideOf(v);
+  safe(() => v.addTag("fl_ai_crew"));
+  safe(() => v.triggerEvent(`${NS}:ai_crew_${side}`));
+}
+
+/** The AI crew climbs out: a player of its side takes the vehicle over. @param {import("@minecraft/server").Entity} v */
+function dismissAI(v) {
+  safe(() => v.removeTag("fl_ai_crew"));
+  safe(() => v.triggerEvent(`${NS}:ai_crew_off`));
+  const st = stateOf(v);
+  st.target = undefined;
+  st.until = 0;
+}
+
+/** What an AI crew shoots at: enemy armour first, then players its side has spotted (or that come close), then
+ * soldiers; nearer is better, and it sticks with its current target. @param {import("@minecraft/server").Entity} v @param {VState} st */
+function pickTarget(v, st) {
+  const k = kindOf(v);
+  const side = teamOf(v);
+  const model = modelOf(v);
+  const g = model?.turret ?? model?.gun;
+  if (!k || !side || !g) return undefined;
+  const enemy = enemyOf(side);
+  const eye = hullPoint(v, [g.pivot[0], g.barrel[1], g.pivot[2]]);
+  /** @type {import("@minecraft/server").Entity | undefined} */
+  let best;
+  let bestScore = -Infinity;
+  for (const e of safe(() => v.dimension.getEntities({ location: v.location, maxDistance: AI_RANGE[k] })) ?? []) {
+    if (teamOf(e) !== enemy || !safe(() => e.isValid)) continue;
+    const isPlayer = e.typeId === "minecraft:player";
+    if (!(isPlayer || isSoldier(e) || isVehicle(e))) continue;
+    const d = distance(e.location, v.location);
+    if (isPlayer && (isCreative(/** @type {import("@minecraft/server").Player} */ (e)) || (!hunted(e, side) && d > 20))) continue;
+    const at = add(e.location, { x: 0, y: 1.1, z: 0 });
+    if (clearSight(v.dimension, eye, at) <= 0 || smokeBetween(v.dimension, eye, at)) continue;
+    const score = (isVehicle(e) ? 300 : isPlayer ? 150 : 100) - d * 2 + (e === st.target ? 40 : 0);
+    if (score > bestScore) {
+      bestScore = score;
+      best = e;
+    }
+  }
+  return best;
+}
+
+/** The right weapon for a target: armour-piercing for armour, HE or the machine gun for infantry.
+ * @param {import("@minecraft/server").Entity} v @param {VState} st @param {import("@minecraft/server").Entity} t @param {number} d */
+function aiWeapon(v, st, t, d) {
+  const list = weaponsOf(v);
+  const has = (/** @type {string} */ key) => list.includes(key) && (st.ammo[WEAPONS[key].ammo] ?? 0) > 0;
+  const pick = (/** @type {string[]} */ keys) => {
+    for (const key of keys) if (has(key)) return list.indexOf(key);
+    return list.length - 1;
+  };
+  if (isVehicle(t)) return pick(["apfsds", "ac_ap", "ac_he", "m2", "pkm"]);
+  if (d > 14) return pick(["he", "ac_he", "m2", "pkm", "coax_nato", "coax_redfang"]);
+  return pick(["coax_nato", "coax_redfang", "ac_he", "m2", "pkm", "he"]);
+}
+
+/** An AI crew's turn: hand over to a player of its side who climbs in (and throw out an enemy), find a target,
+ * bring the gun round onto it and fire when it bears. @param {import("@minecraft/server").Entity} v @param {VState} st @param {number} now */
+function aiCrew(v, st, now) {
+  const riders = ridersOf(v);
+  if (riders.length) {
+    for (const p of riders) {
+      if (teamOf(p) === teamOf(v)) {
+        dismissAI(v);
+        notify(p, `§aThe crew hands the ${vehicleName(v)} over to you`, 50);
+        return;
+      }
+      safe(() => v.getComponent("minecraft:rideable")?.ejectRider(p));
+      notify(p, "§cThe crew has the hatches locked", 40);
+    }
+    return;
+  }
+  if (now % 10 === 0 || (st.target && !safe(() => st.target?.isValid))) st.target = pickTarget(v, st);
+  const t = st.target;
+  const model = modelOf(v);
+  const g = model?.turret ?? model?.gun;
+  const k = kindOf(v);
+  if (!t || !g || !k || !safe(() => t.isValid)) {
+    st.until = 0;
+    return;
+  }
+  const from = gunPoint(v, g, g.barrel, st);
+  const at = add(t.location, { x: 0, y: isVehicle(t) ? 1.0 : 1.2, z: 0 });
+  const dx = at.x - from.x;
+  const dy = at.y - from.y;
+  const dz = at.z - from.z;
+  const flat = Math.hypot(dx, dz);
+  const look = { y: (Math.atan2(-dx, dz) * 180) / Math.PI, x: (-Math.atan2(dy, flat) * 180) / Math.PI };
+  steer(v, st, look);
+  st.aiWeapon = aiWeapon(v, st, t, Math.hypot(flat, dy));
+  const spec = KINDS[k];
+  const yawErr = Math.abs(wrap(wrap(look.y - v.getRotation().y) - st.yaw));
+  const pitchErr = Math.abs(clamp(look.x, spec.pitch[0], spec.pitch[1]) - st.pitch);
+  if (yawErr > 2.5 || pitchErr > 3) return; // not on target yet
+  const w = WEAPONS[weaponsOf(v)[st.aiWeapon]];
+  if (!w) return;
+  if (w.shell) {
+    if (now >= st.loadedAt && fireRound(v, v, st, w)) {
+      st.loadedAt = now + Math.round((spec.sides[sideOf(v)].reload ?? 120) * AI_RELOAD);
+      saveAmmo(v, st);
+    }
+  } else if (now >= st.nextBurst) {
+    if (now > st.until) st.acc = 1200 / (w.rpm ?? 600);
+    st.until = now + (w.ammo.startsWith("ac_") ? 16 : 14);
+    st.nextBurst = now + 40 + Math.floor(Math.random() * 30);
+  }
+}
+
 // ------------------------------------------------------------------ setup
 
 /** @param {import("@minecraft/server").Entity} e */
@@ -715,7 +857,10 @@ export function init() {
       }
       const st = stateOf(v);
       const op = operatorOf(v);
-      if (op) {
+      if (hasAICrew(v)) {
+        aiCrew(v, st, system.currentTick);
+        autoFire(v, v, st);
+      } else if (op) {
         aim(v, st, op);
         autoFire(v, op, st);
       } else st.until = 0;

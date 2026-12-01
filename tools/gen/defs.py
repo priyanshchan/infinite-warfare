@@ -14,7 +14,7 @@ RP = ROOT / "resource_pack"
 
 NS = "frontline"
 TITLE = "Frontline: NATO vs Red Fang"
-VERSION = [1, 7, 0]
+VERSION = [1, 8, 0]
 MIN_ENGINE = [1, 26, 30]
 DESCRIPTION = (
     "Large-scale battles between NATO and the Red Fang terror cell: capture flags, drain tickets, "
@@ -188,6 +188,12 @@ SOLDIERS = {
                           skins=["nato_marksman"], egg=("#5f6e3c", "#9ccff0")),
     "nato_heavy": dict(gun="carl_gustaf", team="nato", name="NATO Anti-Tank Gunner", hp=36, speed=0.25, weapon="launcher", xp=10,
                        skins=["nato_heavy"], egg=("#3a4424", "#25507e")),
+    "nato_gunner": dict(gun="m249", team="nato", name="NATO Machine Gunner", hp=36, speed=0.24, weapon="lmg", xp=9,
+                        skins=["nato_gunner"], egg=("#4a5530", "#3f7fd0")),
+    "nato_breacher": dict(gun="rem870", team="nato", name="NATO Breacher", hp=32, speed=0.3, weapon="shotgun", xp=7,
+                          skins=["nato_breacher"], egg=("#8a8060", "#3f7fd0")),
+    "nato_medic": dict(gun="hk416", team="nato", name="NATO Combat Medic", hp=28, speed=0.29, weapon="rifle", xp=7,
+                       skins=["nato_medic"], egg=("#5b6a3c", "#e8e8e0")),
     "redfang_fighter": dict(gun="ak47", team="redfang", name="Red Fang Fighter", hp=28, speed=0.29, weapon="rifle", xp=6,
                             skins=["redfang_black", "redfang_olive", "redfang_hoodie"], egg=("#1e1e22", "#c8302c")),
     "redfang_sniper": dict(gun="svd", team="redfang", name="Red Fang Sniper", hp=22, speed=0.26, weapon="sniper", xp=8,

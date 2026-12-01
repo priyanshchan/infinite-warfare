@@ -4,7 +4,7 @@ import {
   add, broadcast, cue, enemyOf, flatDistance, id, NS, particle, players, safe, sound, TEAM_KEYS, TEAMS, teamOf, tell,
 } from "./core.js";
 import { award, onKill, pickSoldier } from "./teams.js";
-import { paint } from "./vehicles.js";
+import { crewWithAI, hasAICrew, paint } from "./vehicles.js";
 
 /**
  * @typedef {import("@minecraft/server").Vector3} Vec
@@ -194,13 +194,14 @@ function spawnVehicle(b, team, kind, lateral, forward = 4) {
   const z = hq.z + R.z * lateral + F.z * forward;
   const g = groundAt(dim, x, z) ?? hq.y;
   const v = safe(() => dim.spawnEntity(id(kind), { x: x + 0.5, y: g + 1.1, z: z + 0.5 }));
-  if (!v) return;
+  if (!v) return undefined;
   safe(() => {
     v.addTag("fl_battle");
     v.addTag(`fl_veh_${team}`);
     v.setRotation({ x: 0, y: Math.atan2(-F.x, F.z) * 180 / Math.PI });
   });
   paint(v, team);
+  return v;
 }
 
 // ------------------------------------------------------------------ starting and ending
@@ -482,15 +483,26 @@ function vehiclesBack(b) {
   const dim = dimOf(b);
   for (const team of TEAM_KEYS) {
     if (!b.hq[team].built) continue;
-    const mine = safe(() => dim.getEntities({ tags: [`fl_veh_${team}`] })) ?? [];
+    const all = safe(() => dim.getEntities({ tags: [`fl_veh_${team}`] })) ?? [];
+    const mine = all.filter((v) => !hasAICrew(v)); // the players' vehicles
     const jeeps = mine.filter((v) => v.typeId === id("jeep")).length;
     const tanks = mine.filter((v) => v.typeId === id("tank")).length;
     const apcs = mine.filter((v) => v.typeId === id("apc")).length;
     if (jeeps < 2) spawnVehicle(b, team, "jeep", jeeps === 0 ? -7 : 7, 11);
     if (apcs < 1) spawnVehicle(b, team, "apc", 0, 11);
     if (tanks < 1) spawnVehicle(b, team, "tank", 0, 21);
+    // the AI director keeps a crewed tank or APC of its own in the fight, alternating between them
+    if (b.bots > 0 && all.length - mine.length < 1) {
+      const n = (aiArmour.get(team) ?? 0) + 1;
+      aiArmour.set(team, n);
+      const v = spawnVehicle(b, team, n % 2 ? "apc" : "tank", team === "nato" ? -13 : 13, 30);
+      if (v) crewWithAI(v);
+    }
   }
 }
+
+/** How many AI vehicles each side has sent (which kind comes next). @type {Map<string, number>} */
+const aiArmour = new Map();
 
 // ------------------------------------------------------------------ the loop
 

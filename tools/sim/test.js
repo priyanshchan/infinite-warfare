@@ -708,6 +708,43 @@ for (const k of Object.keys(tactics.GRENADIERS)) delete tactics.GRENADIERS[k];
 await advance(80);
 alice.location = { x: 0.5, y: 64, z: 0.5 };
 
+// ---- an AI crew fights on its own; a medic patches up the wounded
+const aiTank = dim.spawnEntity("frontline:tank", { x: 60.5, y: 64, z: 0.5 });
+await advance(2);
+aiTank.removeTag("fl_team_nato");
+vehicles.paint(aiTank, "redfang");
+aiTank.rotation = { x: 0, y: 0 };
+vehicles.crewWithAI(aiTank);
+const shellsBefore = entities.filter((e) => e.typeId === "frontline:tank_shell").length;
+const prey = dim.spawnEntity("frontline:nato_rifleman", { x: 60.5, y: 64, z: 24.5 });
+mc.sounds.length = 0;
+await advance(60);
+check(aiTank.events.includes("frontline:ai_crew_redfang"), "an AI crew drives its tank on the flags its side does not hold");
+check(entities.filter((e) => e.typeId === "frontline:tank_shell").length > shellsBefore || mc.sounds.some((x) => x.s === "frontline.tank_fire"),
+  "its turret finds an enemy and fires on its own");
+const hijacker = makePlayer("Hal");
+hijacker.addTag("fl_team_nato");
+aiTank.riders = [hijacker];
+hijacker.ridingOn = aiTank;
+await advance(2);
+check(aiTank.riders.length === 0, "an enemy player cannot climb into an AI-crewed vehicle");
+const friend = makePlayer("Fay");
+friend.addTag("fl_team_redfang");
+aiTank.riders = [friend];
+friend.ridingOn = aiTank;
+await advance(2);
+check(!vehicles.hasAICrew(aiTank) && aiTank.events.includes("frontline:ai_crew_off"), "a player of its side takes over from the AI crew");
+aiTank.riders = [];
+friend.ridingOn = undefined;
+for (const e of [aiTank, prey, hijacker, friend]) e.remove();
+const medic = dim.spawnEntity("frontline:nato_medic", { x: 50.5, y: 64, z: 0.5 });
+const wounded = dim.spawnEntity("frontline:nato_rifleman", { x: 52.5, y: 64, z: 0.5 });
+wounded.health.currentValue = 10;
+await advance(42);
+check(wounded.health.currentValue > 10, "a combat medic patches up a wounded soldier of his side");
+medic.remove();
+wounded.remove();
+
 // ---- money: funding on a timer, bounties for kills, the Armory
 const shop = await load("shop.js");
 check(econ.money(alice) >= 1000, "players start with money");

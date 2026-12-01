@@ -49,6 +49,54 @@
           }
         }
       },
+      "frontline:nato_gunner": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "hurt": "game.player.hurt",
+          "death": "game.player.die",
+          "step": {
+            "sound": "step.gravel",
+            "volume": 0.2,
+            "pitch": 1.0
+          }
+        }
+      },
+      "frontline:nato_breacher": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "hurt": "game.player.hurt",
+          "death": "game.player.die",
+          "step": {
+            "sound": "step.gravel",
+            "volume": 0.2,
+            "pitch": 1.0
+          }
+        }
+      },
+      "frontline:nato_medic": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "hurt": "game.player.hurt",
+          "death": "game.player.die",
+          "step": {
+            "sound": "step.gravel",
+            "volume": 0.2,
+            "pitch": 1.0
+          }
+        }
+      },
       "frontline:redfang_fighter": {
         "volume": 1.0,
         "pitch": [
