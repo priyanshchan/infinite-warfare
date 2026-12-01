@@ -117,6 +117,16 @@ function makeEntity(typeId, location, dim) {
     matches(q) { return (q.families ?? []).every((f) => familiesOf(this).includes(f)); },
     applyDamage(n, opts) {
       if (!this.isValid) return false;
+      // the game's hurt cooldown: for half a second after a hit only a heavier hit gets through (the difference)
+      if (tick < (this.hurtUntil ?? -1)) {
+        if (n <= (this.lastHurt ?? 0)) return false;
+        const extra = n - (this.lastHurt ?? 0);
+        this.lastHurt = n;
+        n = extra;
+      } else {
+        this.lastHurt = n;
+        this.hurtUntil = tick + 10;
+      }
       this.health.currentValue -= n;
       world.afterEvents.entityHurt.fire({ hurtEntity: this, damage: n, damageSource: { cause: opts?.cause ?? "none", damagingEntity: opts?.damagingEntity } });
       if (this.health.currentValue <= 0) kill(this, opts?.damagingEntity);

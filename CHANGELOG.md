@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.2: every bullet counts
+
+- **Rapid fire did almost no damage.** Anything just hurt is immune for about half a second, so most rounds of automatic
+  fire were soaked up. A round that lands in that window now takes its damage off directly, and a killing round still
+  counts as your kill. The same goes for the soldiers' bullets.
+- If the game refuses a bullet's damage for the projectile cause, it is applied as an attack instead.
+- **Shooting a soldier of your own side** now shows "Friendly" on the status bar (with friendly fire off, the round passes
+  by him harmlessly), so it is clear why he takes no damage.
+
 ## 1.9.1: first-person fixes from play-testing
 
 - **No more arm swing when firing.** Left click used to play Minecraft's punch swing, which threw the gun across the

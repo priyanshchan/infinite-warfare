@@ -2,9 +2,9 @@
 // real velocity, slows with air drag, falls with gravity and is stepped once a game tick (1 block = 1 m, 20 ticks
 // a second), with a ray along each step for walls, bodies and heads. Near shots land at once; long shots take
 // their real time of flight and drop on the way, so far targets need leading and holding over.
-import { EntityDamageCause, system } from "@minecraft/server";
+import { EntityDamageCause, GameMode, system } from "@minecraft/server";
 import {
-  add, cue, distance, dot, isSoldier, isVehicle, length, NS, particle, players, safe, sameTeam, scale, settings, sub,
+  add, cue, distance, dot, isSoldier, isVehicle, length, notify, NS, particle, players, safe, sameTeam, scale, settings, sub,
 } from "./core.js";
 import { noteHit } from "./teams.js";
 
@@ -160,6 +160,37 @@ function throughHead(from, dir, upTo, target) {
   return distance(add(from, scale(dir, t)), head) < 0.36;
 }
 
+/** Players told they are shooting at a friend: until when. @type {Map<string, number>} */
+const friendlyWarned = new Map();
+
+/**
+ * Hurts what a bullet hit, and makes sure the hit counts. The game makes anything that was just hurt immune for about
+ * half a second, so most rounds of automatic fire would be soaked up; a round that lands in that window takes its
+ * damage off directly instead (or, if it is the killing round, gets through as a heavier hit so the kill is still
+ * the shooter's). Returns whether the target was hurt.
+ * @param {import("@minecraft/server").Entity} t @param {number} dmg @param {import("@minecraft/server").Entity} owner
+ * @param {import("@minecraft/server").EntityDamageCause} cause
+ */
+export function hurt(t, dmg, owner, cause = EntityDamageCause.projectile) {
+  const hp = safe(() => t.getComponent("minecraft:health"));
+  const before = hp ? hp.currentValue : undefined;
+  let ok = safe(() => t.applyDamage(dmg, { cause, damagingEntity: owner })) ?? false;
+  if (!ok && cause === EntityDamageCause.projectile) {
+    ok = safe(() => t.applyDamage(dmg, { cause: EntityDamageCause.entityAttack, damagingEntity: owner })) ?? false;
+  }
+  if (ok || !hp || before === undefined || before <= 0) return ok;
+  if (t.typeId === "minecraft:player" && !survivalLike(t)) return false; // creative and spectators cannot be hurt
+  if (dmg >= before) return safe(() => t.applyDamage(before + 200, { cause, damagingEntity: owner })) ?? false;
+  safe(() => hp.setCurrentValue(before - dmg));
+  return true;
+}
+
+/** @param {import("@minecraft/server").Entity} p */
+const survivalLike = (p) => {
+  const mode = safe(() => /** @type {import("@minecraft/server").Player} */ (p).getGameMode());
+  return mode !== GameMode.Creative && mode !== GameMode.Spectator;
+};
+
 /** Moves a bullet one tick: hits along the way, then drag and gravity. Returns false when it is done.
  * @param {Bullet} b */
 function step(b) {
@@ -185,7 +216,14 @@ function step(b) {
       at = h.distance;
       break;
     }
-    if (!settings().friendlyFire && safe(() => owner.isValid) && sameTeam(owner, e)) continue;
+    if (!settings().friendlyFire && safe(() => owner.isValid) && sameTeam(owner, e)) {
+      // a friend: the round passes by him (friendly fire is off); tell the shooter now and then
+      if (owner.typeId === "minecraft:player" && (friendlyWarned.get(owner.id) ?? 0) < system.currentTick) {
+        friendlyWarned.set(owner.id, system.currentTick + 60);
+        notify(/** @type {import("@minecraft/server").Player} */ (owner), "§aFriendly §7- your side; friendly fire is off (Settings)", 30);
+      }
+      continue;
+    }
     target = e;
     at = h.distance;
     break;
@@ -226,8 +264,8 @@ function step(b) {
     if (b.shot.vs && isVehicle(t)) {
       // heavy rounds against armour: their own damage, past the vehicle's resistance to small arms
       const vs = b.shot.vs[armourOf(t)] * energy;
-      if (vs > 0) safe(() => t.applyDamage(vs, { cause: EntityDamageCause.override, damagingEntity: owner }));
-    } else safe(() => t.applyDamage(dmg, { cause: EntityDamageCause.projectile, damagingEntity: owner }));
+      if (vs > 0) hurt(t, vs, owner, EntityDamageCause.override);
+    } else hurt(t, dmg, owner);
     particle(dim, isVehicle(t) ? `${NS}:sparks` : `${NS}:blood`, end);
     if (b.shot.explode) safe(() => b.shot.explode?.(dim, end, t));
     if (!markedThisTick.has(owner.id) && owner.typeId === "minecraft:player") {

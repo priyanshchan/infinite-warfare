@@ -911,6 +911,43 @@ alice.location = { x: 0.5, y: 64, z: 0.5 };
 alice.rotation = { x: 0, y: 0 };
 alice.view = { x: 0, y: 0, z: 1 };
 
+// ---- every round counts: rapid fire is not soaked up by the target's hurt cooldown; friends are spared
+for (const e of [...entities]) if (/nato_|redfang_/.test(e.typeId)) e.remove();
+alice.location = { x: 400.5, y: 64, z: 0.5 };
+alice.rotation = { x: 0, y: 0 };
+alice.view = { x: 0, y: -0.07 / Math.hypot(0.07, 1), z: 1 / Math.hypot(0.07, 1) };
+const burstGun = new ItemStack("frontline:m4a1", 1);
+alice.inventory.slots[0] = burstGun;
+alice.inventory.slots[1] = new ItemStack("frontline:ammo_556", 60);
+alice.selectedSlotIndex = 0;
+alice.setDynamicProperty("fl:mode:frontline:m4a1", "auto");
+weapons.setMag(alice, "frontline:m4a1", 30);
+const tough = dim.spawnEntity("frontline:redfang_fighter", { x: 400.5, y: 64, z: 8.5 });
+tough.health = { ...tough.health, currentValue: 500, effectiveMax: 500 };
+tough.view = { x: 0, y: 0, z: 1 };
+await advance(30);
+const toughBefore = tough.health.currentValue;
+for (let i = 0; i < 8; i++) {
+  shoot(burstGun);
+  await advance(1);
+}
+await advance(4);
+const shotsFired = 30 - weapons.magOf(alice, "frontline:m4a1");
+const lost = toughBefore - tough.health.currentValue;
+check(shotsFired >= 6 && lost > weapons.GUNS["frontline:m4a1"].damage * 0.8 * (shotsFired - 2),
+  "a burst of automatic fire into one soldier counts every round, not one per half second");
+tough.remove();
+const ally = dim.spawnEntity("frontline:nato_rifleman", { x: 400.5, y: 64, z: 8.5 });
+await advance(20);
+const allyBefore = ally.health.currentValue;
+alice.setDynamicProperty("fl:mode:frontline:m4a1", "semi");
+shoot(burstGun);
+await advance(3);
+check(ally.health.currentValue === allyBefore && alice.bar.includes("Friendly"), "shooting a soldier of your own side does nothing and says so");
+ally.remove();
+alice.location = { x: 0.5, y: 64, z: 0.5 };
+alice.view = { x: 0, y: 0, z: 1 };
+
 // ---- the gun in hand holds the arm's attack swing at rest; each player's own sight alignment
 alice.inventory.slots[0] = new ItemStack("frontline:m4a1", 1);
 alice.selectedSlotIndex = 0;
