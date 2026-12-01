@@ -32,6 +32,7 @@
         "reload_empty": "animation.frontline.gun.m4a1.reload_empty",
         "jam": "animation.frontline.gun.m4a1.jam",
         "malfunction": "animation.frontline.gun.m4a1.malfunction",
+        "scope": "animation.frontline.vm.m4a1.scope",
         "attachments": "animation.frontline.gun.m4a1.attachments"
       },
       "scripts": {
@@ -53,6 +54,9 @@
           },
           "actions",
           "shots",
+          {
+            "scope": "c.is_first_person"
+          },
           "attachments"
         ]
       },

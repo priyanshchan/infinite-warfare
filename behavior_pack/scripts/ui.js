@@ -33,15 +33,15 @@ export const CLASSES = {
   assault: {
     name: "Assault", desc: "Assault rifle, frag grenades and medkits: take ground and keep your squad alive.",
     kit: {
-      nato: [["m4a1", 1, ["red_dot", "vertical_grip"]], ["glock17", 1], ["ammo_556", 120], ["ammo_9mm", 51], ["frag_grenade", 2], ["medkit", 3], ["combat_knife", 1]],
-      redfang: [["ak47", 1, ["compensator"]], ["m1911", 1], ["ammo_762x39", 120], ["ammo_45acp", 28], ["frag_grenade", 2], ["medkit", 3], ["combat_knife", 1]],
+      nato: [["m4a1", 1, ["red_dot", "vertical_grip"]], ["glock17", 1], ["ammo_556", 120], ["ammo_9mm", 51], ["frag_grenade", 2], ["flashbang", 1], ["medkit", 3], ["combat_knife", 1]],
+      redfang: [["ak47", 1, ["compensator"]], ["m1911", 1], ["ammo_762x39", 120], ["ammo_45acp", 28], ["frag_grenade", 2], ["flashbang", 1], ["medkit", 3], ["combat_knife", 1]],
     },
   },
   engineer: {
     name: "Engineer", desc: "SMG, anti-tank launcher and a repair tool: kill armour, fix your own.",
     kit: {
-      nato: [["mp5", 1, ["reflex_sight"]], ["glock17", 1], ["carl_gustaf", 1], ["ammo_84mm", 4], ["ammo_9mm", 120], ["repair_tool", 1], ["combat_knife", 1]],
-      redfang: [["ump45", 1], ["m1911", 1], ["rpg7", 1], ["ammo_pg7v", 4], ["ammo_45acp", 100], ["repair_tool", 1], ["combat_knife", 1]],
+      nato: [["mp5", 1, ["reflex_sight"]], ["glock17", 1], ["carl_gustaf", 1], ["ammo_84mm", 4], ["ammo_9mm", 120], ["repair_tool", 1], ["c4", 2], ["detonator", 1], ["combat_knife", 1]],
+      redfang: [["ump45", 1], ["m1911", 1], ["rpg7", 1], ["ammo_pg7v", 4], ["ammo_45acp", 100], ["repair_tool", 1], ["c4", 2], ["detonator", 1], ["combat_knife", 1]],
     },
   },
   support: {
@@ -225,12 +225,13 @@ async function record(player) {
 
 const MANUAL = {
   "Controls": [
-    "§lGuns§r: use (right-click / hold-tap) to fire. Hold it down for automatic fire; pistols, the SVD, the shotgun and the AWM fire once per press. Taking a gun in hand draws it first.",
-    "§lFire mode§r: use the gun while sprinting to switch between AUTO, 3-round BURST and SEMI (you cannot fire while sprinting: the gun is lowered).",
+    "§lFire§r: left click (the attack button). Hold it for automatic fire; pistols, the SVD, the shotguns and the bolt rifles fire once per click. Taking a gun in hand draws it first. You cannot fire while sprinting.",
+    "§lAim / scope§r: right click to raise the sights or look through the scope, right click again to lower them. Each optic zooms by its real magnification (2x, 4x, 6x, 8x, 12x, 16x...) and magnified scopes show their own reticle.",
+    "§lFire mode§r: shift + right click switches between AUTO, 3-round BURST and SEMI.",
     "§lInspect§r: jump while crouched to look your gun over.",
     "§lReload§r: automatic when empty, or double-tap crouch. Your gun's own reload plays: magazine out, a fresh one in, the bolt or slide racked.",
     "§lJams§r: now and then a gun stops. JAMMED: double-tap crouch to tap and rack it (one round lost). MALFUNCTION: double-tap crouch to strip the magazine, rack and reload (two rounds lost). Turn them off in Settings.",
-    "§lAim down sights§r: crouch. The gun comes up to your eye with its sight (or fitted optic) on the crosshair: much tighter spread, less recoil, scopes zoom. Sprinting and jumping spread your shots.",
+    "Aiming tightens the spread and cuts recoil. Moving, sprinting and jumping spread your shots.",
     "§lReload§r: a tactical reload while rounds remain; an empty reload (bolt or slide released) when the magazine is dry.",
     "§lHeadshots§r deal extra damage; sniper headshots kill almost anything.",
     "Spare ammo is an item in your inventory; each gun shows magazine | reserve on the HUD.",
@@ -277,6 +278,8 @@ const MANUAL = {
     "§lBinoculars§r mark an enemy for your side; marked enemies take more damage.",
     "§lSpawn Beacon§r (block): your side can deploy on it. §lAmmo Crates§r resupply you.",
     "§lSmoke Grenades§r hide everyone inside the cloud. §lBarbed Wire§r slows and cuts.",
+    "§lM84 Flashbang§r: blinds and stuns everyone with a clear line to it, worst for those facing it. Look away!",
+    "§lC4§r: use it to stick a charge where you look; use the §lC4 Detonator§r to fire all your charges.",
   ],
 };
 

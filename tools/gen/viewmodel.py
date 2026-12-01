@@ -38,8 +38,9 @@ SUPPORT = {
     "m249": (44, 10, 0), "pkm": (44, 8, 0), "rem870": (40, 4, 0),
     "awm": (32, 4, 0), "svd": (44, 7, 0), "barrett": (44, 4, 0),
     "carl_gustaf": (9, 2, 0), "rpg7": (17, 4, 0),
+    "ak74": (46, 6, 0), "hk416": (40, 8, 0), "vector": (24, 4, 0), "m24": (34, 4, 0), "saiga12": (40, 6, 0),
 }
-SCOPED = {"awm", "svd", "carl_gustaf", "rpg7"}  # guns whose factory sight is a scope in def_optic
+SCOPED = {"awm", "svd", "carl_gustaf", "rpg7", "m24"}  # guns whose factory sight is a scope in def_optic
 
 EYE = np.array([0.0, 24.0, 0.0])  # the camera in the preview rig
 EYE_RELIEF = 5.0                  # pixels from the eye to the rear of the sight while aiming
@@ -218,7 +219,7 @@ def stance_animations(ns, key, g):
 
 def shared_animations(ns):
     """Bob and breathing (all guns), the stance controller and the hide-hands animation for third person."""
-    calm = "(q.is_sneaking ? 0.25 : 1.0)"
+    calm = f"(q.property('{ns}:ads') == 1 ? 0.25 : 1.0)"
     speed = "math.clamp(q.modified_move_speed, 0.0, 1.0)"
     walk = "q.modified_distance_moved * 20.0"
     anims = {
@@ -230,17 +231,162 @@ def shared_animations(ns):
         }}},
         f"animation.{ns}.vm.hide_hands": {"loop": True, "bones": {"hand_r": {"scale": 0}, "hand_l": {"scale": 0}}},
     }
+    aim = f"q.property('{ns}:ads') == 1"  # right click toggles aiming; the scripts set the property
     controllers = {
         f"controller.animation.{ns}.vm.stance": {
             "initial_state": "hip",
             "states": {
-                "hip": {"transitions": [{"sprint": "q.is_sprinting"}, {"aim": "q.is_sneaking"}], "blend_transition": 0.18},
-                "aim": {"animations": ["ads"], "transitions": [{"sprint": "q.is_sprinting"}, {"hip": "!q.is_sneaking"}],
+                "hip": {"transitions": [{"sprint": "q.is_sprinting"}, {"aim": aim}], "blend_transition": 0.18},
+                "aim": {"animations": ["ads"], "transitions": [{"sprint": "q.is_sprinting"}, {"hip": f"!({aim})"}],
                         "blend_transition": 0.15},
-                "sprint": {"animations": ["sprint"], "transitions": [{"aim": "!q.is_sprinting && q.is_sneaking"},
-                                                                     {"hip": "!q.is_sprinting && !q.is_sneaking"}],
+                "sprint": {"animations": ["sprint"], "transitions": [{"aim": f"!q.is_sprinting && {aim}"},
+                                                                     {"hip": f"!q.is_sprinting && !({aim})"}],
                            "blend_transition": 0.25},
             },
         },
     }
     return anims, controllers
+
+
+# ------------------------------------------------------------------ the scope view
+
+# Which reticle each magnified optic shows, and the factory scopes'.
+RETICLE = {"prism_2x": "prism", "combat_4x": "acog", "holo_magnifier": "holo", "variable_6x": "duplex",
+           "marksman_8x": "duplex", "sniper_12x": "mildot", "sniper_16x": "mildot", "night_vision_4x": "nv",
+           "awm": "mildot", "m24": "duplex", "svd": "pso", "rpg7": "pgo", "carl_gustaf": "pgo"}
+HOUSING = "#050506"     # the scope's body around the eyepiece
+TUBE = "#24272c"        # the inside of the tube, a ring round the glass
+INK = "#080808"         # etched reticle lines
+LIT = {"acog": "#e2482c", "prism": "#e9a425", "holo": "#ff3b30", "nv": "#4dff7c"}
+SCOPE_DIST = 40.0       # gun units from the eye to the scope view's plane
+FIELD = 22.0            # degrees from the centre to the edge of the glass
+
+
+def _line(g, bone, fp, cu, cs, x0, x1, y0, y1, color, thick, roll=0.0):
+    """A reticle line from (x0, y0) to (x1, y1) (one of them straight, or turned by `roll`), `thick` units wide."""
+    shrink = -(0.5 - thick / 2)
+    return g.flat(fp, fp + 1, cu + y0 - 0.5 * (y1 == y0), cu + y1 + 0.5 * (y1 == y0),
+                  cs + x0 - 0.5 * (x1 == x0), cs + x1 + 0.5 * (x1 == x0), color, inflate=shrink, roll=roll,
+                  pivot=(fp, cu, cs) if roll else None, bone=bone)
+
+
+def _dot(g, bone, fp, cu, cs, x, y, color, size):
+    return g.flat(fp, fp + 1, cu + y - 0.5, cu + y + 0.5, cs + x - 0.5, cs + x + 0.5, color, inflate=-(0.5 - size / 2), bone=bone)
+
+
+def _ring(g, bone, fp, cu, cs, radius, color, thick, n=28):
+    for k in range(n):
+        a = math.radians(360.0 * k / n)
+        _dot(g, bone, fp, cu, cs, radius * math.cos(a), radius * math.sin(a), color, thick)
+
+
+def reticle(g, bone, fp, cu, cs, r, kind):
+    """Draws one reticle in the glass (radius r) of a scope view, in the plane f = fp."""
+    ink = LIT.get(kind, INK)
+    if kind in ("duplex", "mildot", "nv"):
+        post, fine = 0.9, 0.22
+        for sgn in (-1, 1):  # heavy outer posts, fine centre cross
+            _line(g, bone, fp, cu, cs, min(sgn * r, sgn * r * 0.38), max(sgn * r, sgn * r * 0.38), 0, 0, ink, post)
+            _line(g, bone, fp, cu, cs, 0, 0, min(sgn * r, sgn * r * 0.38), max(sgn * r, sgn * r * 0.38), ink, post)
+        _line(g, bone, fp, cu, cs, -r * 0.38, r * 0.38, 0, 0, ink, fine)
+        _line(g, bone, fp, cu, cs, 0, 0, -r * 0.38, r * 0.38, ink, fine)
+        if kind == "mildot":
+            for k in range(1, 5):
+                for sgn in (-1, 1):
+                    _dot(g, bone, fp, cu, cs, sgn * k * r * 0.075, 0, ink, 0.55)
+                    _dot(g, bone, fp, cu, cs, 0, sgn * k * r * 0.075, ink, 0.55)
+    elif kind == "acog":  # a lit chevron over a bullet-drop ladder
+        _line(g, bone, fp, cu, cs, -1.6, 0, 0, 0, ink, 0.35, roll=-38)
+        _line(g, bone, fp, cu, cs, 0, 1.6, 0, 0, ink, 0.35, roll=38)
+        _line(g, bone, fp, cu, cs, 0, 0, -r * 0.55, -0.6, INK, 0.2)
+        for k, w in ((1, 2.4), (2, 1.9), (3, 1.5), (4, 1.1), (5, 0.8)):
+            y = -k * r * 0.09
+            _line(g, bone, fp, cu, cs, -w, w, y, y, INK, 0.2)
+        for sgn in (-1, 1):
+            _line(g, bone, fp, cu, cs, min(sgn * r, sgn * r * 0.55), max(sgn * r, sgn * r * 0.55), 0, 0, INK, 0.5)
+    elif kind == "prism":
+        _ring(g, bone, fp, cu, cs, r * 0.2, ink, 0.4, 32)
+        _dot(g, bone, fp, cu, cs, 0, 0, ink, 0.6)
+        for sgn in (-1, 1):
+            _line(g, bone, fp, cu, cs, min(sgn * r, sgn * r * 0.6), max(sgn * r, sgn * r * 0.6), 0, 0, INK, 0.4)
+    elif kind == "holo":  # the holographic ring and dot, magnified
+        _ring(g, bone, fp, cu, cs, r * 0.32, ink, 0.45, 40)
+        _dot(g, bone, fp, cu, cs, 0, 0, ink, 0.7)
+    elif kind == "pso":  # PSO-1: chevrons for 1000 m, 1100, 1200, 1300; a lateral scale; the rangefinder curve
+        for k, sz in enumerate((1.6, 1.2, 1.2, 1.2)):
+            y = -k * r * 0.12
+            _line(g, bone, fp, cu, cs, -sz, 0, y, y, INK, 0.25, roll=-40)
+            _line(g, bone, fp, cu, cs, 0, sz, y, y, INK, 0.25, roll=40)
+        _line(g, bone, fp, cu, cs, -r * 0.6, r * 0.6, 0, 0, INK, 0.2)
+        for k in range(-5, 6):
+            if k:
+                _line(g, bone, fp, cu, cs, k * r * 0.1, k * r * 0.1, 0, 0.7 if k % 2 else 1.3, INK, 0.2)
+        for k in range(8):  # the stadiametric curve at the lower left
+            x, y = -r * 0.6 + k * r * 0.06, -r * 0.45 - (k * k) * r * 0.004
+            _dot(g, bone, fp, cu, cs, x, y, INK, 0.35)
+        _line(g, bone, fp, cu, cs, 0, 0, -r, -r * 0.55, INK, 0.6)
+    elif kind == "pgo":  # RPG optic: range scale up the left, lead marks either side
+        _line(g, bone, fp, cu, cs, 0, 0, -r * 0.7, r * 0.2, INK, 0.25)
+        for k in range(8):
+            y = r * 0.15 - k * r * 0.1
+            w = 1.6 if k % 2 == 0 else 0.9
+            _line(g, bone, fp, cu, cs, -w, 0, y, y, INK, 0.25)
+        for k in (-3, -2, -1, 1, 2, 3):
+            _line(g, bone, fp, cu, cs, k * r * 0.12, k * r * 0.12, -0.6, 0.6, INK, 0.25)
+        _line(g, bone, fp, cu, cs, -r * 0.5, r * 0.5, 0, 0, INK, 0.2)
+
+
+def add_scope_view(g, name, sight, kind):
+    """The view through a magnified optic: a black scope body round a round glass, the tube's inner ring and the
+    reticle, filling the view while the player aims through it (bone `name`, under `sway`, hidden otherwise)."""
+    f_s, u_s, s_s = sight
+    eye_f = f_s - EYE_RELIEF / FP_SCALE
+    fp = eye_f + SCOPE_DIST
+    r_in = SCOPE_DIST * math.tan(math.radians(FIELD))
+    r_out = SCOPE_DIST * math.tan(math.radians(72))
+    bone = g.model.bone(name, g.at(fp, u_s, s_s), "sway")
+    g.bones[name] = bone
+    n = 48
+    w = 2 * r_out * math.tan(math.pi / n) + 0.6
+    for k in range(n):  # the housing: slabs round the glass, each turned to its angle about the line of sight
+        roll = 360.0 * k / n
+        g.flat(fp + 1, fp + 2, u_s + r_in + 0.9, u_s + r_out, s_s - w / 2, s_s + w / 2, HOUSING, roll=roll,
+               pivot=(fp, u_s, s_s), bone=name)
+    wi = 2 * (r_in + 1.2) * math.tan(math.pi / n) + 0.3
+    for k in range(n):  # the tube's inner ring, a little nearer the eye
+        roll = 360.0 * (k + 0.5) / n
+        g.flat(fp, fp + 1, u_s + r_in, u_s + r_in + 1.2, s_s - wi / 2, s_s + wi / 2, TUBE, roll=roll,
+               pivot=(fp, u_s, s_s), bone=name)
+    reticle(g, name, fp + 0.5, u_s, s_s, r_in, kind)
+    return bone
+
+
+def add_scope_views(g):
+    """Scope views for every magnified optic gun g takes, and for its factory scope."""
+    views = {}
+    for a in getattr(g, "attachments", []):
+        if attach.CATALOGUE[a][1] == "optic" and attach.CATALOGUE[a][3].get("zoom", 1) >= 2:
+            views[a] = add_scope_view(g, f"scope_{a}", optic_sight(g, a), RETICLE.get(a, "duplex"))
+    if g.key in SCOPED:
+        views[""] = add_scope_view(g, "scope_factory", iron_sight(g), RETICLE.get(g.key, "duplex"))
+    g.scope_views = views
+    return views
+
+
+def scope_animation(ns, g):
+    """While the player aims through a magnified optic: its scope view shows and the gun (and arms) hide."""
+    ads = f"q.property('{ns}:ads') == 1"
+    optic = f"q.property('{ns}:a_optic')"
+    order = attach.slot_items("optic")
+    conds = []
+    bones = {}
+    for att_id in getattr(g, "scope_views", {}):
+        cond = f"({ads} && {optic} == 0)" if att_id == "" else f"({ads} && {optic} == {order.index(att_id) + 1})"
+        conds.append(cond)
+        on = f"({cond} ? 1.0 : 0.0)"
+        bones["scope_factory" if att_id == "" else f"scope_{att_id}"] = {"scale": [on, on, on]}
+    if not conds:
+        return None
+    off = f"(({' || '.join(conds)}) ? 0.0 : 1.0)"
+    bones["gun"] = {"scale": [off, off, off]}
+    return {"loop": True, "bones": bones}

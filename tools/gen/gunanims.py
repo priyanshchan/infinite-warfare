@@ -40,6 +40,11 @@ TIMING = {
     "barrett": {**_L, "fire": 8, "reload": 64, "reload_empty": 76},
     "carl_gustaf": {**_L, "fire": 8, "reload": 80, "reload_empty": 80, "jam": 36, "malfunction": 84},
     "rpg7": {**_L, "fire": 8, "reload": 70, "reload_empty": 70, "jam": 37, "malfunction": 81},
+    "ak74": {**_R, "fire": 4, "reload": 48, "reload_empty": 58},
+    "hk416": {**_R, "fire": 3, "reload": 44, "reload_empty": 54},
+    "vector": {**_S, "fire": 2, "reload": 40, "reload_empty": 50},
+    "m24": {**_R, "draw": 16, "fire": 30, "reload": 66, "reload_empty": 76, "jam": 34, "malfunction": 76},
+    "saiga12": {**_R, "fire": 5, "reload": 50, "reload_empty": 60},
 }
 
 

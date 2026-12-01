@@ -3,7 +3,7 @@
 // spread (hip, aimed, moving, bloom that grows with sustained fire), magazines and reloads, jams and malfunctions,
 // attachments (their effects, their models on the gun, scopes, night vision, lasers and flashlights), the
 // third-person aiming pose and the AI soldiers' shots.
-import { system, world } from "@minecraft/server";
+import { EasingType, EntitySwingSource, system, world } from "@minecraft/server";
 import {
   add, countItem, cue, getNumber, id, isCreative, isVehicle, normalize, NS, particle, players, safe, scale, settings,
   shake, sound, sub, takeItem, notify, onUse, heldItem, distance,
@@ -38,6 +38,7 @@ import { GUN_DATA } from "./gundata.js";
  * @property {"rifle" | "pistol" | "launcher"} pose
  * @property {string} [projectile]  fires this entity instead of a bullet
  * @property {number} [power]       its launch speed
+ * @property {number} [scope]       the magnification of its factory scope
  * @property {Record<Action | "fire" | "draw" | "inspect" | "mode" | "reload_empty", number>} timing  ticks of each animated action
  * @property {string[]} slots
  * @property {number} reload     ticks (timing.reload)
@@ -155,6 +156,9 @@ for (const [key, g] of Object.entries(GUNS)) POSE_IDS[g.pose].push(key);
  * @property {number} burst      rounds left in a burst
  * @property {string} held       the gun in hand last tick (to play the draw)
  * @property {number} modeAt     tick of the last fire-mode switch
+ * @property {boolean} ads       aiming down the sights
+ * @property {number} zoom       the magnification in use while aiming
+ * @property {number} lastUse    tick of the last right click (a held button repeats it)
  */
 /** @type {Map<string, State>} */
 const states = new Map();
@@ -162,7 +166,7 @@ const states = new Map();
 function stateOf(player) {
   let s = states.get(player.id);
   if (!s) {
-    s = { next: 0, trigger: 0, firing: false, acc: 0, bloom: 0, owed: 0, lastShot: -100, attKey: "", attShown: [], attRefresh: 0, nv: false, warned: -100, burst: 0, held: "", modeAt: -100 };
+    s = { next: 0, trigger: 0, firing: false, acc: 0, bloom: 0, owed: 0, lastShot: -100, attKey: "", attShown: [], attRefresh: 0, nv: false, warned: -100, burst: 0, held: "", modeAt: -100, ads: false, zoom: 1, lastUse: -100 };
     states.set(player.id, s);
   }
   return s;
@@ -225,6 +229,7 @@ export function startReload(player, gun) {
     return;
   }
   stateOf(player).firing = false;
+  setAds(player, false);
   // TaCZ-style: a tactical reload while rounds remain; an empty reload (longer: the bolt or slide is released) when dry
   const kind = magOf(player, gun) > 0 ? "reload" : "reload_empty";
   const ticks = Math.max(8, Math.round(g.timing[kind] * modifiers(heldItem(player)).reload));
@@ -298,8 +303,46 @@ export function cone(dir, degrees) {
   return normalize(add(dir, add(scale(side, Math.cos(a) * r), scale(up, Math.sin(a) * r))));
 }
 
-/** Whether the player is aiming (crouched with a gun). @param {import("@minecraft/server").Player} player */
-const aiming = (player) => safe(() => player.isSneaking) ?? false;
+/** Whether the player is aiming down the sights (right click toggles it; sprinting drops it). @param {import("@minecraft/server").Player} player */
+const aiming = (player) => stateOf(player).ads && !(safe(() => player.isSprinting) ?? false);
+
+/** How much the sights in use magnify: the fitted optic, the gun's factory scope, or a slight zoom over iron
+ * sights and 1x optics (TaCZ-style). @param {Gun} g @param {import("./attachments.js").Mods} mods */
+export function zoomOf(g, mods) {
+  if (mods.zoom > 1) return mods.zoom;
+  if (mods.zoom === 1 && mods.ads < 1) return 1.25; // a 1x red dot, reflex or holo
+  return g.scope ?? 1.15;
+}
+
+/** The field of view, in degrees, that gives a magnification (a 70 degree view divided down). @param {number} zoom */
+export const fovFor = (zoom) => (2 * Math.atan(Math.tan((35 * Math.PI) / 180) / zoom) * 180) / Math.PI;
+
+/** Into or out of the sights: the gun comes up to the eye (the model reads frontline:ads), the view zooms to the
+ * optic's magnification and a magnified optic shows its scope view.
+ * @param {import("@minecraft/server").Player} player @param {boolean} on */
+export function setAds(player, on) {
+  const st = stateOf(player);
+  if (st.ads === on) return;
+  st.ads = on;
+  prop(player, "ads", on ? 1 : 0);
+  const item = heldItem(player);
+  const g = item ? GUNS[item.typeId] : undefined;
+  const ease = { easeTime: 0.15, easeType: EasingType.OutQuad };
+  if (on && g) {
+    const zoom = zoomOf(g, modifiers(item));
+    st.zoom = zoom;
+    safe(() => player.camera.setFov({ fov: fovFor(zoom), easeOptions: ease }));
+    cue(player, `${NS}.attach`, 0.35, 1.6);
+  } else {
+    st.zoom = 1;
+    // back to the player's own field of view
+    const cleared = safe(() => {
+      player.runCommand("camera @s fov_clear 0.15 out_quad");
+      return true;
+    });
+    if (!cleared) safe(() => player.camera.setFov({ easeOptions: ease }));
+  }
+}
 
 /** The spread of the next shot in degrees: hip or aimed, how the player moves, and bloom from sustained fire.
  * @param {import("@minecraft/server").Player} player @param {Gun} g @param {import("./attachments.js").Mods} mods @param {State} st */
@@ -428,14 +471,7 @@ export function pullTrigger(player, gunId) {
   const now = system.currentTick;
   const st = stateOf(player);
   if (reloading.has(player.id)) return;
-  // TaCZ: no firing while sprinting (the gun is lowered); using the gun then switches its fire mode
-  if (safe(() => player.isSprinting)) {
-    if (now - st.modeAt > 8) {
-      st.modeAt = now;
-      switchMode(player, gunId);
-    }
-    return;
-  }
+  if (safe(() => player.isSprinting)) return; // TaCZ: no firing while sprinting (the gun is lowered)
   const busy = busyWith(player);
   if (busy === "draw" || busy === "mode") return;
   if (busy === "inspect") {  // firing cuts an inspection short
@@ -583,11 +619,7 @@ function gunExtras(player, st, n) {
   const mods = g ? modifiers(item) : undefined;
   const aim = g && aiming(player);
   if (n % 5 === 0) {
-    if (mods && aim && mods.zoom >= 2) {
-      // magnification: slowness narrows the field of view (with "FOV changes" on in Video settings)
-      const amp = mods.zoom >= 12 ? 4 : mods.zoom >= 8 ? 3 : mods.zoom >= 6 ? 2 : mods.zoom >= 3 ? 1 : 0;
-      safe(() => player.addEffect("slowness", 12, { amplifier: amp, showParticles: false }));
-    }
+    if (st.ads && (!g || safe(() => player.isSprinting))) setAds(player, false); // sprinting or a new item drops the sights
     if (mods && aim && mods.nv) {
       safe(() => player.addEffect("night_vision", 400, { amplifier: 0, showParticles: false }));
       st.nv = true;
@@ -649,6 +681,7 @@ function handling(player) {
   if (held !== st.held) {
     st.held = held;
     st.firing = false;
+    if (st.ads) setAds(player, false);
     if (GUNS[held]) animate(player, held, "draw");
     else if (shownAction.has(player.id)) {
       shownAction.delete(player.id);
@@ -682,7 +715,9 @@ export function ammoText(player, held) {
   const reserve = reserveOf(player, held);
   const magColor = mag === 0 ? "§c" : mag <= size / 4 ? "§6" : "§f";
   const mode = g.mode === "auto" || g.mode === "semi" ? fireMode(player, held).toUpperCase() : MODE_LABEL[g.mode];
-  return `§f${g.name} §8${g.caliber}${mode ? ` §e${mode}` : ""} ${magColor}${mag}§7/${size} §8| §7${isCreative(player) ? "∞" : reserve}`;
+  const st = stateOf(player);
+  const sights = st.ads ? ` §b[${st.zoom >= 2 ? `${Math.round(st.zoom * 10) / 10}x` : "ADS"}]` : "";
+  return `§f${g.name} §8${g.caliber}${mode ? ` §e${mode}` : ""}${sights} ${magColor}${mag}§7/${size} §8| §7${isCreative(player) ? "∞" : reserve}`;
 }
 
 // ------------------------------------------------------------------ AI soldiers' shots
@@ -706,10 +741,35 @@ export function init() {
     world.setDynamicProperty("fl:lights", undefined);
   });
 
-  onUse((player, item) => {
+  // Right click: into or out of the sights. Shift + right click: the next fire mode. (Holding the button repeats
+  // the use every few ticks: those repeats are ignored.)
+  onUse((player, item, repeat) => {
     if (!GUNS[item.typeId]) return false;
-    pullTrigger(player, item.typeId);
+    const st = stateOf(player);
+    const now = system.currentTick;
+    const held = now - st.lastUse < 8 || repeat;
+    st.lastUse = now;
+    if (held) return true;
+    if (safe(() => player.isSneaking)) switchMode(player, item.typeId);
+    else if (!reloading.has(player.id) && !(safe(() => player.isSprinting) ?? false)) setAds(player, !st.ads);
     return true;
+  });
+
+  // Left click fires: every swing of the arm with a gun in hand pulls the trigger (holding the button keeps
+  // swinging, so automatic guns keep firing).
+  world.afterEvents.playerSwingStart.subscribe((e) => {
+    const item = e.heldItemStack;
+    if (!item || !GUNS[item.typeId]) return;
+    if (e.swingSource !== EntitySwingSource.Attack && e.swingSource !== EntitySwingSource.Mine) return;
+    pullTrigger(e.player, item.typeId);
+  });
+  // A gun is not a pickaxe: left click on a block fires instead of breaking it.
+  world.beforeEvents.playerBreakBlock.subscribe((e) => {
+    if (e.itemStack && GUNS[e.itemStack.typeId]) e.cancel = true;
+  });
+  world.afterEvents.playerSpawn.subscribe(({ player }) => {
+    stateOf(player).ads = true;
+    system.run(() => setAds(player, false)); // a fresh life starts with the normal view
   });
 
   world.afterEvents.entitySpawn.subscribe(({ entity }) => {

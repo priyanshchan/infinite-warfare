@@ -75,7 +75,54 @@ def smoke_grenade():
     return g
 
 
+def flashbang():
+    """An M84 stun grenade: a perforated steel body, the fuze, spoon and pin."""
+    g = Held("flashbang", "grenade")
+    for c in g.rod(-11, 11, 0, 0, 5.5, "#4c5148"):
+        for side in ("right", "left", "up", "down"):
+            for f in (-7, -2, 3, 8):
+                mark(c, side, f, f + 2, c.ext[2] + 1, c.ext[3] - 1, "#151617")  # the vent holes
+    g.rod(-12, -11, 0, 0, 5.8, "#3a3e37")
+    g.rod(11, 12, 0, 0, 5.8, "#3a3e37")
+    g.rod(12, 15, 0, 0, 3, SILVER)  # fuze
+    g.box(4, 17, 6, 7, -1.5, 1.5, SILVER, 1)  # spoon
+    g.box(14, 17, -6, -5, -3, 3, CHROME, 0)  # pin ring
+    g.box(14, 17, -6, -1, -3, -2, CHROME, 0)
+    g.box(14, 17, -6, -1, 2, 3, CHROME, 0)
+    return g
+
+
 # =========================================================================== gear (carried, not aimed)
+
+def c4():
+    """An M112 block of C4 in its olive wrapper, a blasting cap and a receiver with its antenna and lamp."""
+    g = Held("c4", "gear")
+    block = g.box(-14, 14, -4, 4, -8, 8, "#5b6339")
+    for side in ("up", "right", "left"):
+        mark(block, side, -10, 10, -2, 2, "#d9cf8a", -5, 5) if side == "up" else mark(block, side, -10, 10, -1, 1, "#d9cf8a")
+    g.box(-14, 14, 4, 5, -2, 2, "#3a3e2a")  # tape band
+    g.box(-4, 8, 5, 9, -5, 5, "#2a2b2e")  # receiver
+    g.box(5, 7, 9, 10, 2, 4, "#e02020", 0)  # armed lamp
+    g.rod(-3, 10, 7, -6.5, 0.8, "#c8302c")  # wires
+    g.rod(-3, 12, 6, -6.5, 0.8, "#3a9a3a")
+    g.rod(7, 9, 9, -3, 0.7, SILVER)  # antenna base
+    g.box(7.5, 8.5, 9, 22, -3.5, -2.5, DARK)  # antenna
+    return g
+
+
+def detonator():
+    """A radio firing device: a grip with a safety cover over the red button, and an antenna."""
+    g = Held("detonator", "pistol")
+    body = g.box(-6, 6, -10, 12, -4, 4, "#34363b")
+    mark(body, "left", -4, 4, 4, 8, "#7fd08a")  # little display
+    g.box(-3, 3, 12, 14, -3, 3, "#c8302c")  # the button
+    g.box(-4, 4, 14, 15, -3.5, 3.5, "#d6c23a", 1)  # its hinged safety cover, open
+    g.box(3, 5, 0, 30, 2, 3, DARK)  # antenna
+    g.box(-6, 6, -12, -10, -4.5, 4.5, RUBBER)
+    return g
+
+
+
 
 def medkit():
     g = Held("medkit", "gear")
@@ -145,6 +192,7 @@ GUNS = list(G.GUNS)
 GEAR = {
     "combat_knife": combat_knife, "frag_grenade": frag_grenade, "smoke_grenade": smoke_grenade, "medkit": medkit,
     "ammo_box": ammo_box, "repair_tool": repair_tool, "binoculars": binoculars, "field_radio": field_radio,
+    "flashbang": flashbang, "c4": c4, "detonator": detonator,
 }
 
 
@@ -157,6 +205,7 @@ def build_gun(key, with_attachments=True):
         import viewmodel
         attach.fit_all(g)
         viewmodel.add_hands(g)
+        viewmodel.add_scope_views(g)
     return g.finish()
 
 

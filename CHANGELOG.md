@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.5.0: real scopes, new controls, more guns and gear
+
+- **New controls:**
+  - left click fires (hold for automatic fire), and left clicking a block no longer breaks it
+  - right click raises the sights or looks through the scope
+  - shift + right click switches fire mode
+  - Uses script API 2.8.0's swing event.
+- **Real zoom:** aiming sets the camera's field of view to the sight's magnification:
+  - 1.15x iron sights, 1.25x red dots
+  - 2x, 2.7x, 3x, 4x, 6x, 8x, 10x, 12x and 16x optics
+- **Scope views:** magnified scopes show a black scope body, the tube ring and their own reticle over the zoomed world:
+  - mil-dot, duplex, ACOG chevron with bullet-drop ladder, circle-dot, holographic ring, green night-vision duplex
+  - PSO-1 chevrons and rangefinder, PGO-7 range scale
+- **Five new guns:** AK-74M (5.45x39mm, a new cartridge), H&K HK416, KRISS Vector (1200 rpm), M24 SWS (bolt, 10x scope) and Saiga-12K
+  (semi-auto 12 gauge, box magazine).
+- **New gear:** M84 Flashbang (blinds and stuns anyone facing it with a clear line), C4 Charge and C4 Detonator. Assaults carry a
+  flashbang, Engineers two C4 and a detonator.
+- **Three new attachments:** 16x Long-Range Scope, Compact Suppressor, Skeleton Stock (36 in all).
+- Flat-colour boxes in the model kit (no texture space), so the scope views cost nothing in the guns' textures.
+
 ## 1.4.0: TaCZ-style gunplay
 
 - **First-person arms** on every gun: gloved hands and sleeves, the support hand on the handguard, pump or front grip.

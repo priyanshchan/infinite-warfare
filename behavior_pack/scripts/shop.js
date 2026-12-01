@@ -26,12 +26,13 @@ async function show(player, form) {
 export const GUN_PRICES = {
   glock17: 300, m1911: 350, deagle: 650, mp5: 900, ump45: 950, p90: 1200, rem870: 1000, m4a1: 1600, ak47: 1500,
   scar_h: 2200, m249: 2600, pkm: 2500, svd: 2400, awm: 3500, barrett: 4500, carl_gustaf: 2800, rpg7: 2200,
+  ak74: 1500, hk416: 1900, vector: 1400, m24: 3000, saiga12: 1500,
 };
 /** Ammunition: rounds per pack and the pack's price. */
 export const AMMO_PACKS = {
   ammo_9mm: [34, 40], ammo_45acp: [28, 45], ammo_50ae: [14, 70], ammo_57: [50, 80], ammo_556: [60, 90],
   ammo_762x39: [60, 90], ammo_762x51: [40, 110], ammo_762x54r: [40, 110], ammo_338: [10, 150], ammo_50bmg: [10, 200],
-  ammo_12g: [16, 60], ammo_84mm: [1, 250], ammo_pg7v: [1, 200],
+  ammo_12g: [16, 60], ammo_84mm: [1, 250], ammo_pg7v: [1, 200], ammo_545: [60, 90],
 };
 /** Attachment prices. */
 export const ATTACHMENT_PRICES = {
@@ -43,7 +44,8 @@ export const ATTACHMENT_PRICES = {
 };
 /** Equipment: name, how many per purchase, price. */
 export const EQUIPMENT = {
-  frag_grenade: ["Frag Grenade", 1, 150], smoke_grenade: ["Smoke Grenade", 1, 80], medkit: ["Medkit", 1, 100],
+  frag_grenade: ["Frag Grenade", 1, 150], smoke_grenade: ["Smoke Grenade", 1, 80], flashbang: ["M84 Flashbang", 1, 120],
+  c4: ["C4 Charge", 1, 300], detonator: ["C4 Detonator", 1, 150], medkit: ["Medkit", 1, 100],
   ammo_box: ["Ammo Box", 1, 150], binoculars: ["Binoculars", 1, 100], repair_tool: ["Repair Tool", 1, 300],
   combat_knife: ["Combat Knife", 1, 60], spawn_beacon: ["Spawn Beacon", 1, 400], sandbags: ["Sandbags", 8, 40],
   barbed_wire: ["Barbed Wire", 6, 60],

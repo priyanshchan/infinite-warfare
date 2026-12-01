@@ -71,7 +71,7 @@ def manifests():
         ],
         "dependencies": [
             {"uuid": UUIDS["rp_header"], "version": VERSION},
-            {"module_name": "@minecraft/server", "version": "2.0.0"},
+            {"module_name": "@minecraft/server", "version": "2.8.0"},
             {"module_name": "@minecraft/server-ui", "version": "2.0.0"},
         ],
         "metadata": {"authors": ["Frontline add-on contributors"], "license": "MIT"},
@@ -148,7 +148,7 @@ def items():
 
 
 # Player properties the scripts set and every client reads (see player_entity() and gunanims.py).
-PROPS = {"act": len(gunanims.ACTIONS), "shot": gunanims.SHOT_STATES - 1}
+PROPS = {"act": len(gunanims.ACTIONS), "shot": gunanims.SHOT_STATES - 1, "ads": 1}
 for _slot in attach.SLOT_ORDER:
     PROPS[f"a_{_slot}"] = len(attach.slot_items(_slot))
 
@@ -202,6 +202,11 @@ def attachables():
             })
             animate += [{"hide_hands": "!c.is_first_person"}, {"bob": "c.is_first_person"},
                         {"stance": "c.is_first_person"}, "actions", "shots"]
+            scope = viewmodel.scope_animation(NS, g)
+            if scope:
+                ANIMATIONS[f"animation.{NS}.vm.{key}.scope"] = scope
+                animations["scope"] = f"animation.{NS}.vm.{key}.scope"
+                animate.append({"scope": "c.is_first_person"})
             if getattr(g, "attachments", None):
                 name = f"animation.{NS}.gun.{key}.attachments"
                 ANIMATIONS[name] = attachment_animation(g)
@@ -237,6 +242,37 @@ def attachables():
         ANIMATIONS[f"animation.{NS}.player.aim_{kind}"] = {"loop": True, "bones": bones}
     gun_data(built)
     return built
+
+
+def c4_charge():
+    """A placed C4 charge: it sits where it was put until its owner's detonator fires it (explosives.js)."""
+    LANG.append(f"entity.{nid('c4_charge')}.name=C4 Charge")
+    write(BP / "entities" / "c4_charge.json", {
+        "format_version": "1.21.0",
+        "minecraft:entity": {
+            "description": {"identifier": nid("c4_charge"), "is_spawnable": False, "is_summonable": True, "is_experimental": False},
+            "components": {
+                "minecraft:type_family": {"family": ["frontline_c4", "inanimate"]},
+                "minecraft:health": {"value": 6, "max": 6},
+                "minecraft:collision_box": {"width": 0.4, "height": 0.25},
+                "minecraft:physics": {"has_gravity": True},
+                "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
+                "minecraft:knockback_resistance": {"value": 1.0},
+                "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": False}]},
+                "minecraft:persistent": {},
+            },
+        },
+    })
+    write(RP / "entity" / "c4_charge.entity.json", {
+        "format_version": "1.10.0",
+        "minecraft:client_entity": {"description": {
+            "identifier": nid("c4_charge"), "materials": {"default": "entity_alphatest"},
+            "textures": {"default": f"textures/models/projectiles/c4_charge"},
+            "geometry": {"default": f"geometry.{NS}.projectile_c4_charge"},
+            "animations": {"scale": f"animation.{NS}.projectile.small"}, "scripts": {"animate": ["scale"]},
+            "render_controllers": [f"controller.render.{NS}.single"],
+        }},
+    })
 
 
 def player_entity():
@@ -613,12 +649,12 @@ def projectiles(models):
         if damage:
             on_hit["impact_damage"] = {"damage": damage, "knockback": False, "semi_random_diff_damage": False,
                                        "destroy_on_hit": True}
-        if name in ("frag_grenade", "smoke_grenade"):
+        if name in ("frag_grenade", "smoke_grenade", "flashbang"):
             on_hit = {"stick_in_ground": {"shake_time": 0.0}}
         proj = {"on_hit": on_hit, "power": power or 0.8, "gravity": gravity, "inertia": 1.0, "liquid_inertia": 0.6,
                 "anchor": 1, "offset": [0, -0.1, 0], "uncertainty_base": 5.0 if name == "bullet" else 2.0,
                 "uncertainty_multiplier": 0.0, "reflect_on_hurt": False}
-        lifetime = 6 if name in ("frag_grenade", "smoke_grenade") else 4
+        lifetime = 6 if name in ("frag_grenade", "smoke_grenade", "flashbang") else 4
         write(BP / "entities" / f"{name}.json", {
             "format_version": "1.21.0",
             "minecraft:entity": {
@@ -919,6 +955,12 @@ def recipes():
     shapeless("ammo_57", [G, C, C, N], "ammo_57", 50)
     shapeless("ammo_762x51", [G, G, C, C, I], "ammo_762x51", 20)
     shapeless("ammo_50bmg", [G, G, G, C, C, I], "ammo_50bmg", 5)
+    shaped("ak74", ["III", "CPW", " C "], {"I": I, "P": P, "C": C, "W": W}, "ak74")
+    shaped("hk416", ["III", "IPC", " C "], {"I": I, "P": P, "C": C}, "hk416")
+    shaped("vector", ["III", "PPC"], {"I": I, "P": P, "C": C}, "vector")
+    shaped("m24", ["GII", "IPI", " C "], {"I": I, "P": P, "C": C, "G": "minecraft:spyglass"}, "m24")
+    shaped("saiga12", ["III", "WPW"], {"I": I, "P": P, "W": W}, "saiga12")
+    shapeless("ammo_545", [G, G, N, N], "ammo_545", 30)
     shapeless("ammo_9mm", [G, C, N], "ammo_9mm", 17)
     shapeless("ammo_45acp", [G, C, N, N], "ammo_45acp", 14)
     shapeless("ammo_556", [G, G, C, N], "ammo_556", 30)
@@ -933,6 +975,9 @@ def recipes():
         shaped(att_id, pattern, key, att_id, count)
     shaped("frag_grenade", [" N ", "NGN", " N "], {"N": I, "G": G}, "frag_grenade", 2)
     shaped("smoke_grenade", [" N ", "NCN", " N "], {"N": I, "C": "minecraft:coal"}, "smoke_grenade", 2)
+    shaped("flashbang", [" N ", "NGN", " S "], {"N": I, "G": G, "S": "minecraft:glowstone_dust"}, "flashbang", 2)
+    shapeless("c4", ["minecraft:tnt", "minecraft:slime_ball", "minecraft:paper"], "c4", 2)
+    shaped("detonator", [" R ", "ICI"], {"R": R, "I": I, "C": C}, "detonator")
     shaped("combat_knife", ["I", "S"], {"I": I, "S": "minecraft:stick"}, "combat_knife")
     shapeless("medkit", ["minecraft:paper", "minecraft:string", "minecraft:glistering_melon_slice", "minecraft:red_dye"], "medkit", 2)
     shapeless("ammo_box", ["minecraft:chest", G, I], "ammo_box", 2)
@@ -1016,6 +1061,14 @@ def particles():
                       **dot(0.35, [1.0, 0.2, 0.15, 1.0])}, "particles_add")
     particle("capture_nato", burst(14, 1.5, 1.0, -2, 0.12, [0.3, 0.55, 1.0, 1.0], radius=1.0), "particles_add")
     particle("capture_redfang", burst(14, 1.5, 1.0, -2, 0.12, [1.0, 0.3, 0.25, 1.0], radius=1.0), "particles_add")
+    particle("flash", {"minecraft:emitter_rate_instant": {"num_particles": 1},
+                       "minecraft:emitter_lifetime_once": {"active_time": 0.05}, "minecraft:emitter_shape_point": {},
+                       "minecraft:particle_lifetime_expression": {"max_lifetime": 0.25},
+                       "minecraft:particle_appearance_billboard": {
+                           "size": ["3.5 - variable.particle_age * 8", "3.5 - variable.particle_age * 8"],
+                           "facing_camera_mode": "rotate_xyz",
+                           "uv": {"texture_width": 128, "texture_height": 128, "uv": [0, 0], "uv_size": [8, 8]}},
+                       "minecraft:particle_appearance_tinting": {"color": [1.0, 1.0, 0.95, 1.0]}}, "particles_add")
     particle("laser_dot", {"minecraft:emitter_rate_instant": {"num_particles": 1},
                            "minecraft:emitter_lifetime_once": {"active_time": 0.05}, "minecraft:emitter_shape_point": {},
                            "minecraft:particle_lifetime_expression": {"max_lifetime": 0.11},
@@ -1060,7 +1113,10 @@ def main():
         soldier(name, spec)
     soldier_animations()
     corpse()
-    projectiles(M.projectile_models())
+    proj_models = M.projectile_models()
+    projectiles(proj_models)
+    save_model(proj_models["c4_charge"], "entity", "projectiles/c4_charge")
+    c4_charge()
     vehicles()
     capture_flag()
     loot_tables()

@@ -650,7 +650,8 @@ def projectile_models():
         f.fill("#ff9030")
     out["tank_shell"] = m
 
-    for key, builder in (("frag_grenade", H.frag_grenade), ("smoke_grenade", H.smoke_grenade)):
+    for key, builder in (("frag_grenade", H.frag_grenade), ("smoke_grenade", H.smoke_grenade),
+                         ("flashbang", H.flashbang), ("c4_charge", H.c4)):
         g = builder()
         m = Model(f"projectile_{key}", bounds=(1, 1, 0))
         bone = m.bone("root", (0, 0, 0))
@@ -854,6 +855,10 @@ def _ammo_50bmg(g):
     _rounds(g, 3, 36, 2.4, 12, 5.6)
 
 
+def _ammo_545(g):
+    _rounds(g, 5, 18, 1.0, 7, 2.8, case="#7a7f56")
+
+
 def _ammo_762x39(g):
     _rounds(g, 4, 18, 1.4, 6, 3.4, case="#9a8a5a")
 
@@ -899,7 +904,7 @@ def _field_ration(g):
 PROPS = {"ammo_9mm": _ammo_9mm, "ammo_45acp": _ammo_45acp, "ammo_556": _ammo_556, "ammo_762x39": _ammo_762x39,
          "ammo_762x54r": _ammo_762x54r, "ammo_338": _ammo_338, "ammo_12g": _ammo_12g, "ammo_84mm": _ammo_84mm,
          "ammo_pg7v": _ammo_pg7v, "ammo_50ae": _ammo_50ae, "ammo_57": _ammo_57, "ammo_762x51": _ammo_762x51,
-         "ammo_50bmg": _ammo_50bmg, "field_ration": _field_ration}
+         "ammo_50bmg": _ammo_50bmg, "ammo_545": _ammo_545, "field_ration": _field_ration}
 
 
 def props():

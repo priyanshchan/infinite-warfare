@@ -39,6 +39,9 @@ const battle = await load("battle.js");
 const patrols = await load("patrols.js");
 const vehicles = await load("vehicles.js");
 
+// left click: a swing of the arm with the gun in hand; right click: using it
+const shoot = (item) => world.afterEvents.playerSwingStart.fire({ player: alice, heldItemStack: item, swingSource: "Attack" });
+const rightClick = (item) => world.afterEvents.itemUse.fire({ source: alice, itemStack: item });
 let passed = 0;
 const check = (cond, msg) => {
   assert.ok(cond, msg);
@@ -67,7 +70,7 @@ alice.view = { x: body.x / bl, y: body.y / bl, z: body.z / bl }; // aim at the c
 const foe = world.getDimension("minecraft:overworld").spawnEntity("frontline:redfang_fighter", { x: 0.5, y: 64, z: 10.5 });
 await advance(25); // the gun is drawn first (TaCZ-style): no firing until it is up
 const pitch0 = alice.rotation.x;
-world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+shoot(rifle);
 await advance(10);
 const afterBurst = weapons.magOf(alice, AR);
 check(afterBurst >= 25 && afterBurst <= 27, "a press of the trigger fires a short automatic burst at the gun's rate");
@@ -92,7 +95,7 @@ check(alice.anims.some((a) => a.n === "animation.frontline.player.reload"), "oth
 // recoil: firing kicks the view upwards (pitch goes negative), then it settles part of the way back
 alice.rotation = { x: 0, y: 0 };
 alice.view = { x: 0, y: 0.5, z: -0.866 }; // into the sky, away from everyone
-world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+shoot(rifle);
 await advance(1);
 check(alice.rotation.x < 0, "recoil kicks the view up");
 await advance(5);
@@ -110,12 +113,12 @@ const buddy = world.getDimension("minecraft:overworld").spawnEntity("frontline:n
 const foeBefore = foe.health.currentValue;
 alice.view = { x: body.x / bl, y: body.y / bl, z: body.z / bl };
 await advance(20);
-world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+shoot(rifle);
 await advance(10);
 check(buddy.health.currentValue === 30, "friendly soldiers are not hit");
 check(foe.health.currentValue < foeBefore, "shots pass a teammate and hit the enemy behind");
 if (foe.isValid) {
-  world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+  shoot(rifle);
   await advance(10);
 }
 
@@ -126,11 +129,16 @@ check(alice.messages.some((m) => m.includes("Colt M4A1")), "the kill feed names 
 buddy.remove();
 const foe2 = world.getDimension("minecraft:overworld").spawnEntity("frontline:redfang_fighter", { x: 0.5, y: 64, z: 12.5 });
 alice.view = { x: 0, y: 0, z: 1 };
-alice.isSneaking = true; // crouching aims: a much tighter spread
-await advance(20);
-world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
 await advance(10);
-alice.isSneaking = false;
+rightClick(rifle); // right click: aim down the sights, a much tighter spread
+await advance(2);
+check(alice.props.get("frontline:ads") === 1 && alice.fov !== undefined && alice.fov < 70, "right click raises the sights and zooms the view");
+await advance(20);
+shoot(rifle);
+await advance(10);
+rightClick(rifle);
+await advance(2);
+check(alice.props.get("frontline:ads") === 0 && alice.fov === undefined, "a second right click lowers them and restores the view");
 check(!foe2.isValid, "one aimed burst to the head kills");
 check(alice.messages.some((m) => m.includes("HEADSHOT")), "the kill feed marks the headshot");
 for (const down of [true, false, true, false]) {
@@ -168,8 +176,8 @@ alice.inventory.slots[0] = pistol;
 alice.inventory.slots[3] = new ItemStack("frontline:ammo_9mm", 34);
 alice.view = { x: 0, y: 0.3, z: -0.95 };
 await advance(25);
-world.afterEvents.itemUse.fire({ source: alice, itemStack: pistol });
-world.afterEvents.itemUse.fire({ source: alice, itemStack: pistol });
+shoot(pistol);
+shoot(pistol);
 await advance(1);
 check(weapons.magOf(alice, "frontline:glock17") === 16, "a semi-automatic fires once per press, however fast you press");
 alice.inventory.slots[0] = rifle;
@@ -181,12 +189,12 @@ alice.selectedSlotIndex = 0;
 weapons.GUNS[AR].jam = 1; // every round jams
 await advance(20);
 const beforeJam = weapons.magOf(alice, AR);
-world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+shoot(rifle);
 await advance(10);
 const kind = weapons.stoppage(alice, AR);
 check(kind === "jam" || kind === "malfunction", "a round can jam the gun");
 check(weapons.magOf(alice, AR) === beforeJam - 1, "a stoppage stops automatic fire after the round that jammed");
-world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+shoot(rifle);
 await advance(10);
 check(weapons.magOf(alice, AR) === beforeJam - 1, "a stopped gun does not fire");
 check(alice.bar.includes("JAMMED") || alice.bar.includes("MALFUNCTION"), "the status bar says the gun is stopped");
@@ -209,7 +217,7 @@ for (let i = 0; i < 40 && !other; i++) {
     await advance(60);
   }
   await advance(20);
-  world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+  shoot(rifle);
   await advance(4);
   const k = weapons.stoppage(alice, AR);
   if (k && k !== kind) other = k;
@@ -255,13 +263,13 @@ att.fit(rifle2, "optic", "frontline:night_vision_4x");
 alice.inventory.slots[0] = rifle2;
 alice.view = { x: body.x / bl, y: body.y / bl, z: body.z / bl };
 mc.particles.length = 0;
-alice.isSneaking = true;
+rightClick(rifle2);
 await advance(10);
 check(mc.particles.some((p) => p.effect === "frontline:laser_dot"), "a laser puts a red dot where the gun points");
 check(mc.placed.some((p) => p.type === "minecraft:light_block_13"), "a flashlight lights up where the gun points");
 check(alice.effects.has("night_vision"), "aiming through the night-vision scope gives night vision");
-check(alice.effects.has("slowness"), "a magnified scope zooms in while aiming");
-alice.isSneaking = false;
+check(alice.fov !== undefined && Math.abs(alice.fov - weapons.fovFor(4)) < 0.01, "aiming through a 4x scope zooms the view to 4x");
+rightClick(rifle2);
 att.fit(rifle2, "side", undefined);
 att.fit(rifle2, "optic", undefined);
 alice.inventory.slots[0] = rifle2;
@@ -273,7 +281,7 @@ check(mc.placed.at(-1).type === "minecraft:air", "the flashlight's light goes ou
 const launcher = new ItemStack("frontline:rpg7", 1);
 alice.inventory.slots[0] = launcher;
 await advance(30);
-world.afterEvents.itemUse.fire({ source: alice, itemStack: launcher });
+shoot(launcher);
 await advance(2);
 const rocket = entities.find((e) => e.typeId === "frontline:rocket");
 check(rocket && rocket.projectile.owner === alice && rocket.projectile.shot, "the RPG-7 fires a rocket owned by the player");
@@ -378,27 +386,50 @@ await advance(30);
 weapons.startReload(alice, AR);
 await advance(70);
 const magBefore = weapons.magOf(alice, AR);
+const modeSwitch = async () => {
+  alice.isSneaking = true;
+  rightClick(rifle);
+  await advance(12);
+  alice.isSneaking = false;
+  await advance(12);
+};
 alice.isSprinting = true;
-world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
-await advance(12);
+shoot(rifle);
+await advance(6);
 alice.isSprinting = false;
-check(weapons.fireMode(alice, AR) === "burst" && weapons.magOf(alice, AR) === magBefore, "using a gun while sprinting switches it to burst instead of firing");
-world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+check(weapons.magOf(alice, AR) === magBefore, "a sprinting player cannot fire (the gun is lowered)");
+await modeSwitch();
+check(weapons.fireMode(alice, AR) === "burst" && weapons.magOf(alice, AR) === magBefore, "shift + right click switches the gun to burst");
+shoot(rifle);
 await advance(12);
 check(weapons.magOf(alice, AR) === magBefore - 3, "burst fires exactly three rounds");
-alice.isSprinting = true;
-world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
-await advance(12);
-alice.isSprinting = false;
-world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
-world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+await modeSwitch();
+shoot(rifle);
+shoot(rifle);
 await advance(12);
 check(weapons.fireMode(alice, AR) === "semi" && weapons.magOf(alice, AR) === magBefore - 4, "semi fires one round per press");
-alice.isSprinting = true;
-world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
-await advance(12);
-alice.isSprinting = false;
+await modeSwitch();
 check(weapons.fireMode(alice, AR) === "auto", "and back to automatic");
+
+// ---- C4: stick a charge, fire it with the detonator; a gun does not break blocks
+const c4 = new ItemStack("frontline:c4", 2);
+alice.inventory.slots[5] = c4;
+alice.selectedSlotIndex = 5;
+alice.view = { x: 0, y: -0.6, z: 0.8 };
+const boomsBefore = explosions.length;
+world.afterEvents.itemUse.fire({ source: alice, itemStack: c4 });
+await advance(2);
+check(entities.some((e) => e.typeId === "frontline:c4_charge" && e.dyn.get("fl:owner") === alice.id), "using C4 sticks a charge where you look");
+const det = new ItemStack("frontline:detonator", 1);
+alice.inventory.slots[6] = det;
+alice.selectedSlotIndex = 6;
+world.afterEvents.itemUse.fire({ source: alice, itemStack: det });
+await advance(10);
+check(explosions.length === boomsBefore + 1 && !entities.some((e) => e.typeId === "frontline:c4_charge"), "the detonator fires the charge");
+alice.selectedSlotIndex = 0;
+const brk = { itemStack: rifle, cancel: false };
+world.beforeEvents.playerBreakBlock.fire(brk);
+check(brk.cancel, "left clicking a block with a gun fires instead of breaking the block");
 
 // ---- money: funding on a timer, bounties for kills, the Armory
 const econ = await load("economy.js");

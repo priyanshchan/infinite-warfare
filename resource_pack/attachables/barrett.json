@@ -32,6 +32,7 @@
         "reload_empty": "animation.frontline.gun.barrett.reload_empty",
         "jam": "animation.frontline.gun.barrett.jam",
         "malfunction": "animation.frontline.gun.barrett.malfunction",
+        "scope": "animation.frontline.vm.barrett.scope",
         "attachments": "animation.frontline.gun.barrett.attachments"
       },
       "scripts": {
@@ -53,6 +54,9 @@
           },
           "actions",
           "shots",
+          {
+            "scope": "c.is_first_person"
+          },
           "attachments"
         ]
       },

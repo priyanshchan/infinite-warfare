@@ -1,0 +1,199 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.frontline.held_c4",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 5.0,
+        "visible_bounds_height": 5.0,
+        "visible_bounds_offset": [
+          0,
+          1.0,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "item",
+          "binding": "q.item_slot_to_bone_name(c.item_slot)",
+          "pivot": [
+            -6,
+            13.5,
+            0
+          ]
+        },
+        {
+          "name": "ads",
+          "parent": "item",
+          "pivot": [
+            -6,
+            13.5,
+            0
+          ]
+        },
+        {
+          "name": "sway",
+          "parent": "ads",
+          "pivot": [
+            -6,
+            13.5,
+            0
+          ]
+        },
+        {
+          "name": "gun",
+          "parent": "sway",
+          "pivot": [
+            -6,
+            13.5,
+            0
+          ]
+        },
+        {
+          "name": "frame",
+          "parent": "gun",
+          "pivot": [
+            -6,
+            13.5,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -14,
+                -0.5,
+                -4
+              ],
+              "size": [
+                16,
+                28,
+                8
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                -0.5,
+                -5
+              ],
+              "size": [
+                4,
+                28,
+                1
+              ],
+              "uv": [
+                48,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -11,
+                9.5,
+                -9
+              ],
+              "size": [
+                10,
+                12,
+                4
+              ],
+              "uv": [
+                66,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                18.5,
+                -10
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": [
+                28,
+                36
+              ]
+            },
+            {
+              "origin": [
+                -13.5,
+                10.5,
+                -8
+              ],
+              "size": [
+                2,
+                13,
+                2
+              ],
+              "uv": [
+                94,
+                0
+              ],
+              "inflate": -0.2
+            },
+            {
+              "origin": [
+                -13.5,
+                10.5,
+                -7
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": [
+                58,
+                0
+              ],
+              "inflate": -0.2
+            },
+            {
+              "origin": [
+                -9.5,
+                20.5,
+                -9.5
+              ],
+              "size": [
+                1,
+                2,
+                1
+              ],
+              "uv": [
+                34,
+                36
+              ],
+              "inflate": 0.2
+            },
+            {
+              "origin": [
+                -9.5,
+                21,
+                -22
+              ],
+              "size": [
+                1,
+                1,
+                13
+              ],
+              "uv": [
+                0,
+                36
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -646,6 +646,7 @@ export const GUN_DATA = {
       "key": "svd",
       "name": "SVD Dragunov",
       "caliber": "7.62x54mmR",
+      "scope": 4,
       "ammo": "frontline:ammo_762x54r",
       "mag": 10,
       "mode": "semi",
@@ -953,6 +954,7 @@ export const GUN_DATA = {
       "key": "awm",
       "name": "Accuracy International AWM",
       "caliber": ".338 Lapua Magnum",
+      "scope": 10,
       "ammo": "frontline:ammo_338",
       "mag": 5,
       "mode": "bolt",
@@ -1106,6 +1108,7 @@ export const GUN_DATA = {
       "key": "carl_gustaf",
       "name": "Carl Gustaf M4",
       "caliber": "84mm HEAT Round",
+      "scope": 3,
       "ammo": "frontline:ammo_84mm",
       "mag": 1,
       "mode": "launcher",
@@ -1152,6 +1155,7 @@ export const GUN_DATA = {
       "key": "rpg7",
       "name": "RPG-7",
       "caliber": "PG-7V Rocket",
+      "scope": 2.7,
       "ammo": "frontline:ammo_pg7v",
       "mag": 1,
       "mode": "launcher",
@@ -1193,6 +1197,413 @@ export const GUN_DATA = {
           "parent": "gun"
         }
       }
+    },
+    "frontline:ak74": {
+      "key": "ak74",
+      "name": "AK-74M",
+      "caliber": "5.45x39mm",
+      "ammo": "frontline:ammo_545",
+      "mag": 30,
+      "mode": "auto",
+      "rpm": 650,
+      "damage": 6.2,
+      "velocity": 900,
+      "drag": 0.0013,
+      "headshot": 1.9,
+      "hip": 2.6,
+      "ads": 0.5,
+      "vrec": 0.9,
+      "hrec": 0.5,
+      "bloom": 0.22,
+      "sound": "frontline.ak47",
+      "jam": 0.0015,
+      "pose": "rifle",
+      "timing": {
+        "draw": 14,
+        "inspect": 64,
+        "jam": 28,
+        "malfunction": 64,
+        "mode": 10,
+        "fire": 4,
+        "reload": 48,
+        "reload_empty": 58
+      },
+      "slots": [
+        "optic",
+        "muzzle",
+        "underbarrel",
+        "side",
+        "stock",
+        "magazine"
+      ],
+      "mounts": {
+        "optic": {
+          "f": 8,
+          "u": 20.5,
+          "s": 0.0,
+          "length": 18,
+          "bore": 2.0,
+          "parent": "gun"
+        },
+        "muzzle": {
+          "f": 79,
+          "u": 12.0,
+          "s": 0.0,
+          "length": 0,
+          "bore": 2,
+          "parent": "gun"
+        },
+        "underbarrel": {
+          "f": 46,
+          "u": 6,
+          "s": 0.0,
+          "length": 12,
+          "bore": 2.0,
+          "parent": "gun"
+        },
+        "side": {
+          "f": 46,
+          "u": 10,
+          "s": 5.2,
+          "length": 10,
+          "bore": 2.0,
+          "parent": "gun"
+        },
+        "stock": {
+          "f": -14,
+          "u": 10,
+          "s": 0.0,
+          "length": 0,
+          "bore": 2.0,
+          "parent": "gun"
+        }
+      }
+    },
+    "frontline:hk416": {
+      "key": "hk416",
+      "name": "H&K HK416",
+      "caliber": "5.56x45mm NATO",
+      "ammo": "frontline:ammo_556",
+      "mag": 30,
+      "mode": "auto",
+      "rpm": 850,
+      "damage": 6.0,
+      "velocity": 880,
+      "drag": 0.0012,
+      "headshot": 1.9,
+      "hip": 2.3,
+      "ads": 0.42,
+      "vrec": 0.8,
+      "hrec": 0.4,
+      "bloom": 0.2,
+      "sound": "frontline.assault_rifle",
+      "jam": 0.0012,
+      "pose": "rifle",
+      "timing": {
+        "draw": 14,
+        "inspect": 64,
+        "jam": 28,
+        "malfunction": 64,
+        "mode": 10,
+        "fire": 3,
+        "reload": 44,
+        "reload_empty": 54
+      },
+      "slots": [
+        "optic",
+        "muzzle",
+        "underbarrel",
+        "side",
+        "stock",
+        "magazine"
+      ],
+      "mounts": {
+        "optic": {
+          "f": 8,
+          "u": 19,
+          "s": 0.0,
+          "length": 24,
+          "bore": 2.0,
+          "parent": "gun"
+        },
+        "muzzle": {
+          "f": 72,
+          "u": 13.5,
+          "s": 0.0,
+          "length": 0,
+          "bore": 2.2,
+          "parent": "gun"
+        },
+        "underbarrel": {
+          "f": 40,
+          "u": 8,
+          "s": 0.0,
+          "length": 14,
+          "bore": 2.0,
+          "parent": "gun"
+        },
+        "side": {
+          "f": 40,
+          "u": 13.5,
+          "s": 4.5,
+          "length": 10,
+          "bore": 2.0,
+          "parent": "gun"
+        },
+        "stock": {
+          "f": -8,
+          "u": 13,
+          "s": 0.0,
+          "length": 0,
+          "bore": 2.0,
+          "parent": "gun"
+        }
+      }
+    },
+    "frontline:vector": {
+      "key": "vector",
+      "name": "KRISS Vector",
+      "caliber": ".45 ACP",
+      "ammo": "frontline:ammo_45acp",
+      "mag": 25,
+      "mode": "auto",
+      "rpm": 1200,
+      "damage": 5.6,
+      "velocity": 290,
+      "drag": 0.0021,
+      "headshot": 1.6,
+      "hip": 2.4,
+      "ads": 0.9,
+      "vrec": 0.45,
+      "hrec": 0.35,
+      "bloom": 0.15,
+      "sound": "frontline.smg",
+      "jam": 0.003,
+      "pose": "rifle",
+      "timing": {
+        "draw": 12,
+        "inspect": 60,
+        "jam": 26,
+        "malfunction": 60,
+        "mode": 10,
+        "fire": 2,
+        "reload": 40,
+        "reload_empty": 50
+      },
+      "slots": [
+        "optic",
+        "muzzle",
+        "underbarrel",
+        "side",
+        "stock",
+        "magazine"
+      ],
+      "mounts": {
+        "optic": {
+          "f": 8,
+          "u": 19,
+          "s": 0.0,
+          "length": 24,
+          "bore": 2.0,
+          "parent": "gun"
+        },
+        "muzzle": {
+          "f": 72,
+          "u": 13.5,
+          "s": 0.0,
+          "length": 0,
+          "bore": 2.2,
+          "parent": "gun"
+        },
+        "underbarrel": {
+          "f": 40,
+          "u": 8,
+          "s": 0.0,
+          "length": 14,
+          "bore": 2.0,
+          "parent": "gun"
+        },
+        "side": {
+          "f": 40,
+          "u": 13.5,
+          "s": 4.5,
+          "length": 10,
+          "bore": 2.0,
+          "parent": "gun"
+        },
+        "stock": {
+          "f": -8,
+          "u": 13,
+          "s": 0.0,
+          "length": 0,
+          "bore": 2.0,
+          "parent": "gun"
+        }
+      }
+    },
+    "frontline:m24": {
+      "key": "m24",
+      "name": "M24 SWS",
+      "caliber": "7.62x51mm NATO",
+      "scope": 10,
+      "ammo": "frontline:ammo_762x51",
+      "mag": 5,
+      "mode": "bolt",
+      "rpm": 40,
+      "damage": 20.0,
+      "velocity": 790,
+      "drag": 0.0007,
+      "headshot": 2.4,
+      "hip": 4.2,
+      "ads": 0.06,
+      "vrec": 4.5,
+      "hrec": 0.9,
+      "bloom": 0.0,
+      "sound": "frontline.sniper",
+      "jam": 0.001,
+      "pose": "rifle",
+      "timing": {
+        "draw": 16,
+        "inspect": 64,
+        "jam": 34,
+        "malfunction": 76,
+        "mode": 10,
+        "fire": 30,
+        "reload": 66,
+        "reload_empty": 76
+      },
+      "slots": [
+        "optic",
+        "muzzle",
+        "underbarrel",
+        "side",
+        "stock",
+        "magazine"
+      ],
+      "mounts": {
+        "optic": {
+          "f": 8,
+          "u": 19,
+          "s": 0.0,
+          "length": 24,
+          "bore": 2.0,
+          "parent": "gun"
+        },
+        "muzzle": {
+          "f": 72,
+          "u": 13.5,
+          "s": 0.0,
+          "length": 0,
+          "bore": 2.2,
+          "parent": "gun"
+        },
+        "underbarrel": {
+          "f": 40,
+          "u": 8,
+          "s": 0.0,
+          "length": 14,
+          "bore": 2.0,
+          "parent": "gun"
+        },
+        "side": {
+          "f": 40,
+          "u": 13.5,
+          "s": 4.5,
+          "length": 10,
+          "bore": 2.0,
+          "parent": "gun"
+        },
+        "stock": {
+          "f": -8,
+          "u": 13,
+          "s": 0.0,
+          "length": 0,
+          "bore": 2.0,
+          "parent": "gun"
+        }
+      }
+    },
+    "frontline:saiga12": {
+      "key": "saiga12",
+      "name": "Saiga-12K",
+      "caliber": "12 Gauge 00 Buckshot",
+      "ammo": "frontline:ammo_12g",
+      "mag": 8,
+      "mode": "semi",
+      "rpm": 180,
+      "damage": 3.0,
+      "pellets": 9,
+      "velocity": 400,
+      "drag": 0.006,
+      "headshot": 1.3,
+      "hip": 5.0,
+      "ads": 3.8,
+      "vrec": 4.0,
+      "hrec": 1.4,
+      "bloom": 0.8,
+      "sound": "frontline.shotgun",
+      "jam": 0.006,
+      "pose": "rifle",
+      "timing": {
+        "draw": 14,
+        "inspect": 64,
+        "jam": 28,
+        "malfunction": 64,
+        "mode": 10,
+        "fire": 5,
+        "reload": 50,
+        "reload_empty": 60
+      },
+      "slots": [
+        "optic",
+        "muzzle",
+        "underbarrel",
+        "side",
+        "stock",
+        "magazine"
+      ],
+      "mounts": {
+        "optic": {
+          "f": 8,
+          "u": 19,
+          "s": 0.0,
+          "length": 24,
+          "bore": 2.0,
+          "parent": "gun"
+        },
+        "muzzle": {
+          "f": 72,
+          "u": 13.5,
+          "s": 0.0,
+          "length": 0,
+          "bore": 2.2,
+          "parent": "gun"
+        },
+        "underbarrel": {
+          "f": 40,
+          "u": 8,
+          "s": 0.0,
+          "length": 14,
+          "bore": 2.0,
+          "parent": "gun"
+        },
+        "side": {
+          "f": 40,
+          "u": 13.5,
+          "s": 4.5,
+          "length": 10,
+          "bore": 2.0,
+          "parent": "gun"
+        },
+        "stock": {
+          "f": -8,
+          "u": 13,
+          "s": 0.0,
+          "length": 0,
+          "bore": 2.0,
+          "parent": "gun"
+        }
+      }
     }
   },
   "attachments": {
@@ -1207,10 +1618,14 @@ export const GUN_DATA = {
         "frontline:mp5",
         "frontline:ump45",
         "frontline:p90",
+        "frontline:vector",
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
-        "frontline:rem870"
+        "frontline:ak74",
+        "frontline:hk416",
+        "frontline:rem870",
+        "frontline:saiga12"
       ],
       "mods": {
         "zoom": 1,
@@ -1226,12 +1641,16 @@ export const GUN_DATA = {
         "frontline:mp5",
         "frontline:ump45",
         "frontline:p90",
+        "frontline:vector",
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:m249",
         "frontline:pkm",
         "frontline:rem870",
+        "frontline:saiga12",
         "frontline:svd"
       ],
       "mods": {
@@ -1248,12 +1667,16 @@ export const GUN_DATA = {
         "frontline:mp5",
         "frontline:ump45",
         "frontline:p90",
+        "frontline:vector",
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:m249",
         "frontline:pkm",
-        "frontline:rem870"
+        "frontline:rem870",
+        "frontline:saiga12"
       ],
       "mods": {
         "zoom": 1,
@@ -1270,6 +1693,8 @@ export const GUN_DATA = {
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:m249",
         "frontline:pkm",
         "frontline:svd"
@@ -1288,12 +1713,16 @@ export const GUN_DATA = {
         "frontline:mp5",
         "frontline:ump45",
         "frontline:p90",
+        "frontline:vector",
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:m249",
         "frontline:pkm",
         "frontline:rem870",
+        "frontline:saiga12",
         "frontline:svd"
       ],
       "mods": {
@@ -1310,11 +1739,14 @@ export const GUN_DATA = {
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:m249",
         "frontline:pkm",
         "frontline:svd",
         "frontline:awm",
-        "frontline:barrett"
+        "frontline:barrett",
+        "frontline:m24"
       ],
       "mods": {
         "zoom": 4,
@@ -1330,11 +1762,14 @@ export const GUN_DATA = {
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:m249",
         "frontline:pkm",
         "frontline:svd",
         "frontline:awm",
-        "frontline:barrett"
+        "frontline:barrett",
+        "frontline:m24"
       ],
       "mods": {
         "zoom": 6,
@@ -1350,9 +1785,12 @@ export const GUN_DATA = {
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:svd",
         "frontline:awm",
-        "frontline:barrett"
+        "frontline:barrett",
+        "frontline:m24"
       ],
       "mods": {
         "zoom": 8,
@@ -1367,7 +1805,8 @@ export const GUN_DATA = {
       "guns": [
         "frontline:svd",
         "frontline:awm",
-        "frontline:barrett"
+        "frontline:barrett",
+        "frontline:m24"
       ],
       "mods": {
         "zoom": 12,
@@ -1383,11 +1822,14 @@ export const GUN_DATA = {
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:m249",
         "frontline:pkm",
         "frontline:svd",
         "frontline:awm",
-        "frontline:barrett"
+        "frontline:barrett",
+        "frontline:m24"
       ],
       "mods": {
         "zoom": 4,
@@ -1395,6 +1837,21 @@ export const GUN_DATA = {
         "nv": 1
       },
       "index": 10
+    },
+    "frontline:sniper_16x": {
+      "key": "sniper_16x",
+      "name": "16x Long-Range Scope",
+      "slot": "optic",
+      "guns": [
+        "frontline:awm",
+        "frontline:barrett",
+        "frontline:m24"
+      ],
+      "mods": {
+        "zoom": 16,
+        "ads": 0.3
+      },
+      "index": 11
     },
     "frontline:pistol_suppressor": {
       "key": "pistol_suppressor",
@@ -1406,7 +1863,8 @@ export const GUN_DATA = {
         "frontline:deagle",
         "frontline:mp5",
         "frontline:ump45",
-        "frontline:p90"
+        "frontline:p90",
+        "frontline:vector"
       ],
       "mods": {
         "noise": 0.25,
@@ -1416,6 +1874,31 @@ export const GUN_DATA = {
       },
       "index": 1
     },
+    "frontline:compact_suppressor": {
+      "key": "compact_suppressor",
+      "name": "Compact Suppressor",
+      "slot": "muzzle",
+      "guns": [
+        "frontline:glock17",
+        "frontline:m1911",
+        "frontline:deagle",
+        "frontline:mp5",
+        "frontline:ump45",
+        "frontline:p90",
+        "frontline:vector",
+        "frontline:m4a1",
+        "frontline:ak47",
+        "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416"
+      ],
+      "mods": {
+        "noise": 0.4,
+        "flash": 1,
+        "velocity": 0.97
+      },
+      "index": 2
+    },
     "frontline:rifle_suppressor": {
       "key": "rifle_suppressor",
       "name": "Rifle Suppressor",
@@ -1424,11 +1907,14 @@ export const GUN_DATA = {
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:m249",
         "frontline:pkm",
         "frontline:svd",
         "frontline:awm",
-        "frontline:barrett"
+        "frontline:barrett",
+        "frontline:m24"
       ],
       "mods": {
         "noise": 0.3,
@@ -1437,7 +1923,7 @@ export const GUN_DATA = {
         "vrec": 0.9,
         "hrec": 0.9
       },
-      "index": 2
+      "index": 3
     },
     "frontline:compensator": {
       "key": "compensator",
@@ -1450,9 +1936,12 @@ export const GUN_DATA = {
         "frontline:mp5",
         "frontline:ump45",
         "frontline:p90",
+        "frontline:vector",
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:m249",
         "frontline:pkm"
       ],
@@ -1461,7 +1950,7 @@ export const GUN_DATA = {
         "vrec": 0.9,
         "noise": 1.1
       },
-      "index": 3
+      "index": 4
     },
     "frontline:muzzle_brake": {
       "key": "muzzle_brake",
@@ -1471,17 +1960,20 @@ export const GUN_DATA = {
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:m249",
         "frontline:pkm",
         "frontline:svd",
         "frontline:awm",
-        "frontline:barrett"
+        "frontline:barrett",
+        "frontline:m24"
       ],
       "mods": {
         "vrec": 0.7,
         "noise": 1.2
       },
-      "index": 4
+      "index": 5
     },
     "frontline:flash_hider": {
       "key": "flash_hider",
@@ -1491,9 +1983,12 @@ export const GUN_DATA = {
         "frontline:mp5",
         "frontline:ump45",
         "frontline:p90",
+        "frontline:vector",
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:m249",
         "frontline:pkm",
         "frontline:svd"
@@ -1502,33 +1997,35 @@ export const GUN_DATA = {
         "flash": 1,
         "vrec": 0.95
       },
-      "index": 5
+      "index": 6
     },
     "frontline:full_choke": {
       "key": "full_choke",
       "name": "Full Choke",
       "slot": "muzzle",
       "guns": [
-        "frontline:rem870"
+        "frontline:rem870",
+        "frontline:saiga12"
       ],
       "mods": {
         "spread": 0.6,
         "ads": 0.6
       },
-      "index": 6
+      "index": 7
     },
     "frontline:cylinder_choke": {
       "key": "cylinder_choke",
       "name": "Cylinder Choke",
       "slot": "muzzle",
       "guns": [
-        "frontline:rem870"
+        "frontline:rem870",
+        "frontline:saiga12"
       ],
       "mods": {
         "spread": 0.82,
         "velocity": 1.05
       },
-      "index": 7
+      "index": 8
     },
     "frontline:vertical_grip": {
       "key": "vertical_grip",
@@ -1538,9 +2035,12 @@ export const GUN_DATA = {
         "frontline:mp5",
         "frontline:ump45",
         "frontline:p90",
+        "frontline:vector",
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:m249",
         "frontline:pkm"
       ],
@@ -1557,9 +2057,12 @@ export const GUN_DATA = {
         "frontline:mp5",
         "frontline:ump45",
         "frontline:p90",
+        "frontline:vector",
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:m249",
         "frontline:pkm"
       ],
@@ -1577,9 +2080,12 @@ export const GUN_DATA = {
         "frontline:mp5",
         "frontline:ump45",
         "frontline:p90",
+        "frontline:vector",
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:m249",
         "frontline:pkm"
       ],
@@ -1598,9 +2104,12 @@ export const GUN_DATA = {
         "frontline:mp5",
         "frontline:ump45",
         "frontline:p90",
+        "frontline:vector",
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:m249",
         "frontline:pkm",
         "frontline:svd"
@@ -1619,11 +2128,14 @@ export const GUN_DATA = {
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:m249",
         "frontline:pkm",
         "frontline:svd",
         "frontline:awm",
-        "frontline:barrett"
+        "frontline:barrett",
+        "frontline:m24"
       ],
       "mods": {
         "bipod": 1
@@ -1641,15 +2153,20 @@ export const GUN_DATA = {
         "frontline:mp5",
         "frontline:ump45",
         "frontline:p90",
+        "frontline:vector",
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:rem870",
+        "frontline:saiga12",
         "frontline:m249",
         "frontline:pkm",
         "frontline:svd",
         "frontline:awm",
-        "frontline:barrett"
+        "frontline:barrett",
+        "frontline:m24"
       ],
       "mods": {
         "spread": 0.65,
@@ -1668,15 +2185,20 @@ export const GUN_DATA = {
         "frontline:mp5",
         "frontline:ump45",
         "frontline:p90",
+        "frontline:vector",
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:rem870",
+        "frontline:saiga12",
         "frontline:m249",
         "frontline:pkm",
         "frontline:svd",
         "frontline:awm",
-        "frontline:barrett"
+        "frontline:barrett",
+        "frontline:m24"
       ],
       "mods": {
         "light": 1
@@ -1694,15 +2216,20 @@ export const GUN_DATA = {
         "frontline:mp5",
         "frontline:ump45",
         "frontline:p90",
+        "frontline:vector",
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:rem870",
+        "frontline:saiga12",
         "frontline:m249",
         "frontline:pkm",
         "frontline:svd",
         "frontline:awm",
-        "frontline:barrett"
+        "frontline:barrett",
+        "frontline:m24"
       ],
       "mods": {
         "spread": 0.8,
@@ -1719,12 +2246,16 @@ export const GUN_DATA = {
         "frontline:mp5",
         "frontline:ump45",
         "frontline:p90",
+        "frontline:vector",
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:m249",
         "frontline:pkm",
-        "frontline:rem870"
+        "frontline:rem870",
+        "frontline:saiga12"
       ],
       "mods": {
         "vrec": 0.8,
@@ -1741,15 +2272,40 @@ export const GUN_DATA = {
         "frontline:mp5",
         "frontline:ump45",
         "frontline:p90",
+        "frontline:vector",
         "frontline:m4a1",
         "frontline:ak47",
-        "frontline:scar_h"
+        "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416"
       ],
       "mods": {
         "spread": 0.85,
         "vrec": 1.1
       },
       "index": 2
+    },
+    "frontline:skeleton_stock": {
+      "key": "skeleton_stock",
+      "name": "Skeleton Stock",
+      "slot": "stock",
+      "guns": [
+        "frontline:mp5",
+        "frontline:ump45",
+        "frontline:p90",
+        "frontline:vector",
+        "frontline:m4a1",
+        "frontline:ak47",
+        "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416"
+      ],
+      "mods": {
+        "spread": 0.9,
+        "ads": 0.95,
+        "vrec": 1.05
+      },
+      "index": 3
     },
     "frontline:precision_stock": {
       "key": "precision_stock",
@@ -1759,15 +2315,18 @@ export const GUN_DATA = {
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:svd",
         "frontline:awm",
-        "frontline:barrett"
+        "frontline:barrett",
+        "frontline:m24"
       ],
       "mods": {
         "ads": 0.8,
         "hrec": 0.8
       },
-      "index": 3
+      "index": 4
     },
     "frontline:extended_mag": {
       "key": "extended_mag",
@@ -1780,12 +2339,17 @@ export const GUN_DATA = {
         "frontline:mp5",
         "frontline:ump45",
         "frontline:p90",
+        "frontline:vector",
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:svd",
         "frontline:awm",
-        "frontline:barrett"
+        "frontline:barrett",
+        "frontline:m24",
+        "frontline:saiga12"
       ],
       "mods": {
         "mag": 1.5,
@@ -1801,9 +2365,12 @@ export const GUN_DATA = {
         "frontline:mp5",
         "frontline:ump45",
         "frontline:p90",
+        "frontline:vector",
         "frontline:m4a1",
         "frontline:ak47",
-        "frontline:scar_h"
+        "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416"
       ],
       "mods": {
         "mag": 2.0,
@@ -1823,12 +2390,16 @@ export const GUN_DATA = {
         "frontline:mp5",
         "frontline:ump45",
         "frontline:p90",
+        "frontline:vector",
         "frontline:m4a1",
         "frontline:ak47",
         "frontline:scar_h",
+        "frontline:ak74",
+        "frontline:hk416",
         "frontline:svd",
         "frontline:awm",
-        "frontline:barrett"
+        "frontline:barrett",
+        "frontline:m24"
       ],
       "mods": {
         "reload": 0.7

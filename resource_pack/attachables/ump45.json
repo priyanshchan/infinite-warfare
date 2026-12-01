@@ -32,6 +32,7 @@
         "reload_empty": "animation.frontline.gun.ump45.reload_empty",
         "jam": "animation.frontline.gun.ump45.jam",
         "malfunction": "animation.frontline.gun.ump45.malfunction",
+        "scope": "animation.frontline.vm.ump45.scope",
         "attachments": "animation.frontline.gun.ump45.attachments"
       },
       "scripts": {
@@ -53,6 +54,9 @@
           },
           "actions",
           "shots",
+          {
+            "scope": "c.is_first_person"
+          },
           "attachments"
         ]
       },

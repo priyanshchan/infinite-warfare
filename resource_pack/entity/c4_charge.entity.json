@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "frontline:c4_charge",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/models/projectiles/c4_charge"
+      },
+      "geometry": {
+        "default": "geometry.frontline.projectile_c4_charge"
+      },
+      "animations": {
+        "scale": "animation.frontline.projectile.small"
+      },
+      "scripts": {
+        "animate": [
+          "scale"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.frontline.single"
+      ]
+    }
+  }
+}

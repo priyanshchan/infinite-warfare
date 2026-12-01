@@ -32,6 +32,7 @@
         "reload_empty": "animation.frontline.gun.scar_h.reload_empty",
         "jam": "animation.frontline.gun.scar_h.jam",
         "malfunction": "animation.frontline.gun.scar_h.malfunction",
+        "scope": "animation.frontline.vm.scar_h.scope",
         "attachments": "animation.frontline.gun.scar_h.attachments"
       },
       "scripts": {
@@ -53,6 +54,9 @@
           },
           "actions",
           "shots",
+          {
+            "scope": "c.is_first_person"
+          },
           "attachments"
         ]
       },

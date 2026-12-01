@@ -1,0 +1,148 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.frontline.held_detonator",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 5.0,
+        "visible_bounds_height": 5.0,
+        "visible_bounds_offset": [
+          0,
+          1.0,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "item",
+          "binding": "q.item_slot_to_bone_name(c.item_slot)",
+          "pivot": [
+            -6,
+            13.5,
+            0
+          ]
+        },
+        {
+          "name": "ads",
+          "parent": "item",
+          "pivot": [
+            -6,
+            13.5,
+            0
+          ]
+        },
+        {
+          "name": "sway",
+          "parent": "ads",
+          "pivot": [
+            -6,
+            13.5,
+            0
+          ]
+        },
+        {
+          "name": "gun",
+          "parent": "sway",
+          "pivot": [
+            -6,
+            13.5,
+            0
+          ]
+        },
+        {
+          "name": "frame",
+          "parent": "gun",
+          "pivot": [
+            -6,
+            13.5,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -10,
+                7.5,
+                -12
+              ],
+              "size": [
+                8,
+                12,
+                22
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -9,
+                10.5,
+                -14
+              ],
+              "size": [
+                6,
+                6,
+                2
+              ],
+              "uv": [
+                38,
+                34
+              ]
+            },
+            {
+              "origin": [
+                -9.5,
+                9.5,
+                -15
+              ],
+              "size": [
+                7,
+                8,
+                1
+              ],
+              "uv": [
+                22,
+                34
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                16.5,
+                -30
+              ],
+              "size": [
+                1,
+                2,
+                30
+              ],
+              "uv": [
+                60,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -10.5,
+                7.5,
+                10
+              ],
+              "size": [
+                9,
+                12,
+                2
+              ],
+              "uv": [
+                0,
+                34
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

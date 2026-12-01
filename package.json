@@ -7,7 +7,7 @@
     "test": "node tools/sim/test.js"
   },
   "devDependencies": {
-    "@minecraft/server": "2.0.0",
+    "@minecraft/server": "2.8.0",
     "@minecraft/server-ui": "2.0.0",
     "typescript": "5.6.3"
   }

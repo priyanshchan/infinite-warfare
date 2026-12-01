@@ -34,6 +34,8 @@ export const ObjectiveSortOrder = { Ascending: 0, Descending: 1 };
 export const EquipmentSlot = { Head: "Head", Chest: "Chest", Legs: "Legs", Feet: "Feet", Mainhand: "Mainhand", Offhand: "Offhand" };
 export const EntityInitializationCause = { Spawned: "Spawned", Loaded: "Loaded" };
 export const EffectTypes = { get: (n) => ({ id: n }) };
+export const EasingType = { OutQuad: "OutQuad", Linear: "Linear" };
+export const EntitySwingSource = { Attack: "Attack", Mine: "Mine", UseItem: "UseItem", Build: "Build", Interact: "Interact", None: "None" };
 export class BlockVolume { constructor(from, to) { this.from = from; this.to = to; } }
 export const BlockPermutation = { resolve: (t) => ({ type: { id: t } }) };
 
@@ -42,7 +44,7 @@ export class ItemStack {
     this.typeId = typeId;
     this.amount = amount;
     const single = ["glock17", "m1911", "mp5", "ump45", "m4a1", "ak47", "m249", "rem870", "awm", "svd", "carl_gustaf", "rpg7",
-      "deagle", "p90", "scar_h", "barrett", "pkm", "combat_knife", "field_radio", "binoculars", "repair_tool", "jeep_kit", "tank_kit"].map((n) => `frontline:${n}`);
+      "deagle", "p90", "scar_h", "barrett", "pkm", "ak74", "hk416", "vector", "m24", "saiga12", "combat_knife", "field_radio", "binoculars", "repair_tool", "jeep_kit", "tank_kit"].map((n) => `frontline:${n}`);
     this.maxAmount = single.includes(typeId) || /helmet|chestplate/.test(typeId) ? 1 : typeId.endsWith("grenade") ? 4 : 64;
     this.props = new Map();
   }
@@ -228,6 +230,9 @@ export function makePlayer(name) {
   p.mode = GameMode.Survival;
   p.getGameMode = () => p.mode;
   p.cooldowns = [];
+  p.fov = undefined;
+  p.camera = { setFov: (o) => { p.fov = o?.fov; } };
+  p.runCommand = (c) => { commands.push(c); if (c.includes("fov_clear")) p.fov = undefined; return { successCount: 1 }; };
   p.startItemCooldown = (category, ticks) => p.cooldowns.push({ category, ticks, at: tick });
   p.sendMessage = (m) => p.messages.push(m);
   p.playSound = (s) => p.heard.push(s);
@@ -262,9 +267,9 @@ export const world = {
   afterEvents: {
     worldLoad: signal(), itemUse: signal(), entitySpawn: signal(), entityLoad: signal(), entityDie: signal(), entityHurt: signal(), playerSpawn: signal(),
     projectileHitEntity: signal(), projectileHitBlock: signal(), playerPlaceBlock: signal(), playerBreakBlock: signal(),
-    playerInteractWithBlock: signal(),
+    playerInteractWithBlock: signal(), playerSwingStart: signal(),
   },
-  beforeEvents: { playerInteractWithBlock: signal() },
+  beforeEvents: { playerInteractWithBlock: signal(), playerBreakBlock: signal() },
   scoreboard: {
     objectives,
     getObjective: (n) => objectives.get(n),

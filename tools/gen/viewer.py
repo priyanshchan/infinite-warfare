@@ -134,8 +134,9 @@ def draw(canvas, project, model: Model, anim, show=("body", "head", "rightArm", 
     for b in model.bones:
         for c in b.cubes:
             u, v = c.uv
+            flat = getattr(c, "flat", None)
             for tl, tr, bl, (du, dv, tw, th), light in faces(c.origin, c.size, c.inflate):
-                if tw == 0 or th == 0:
+                if (tw == 0 or th == 0) and flat is None:
                     continue
                 pts = np.array([tl, tr, bl], float)
                 if c.rotation:
@@ -144,6 +145,11 @@ def draw(canvas, project, model: Model, anim, show=("body", "head", "rightArm", 
                 pts = transform(pts, b.name, bones, anim)
                 scr, z = project(pts)
                 if scr is None:
+                    continue
+
+                if flat is not None:
+                    col = np.array([int(flat.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)], np.float32)
+                    canvas.quad(scr, z, lambda s, t, col=col: (np.broadcast_to(col, s.shape + (3,)), np.ones(s.shape, bool)), light)
                     continue
 
                 def sample(s, t, u=u + du, v=v + dv, tw=tw, th=th):

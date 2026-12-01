@@ -140,6 +140,21 @@ class Held:
         paint(c, color, noise, self.seed + len(target.cubes) * 7)
         return c
 
+    def flat(self, f0, f1, u0, u1, s0, s1, color, inflate=0.0, roll=0.0, pivot=None, bone=None):
+        """A box of one flat colour that takes no texture space (scope housings, reticles)."""
+        size = (max(1, round(s1 - s0)), max(1, round(f1 - f0)), max(1, round(u1 - u0)))
+        origin = (GRIP[0] + s0, GRIP[1] + f0, GRIP[2] - (u0 + size[2]))
+        rotation = piv = None
+        if roll:
+            pf, pu = pivot[:2] if pivot else ((f0 + f1) / 2, (u0 + u1) / 2)
+            ps = pivot[2] if pivot and len(pivot) > 2 else (s0 + s1) / 2
+            piv = self.at(pf, pu, ps)
+            rotation = (0, roll, 0)
+        target = self.bones[bone] if bone else self.cur
+        c = target.flat_cube(origin, size, color, inflate, rotation, piv)
+        c.ext = (f0, f0 + size[1], u0, u0 + size[2], s0, s0 + size[0])
+        return c
+
     def rod(self, f0, f1, cu, cs, r, color, noise=2, bone=None, facets=None):
         """A round bar along the barrel axis. In full detail its section is a polygon of 4n sides made from n
         square boxes turned evenly about the axis (16 sides for thick bars); at LOW detail (soldiers' guns),
