@@ -146,6 +146,10 @@ def draw(canvas, project, model: Model, anim, show=("body", "head", "rightArm", 
                 scr, z = project(pts)
                 if scr is None:
                     continue
+                # the face's fourth corner must be in front of the eye too (faces are drawn as parallelograms)
+                far, _ = project((pts[1] + pts[2] - pts[0])[None, :])
+                if far is None:
+                    continue
 
                 if flat is not None:
                     col = np.array([int(flat.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)], np.float32)
@@ -193,7 +197,7 @@ def first_person(model, hold, size=(480, 300), fov=70.0, extra=None):
     def project(pts):
         q = pts - eye
         depth = q[:, 2]
-        if np.any(depth < 0.5):
+        if np.any(depth < 2.0):  # a near plane: faces reaching past it are left out (the game clips them)
             return None, None
         scr = np.stack([size[0] / 2 + q[:, 0] / depth * f, size[1] / 2 - q[:, 1] / depth * f], axis=1)
         return scr, depth
@@ -294,8 +298,8 @@ def frames(key, action, times, view="first"):
     import gunanims
     from held import build_gun
     g = build_gun(key)
-    for b in g.model.bones:  # attachments stay hidden until fitted
-        if b.name.startswith("a_"):
+    for b in g.model.bones:  # attachments stay hidden until fitted, the scope views until aiming through them
+        if b.name.startswith(("a_", "scope_", "sv_")):
             b.cubes = []
     a = gunanims.build(key)[action].json()
     imgs = []

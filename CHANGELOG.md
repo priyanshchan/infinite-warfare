@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.9.1: first-person fixes from play-testing
+
+- **No more arm swing when firing.** Left click used to play Minecraft's punch swing, which threw the gun across the
+  screen with every shot. The add-on now ships the game's own player client entity (1.26.60) with one added line: while
+  a gun is in hand, the attack swing is held at rest (first and third person).
+- **Aiming fixed.** The game applies held items' animated sideways (X) positions mirrored against the model, so the aim
+  pose pushed the gun right instead of centring the sights. Every first-person animation is now mirrored to match.
+- **Sight alignment** (Field Radio): three sliders move the gun left/right, up/down and closer/further while aiming, to
+  line the sights up with the crosshair exactly on your screen. They are saved with you and apply to every gun.
+- **Arms no longer swing through the view during reloads.** The arms now hang from the steady viewmodel instead of the
+  gun. Each hand is moved to follow its grip or handguard as the gun cants and kicks, and only the glove turns with the
+  gun, so the forearms always reach up from the bottom of the view.
+
 ## 1.9.0: more attachments, four new weapons, realistic shooting
 
 - **Four new weapons:**

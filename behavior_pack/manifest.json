@@ -2,12 +2,12 @@
   "format_version": 2,
   "header": {
     "name": "Frontline: NATO vs Red Fang [BP]",
-    "description": "Large-scale battles between NATO and the Red Fang terror cell: capture flags, drain tickets, pick a class, drive jeeps and tanks and fight beside AI soldiers. \u00a77v1.9.0",
+    "description": "Large-scale battles between NATO and the Red Fang terror cell: capture flags, drain tickets, pick a class, drive jeeps and tanks and fight beside AI soldiers. \u00a77v1.9.1",
     "uuid": "42f759db-d178-41e6-9c35-e3f792dd35be",
     "version": [
       1,
       9,
-      0
+      1
     ],
     "min_engine_version": [
       1,
@@ -22,7 +22,7 @@
       "version": [
         1,
         9,
-        0
+        1
       ]
     },
     {
@@ -33,7 +33,7 @@
       "version": [
         1,
         9,
-        0
+        1
       ]
     }
   ],
@@ -43,7 +43,7 @@
       "version": [
         1,
         9,
-        0
+        1
       ]
     },
     {

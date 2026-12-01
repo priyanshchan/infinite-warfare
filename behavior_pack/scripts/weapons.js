@@ -915,6 +915,9 @@ function updatePose(player, held) {
   const prev = lastHeld.get(player.id);
   if (prev === key && system.currentTick % 100 !== 0) return;
   lastHeld.set(player.id, key);
+  // with a gun in hand the left-click swing is held at rest (the player model reads this), so firing does not
+  // swing the arm and the gun with it
+  prop(player, "armed", gun ? 1 : 0);
   if (!gun) return;
   const ids = POSE_IDS[pose].map((x) => `'${x}'`).join(", ");
   safe(() => player.playAnimation(`animation.${NS}.player.aim_${pose}`, {
@@ -922,6 +925,26 @@ function updatePose(player, held) {
     blendOutTime: 0.15,
     stopExpression: `!q.is_item_name_any('slot.weapon.mainhand', 0, ${ids})`,
   }));
+}
+
+/** The player's own sight alignment, in quarter pixels on screen (right, up, forward): the aim pose adds it.
+ * @param {import("@minecraft/server").Player} player */
+export function sightOffset(player) {
+  const raw = safe(() => player.getDynamicProperty("fl:sights"));
+  try {
+    const v = typeof raw === "string" ? JSON.parse(raw) : undefined;
+    if (Array.isArray(v) && v.length === 3) return v.map((n) => Math.max(-40, Math.min(40, Math.round(Number(n) || 0))));
+  } catch {
+    // unreadable: none
+  }
+  return [0, 0, 0];
+}
+
+/** Saves and applies a player's sight alignment. @param {import("@minecraft/server").Player} player @param {number[]} xyz */
+export function setSightOffset(player, xyz) {
+  const v = xyz.map((n) => Math.max(-40, Math.min(40, Math.round(n))));
+  safe(() => player.setDynamicProperty("fl:sights", JSON.stringify(v)));
+  ["cal_x", "cal_y", "cal_z"].forEach((k, i) => prop(player, k, v[i]));
 }
 
 /** @param {import("@minecraft/server").Player} player @param {string | undefined} held */
@@ -1067,6 +1090,7 @@ export function init() {
   world.afterEvents.playerSpawn.subscribe(({ player }) => {
     stateOf(player).ads = true;
     system.run(() => setAds(player, false)); // a fresh life starts with the normal view
+    system.runTimeout(() => setSightOffset(player, sightOffset(player)), 5); // the player's own sight alignment
   });
 
   world.afterEvents.entitySpawn.subscribe(({ entity }) => {

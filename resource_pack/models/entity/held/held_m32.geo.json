@@ -23461,7 +23461,16 @@
         },
         {
           "name": "hand_r",
-          "parent": "gun",
+          "parent": "sway",
+          "pivot": [
+            -6,
+            12.5,
+            3
+          ]
+        },
+        {
+          "name": "glove_r",
+          "parent": "hand_r",
           "pivot": [
             -6,
             12.5,
@@ -23582,7 +23591,16 @@
         },
         {
           "name": "hand_l",
-          "parent": "gun",
+          "parent": "sway",
+          "pivot": [
+            -6,
+            50.5,
+            -8
+          ]
+        },
+        {
+          "name": "glove_l",
+          "parent": "hand_l",
           "pivot": [
             -6,
             50.5,

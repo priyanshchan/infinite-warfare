@@ -97,10 +97,15 @@ def _aim_rotation(d):
     return best
 
 
-def _arm(g, side, hand, elbow_view, glove_box, finger=None, parent="gun"):
-    """A gloved hand at `hand` (gun frame) and a sleeved forearm running towards `elbow_view` (preview rig)."""
+def _arm(g, side, hand, elbow_view, glove_box, finger=None, parent="sway"):
+    """A gloved hand at `hand` (gun frame) and a sleeved forearm running towards `elbow_view` (preview rig).
+
+    The hand hangs from the steady viewmodel (`sway`), not from the gun: the forearm keeps its angle whatever the gun
+    does, and the animations move the hand (gunanims.follow_gun) to wherever its grip or handguard has gone. Only
+    the glove (bone glove_<side>) turns with the gun."""
     hf, hu, hs = hand
     root = g.part(f"hand_{side}", hf, hu, hs, parent=parent)
+    glove_bone = g.part(f"glove_{side}", hf, hu, hs, parent=root.name)
     elbow = np.array(from_view(g, [elbow_view])[0])
     d = elbow - np.array(hand, float)
     length = float(np.linalg.norm(d))
@@ -116,15 +121,15 @@ def _arm(g, side, hand, elbow_view, glove_box, finger=None, parent="gun"):
     g.box(hf - length, hf - 4, hu - w / 2, hu + w / 2, hs - w / 2, hs + w / 2, SLEEVE, 4, bone=pb.name)
     g.box(hf - length + 4, hf - 10, hu - w / 2 - 0.5, hu - w / 2 + 1, hs - w / 2 - 0.5, hs + w / 2 + 0.5, SLEEVE_D, 3, bone=pb.name)
     g.box(hf - 6, hf - 3, hu - w / 2 - 0.5, hu + w / 2 + 0.5, hs - w / 2 - 0.5, hs + w / 2 + 0.5, CUFF, 2, bone=pb.name)
-    # the glove (in the hand bone, so it keeps the gun's angle)
+    # the glove (in its own bone, which the animations turn with the gun)
     f0, f1, u0, u1, s0, s1 = glove_box
-    c = g.box(f0, f1, u0, u1, s0, s1, GLOVE, 3, bone=root.name)
+    c = g.box(f0, f1, u0, u1, s0, s1, GLOVE, 3, bone=glove_bone.name)
     for side_name in ("right", "left"):
         face = getattr(c, side_name)
         for y in range(1, face.h, 3):
             face.hline(y, GLOVE_D)  # knuckle seams
     if finger:
-        g.box(*finger, GLOVE, 2, bone=root.name)
+        g.box(*finger, GLOVE, 2, bone=glove_bone.name)
     return root
 
 
@@ -139,8 +144,8 @@ def add_hands(g):
     if kind == "pistol":
         _arm(g, "l", (sf, su, ss + 1), (-2.0, 1.0, 4.0), (sf - 5, sf + 3, su - 8, su + 2, ss - 1, ss + 5.5))
     else:
-        _arm(g, "l", (sf, su - 2, ss), (-11.0, 3.0, 6.0), (sf - 5, sf + 5, su - 6, su + 1, ss - 5, ss + 5),
-             parent="pump" if "pump" in g.bones else "gun")  # on the 870 the hand rides the pump
+        _arm(g, "l", (sf, su - 2, ss), (-11.0, 3.0, 6.0), (sf - 5, sf + 5, su - 6, su + 1, ss - 5, ss + 5))
+        # (on the 870 the hand rides the pump: follow_gun adds the pump's travel)
     g.hands = True
     return g
 
@@ -203,6 +208,24 @@ def _choose(prop, values, default):
     return expr
 
 
+def calibration(g, sight):
+    """How the ads bone must move to shift the gun on screen: columns for one pixel right, up and forward of the eye."""
+    global EYE_RELIEF
+    base = np.array(ads_delta(g, sight)[1])
+    saved = EYE.copy()
+    cols = []
+    for axis in range(2):  # right and up: move the eye the sight is brought to
+        EYE[:] = saved
+        EYE[axis] += 1.0
+        cols.append(np.array(ads_delta(g, sight)[1]) - base)
+    EYE[:] = saved
+    relief = EYE_RELIEF
+    EYE_RELIEF = relief + 1.0  # forward: hold the sight further from the eye
+    cols.append(np.array(ads_delta(g, sight)[1]) - base)
+    EYE_RELIEF = relief
+    return np.array(cols).T
+
+
 def stance_animations(ns, key, g):
     """{name: animation} for the hip/aim/sprint poses of gun `key`, and the bob, and the stance controller."""
     optics = [a for a in getattr(g, "attachments", []) if attach.CATALOGUE[a][1] == "optic"]
@@ -212,6 +235,10 @@ def stance_animations(ns, key, g):
     prop = f"q.property('{ns}:a_optic')"
     rot = [_choose(prop, {i: r[k] for i, (r, _p) in per.items()}, base_rot[k]) for k in range(3)]
     pos = [_choose(prop, {i: p[k] for i, (_r, p) in per.items()}, base_pos[k]) for k in range(3)]
+    # the player's own sight alignment (Field Radio): quarter pixels right, up and forward on screen
+    cal = calibration(g, iron_sight(g)) * 0.25
+    terms = [" + ".join(f"{cal[k][j]:.4f} * q.property('{ns}:cal_{ax}')" for j, ax in enumerate("xyz")) for k in range(3)]
+    pos = [f"{pos[k]} + {terms[k]}" for k in range(3)]
     srot, spos = sprint_delta(g)
     anims = {
         f"animation.{ns}.vm.{key}.ads": {"loop": True, "bones": {"ads": {"rotation": rot, "position": pos}}},

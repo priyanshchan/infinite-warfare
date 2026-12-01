@@ -5,6 +5,7 @@ import {
   container, countItem, cue, getNumber, giveItem, id, NS, safe, settings, TEAMS, teamOf, tell, updateSettings,
 } from "./core.js";
 import { gunsmith, gunWith } from "./gunsmith.js";
+import { setSightOffset, sightOffset } from "./weapons.js";
 import { armory } from "./shop.js";
 import { fmt, money } from "./economy.js";
 import { sweepVanilla } from "./soldiers.js";
@@ -162,6 +163,7 @@ export async function radio(player) {
   options.push([team ? `§lChange side\n§r§8Now ${TEAMS[team].color}${TEAMS[team].name}` : "§lChoose a side\n§r§8NATO or Red Fang", () => chooseTeam(player)]);
   options.push([`§lArmory\n§r§8Buy gear · ${fmt(money(player))}`, () => armory(player)]);
   options.push(["§lGunsmith\n§r§8Fit scopes, muzzles, grips...", () => gunsmith(player)]);
+  options.push(["§lSight alignment\n§r§8Line the sights up with the crosshair", () => sightForm(player)]);
   options.push(["§lService record\n§r§8Rank, score, kills", () => record(player)]);
   options.push(["§lField manual\n§r§8How everything works", () => manual(player)]);
   options.push(["§lSettings\n§r§8World rules", () => settingsForm(player)]);
@@ -234,7 +236,7 @@ async function record(player) {
 const MANUAL = {
   "Controls": [
     "§lFire§r: left click (the attack button). Hold it for automatic fire; pistols, the SVD, the shotguns and the bolt rifles fire once per click. Taking a gun in hand draws it first. You cannot fire while sprinting.",
-    "§lAim / scope§r: right click to raise the sights or look through the scope, right click again to lower them. Each optic zooms by its real magnification (2x, 4x, 6x, 8x, 12x, 16x...) and magnified scopes show their own reticle.",
+    "§lAim / scope§r: right click to raise the sights or look through the scope, right click again to lower them. Each optic zooms by its real magnification (2x, 4x, 6x, 8x, 12x, 16x...) and magnified scopes show their own reticle. If the sights do not line up with the crosshair on your screen, adjust them in §lSight alignment§r (Field Radio).",
     "§lFire mode§r: shift + right click switches between AUTO, 3-round BURST and SEMI.",
     "§lInspect§r: jump while crouched to look your gun over.",
     "§lReload§r: automatic when empty, or double-tap crouch. Your gun's own reload plays: magazine out, a fresh one in, the bolt or slide racked.",
@@ -324,6 +326,23 @@ async function manual(player) {
   const page = pages[res.selection];
   await show(player, new ActionFormData().title(`§l${page}`).body(MANUAL[/** @type {"Controls"} */ (page)].join("\n\n")).button("Back"));
   await manual(player);
+}
+
+/** Lets a player line up the gun's sights with the crosshair on their own screen (it differs between devices and
+ * field-of-view settings). Applies to every gun; saved with the player. @param {import("@minecraft/server").Player} player */
+async function sightForm(player) {
+  const [x, y, z] = sightOffset(player);
+  const form = new ModalFormData().title("§lSight alignment")
+    .slider("Move the gun left (-) or right (+)", -40, 40, { defaultValue: x, valueStep: 1 })
+    .slider("Move the gun down (-) or up (+)", -40, 40, { defaultValue: y, valueStep: 1 })
+    .slider("Bring the gun closer (-) or push it away (+)", -40, 40, { defaultValue: z, valueStep: 1 })
+    .toggle("Reset to 0", { defaultValue: false });
+  const res = await show(player, form);
+  if (!res || res.canceled || !res.formValues) return;
+  const v = res.formValues.filter((n) => n !== undefined);
+  const next = v[3] ? [0, 0, 0] : [Number(v[0]), Number(v[1]), Number(v[2])];
+  setSightOffset(player, next);
+  tell(player, `§aSight alignment ${next.join(" / ")}. §7Aim with right click to check it: the rear sight (or the scope's centre) should sit right under the crosshair. Adjust again from the Field Radio.`);
 }
 
 /** @param {import("@minecraft/server").Player} player */

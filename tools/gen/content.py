@@ -153,7 +153,9 @@ def items():
 
 
 # Player properties the scripts set and every client reads (see player_entity() and gunanims.py).
-PROPS = {"act": len(gunanims.ACTIONS), "shot": gunanims.SHOT_STATES - 1, "ads": 1}
+PROPS = {"act": len(gunanims.ACTIONS), "shot": gunanims.SHOT_STATES - 1, "ads": 1, "armed": 1}
+# The player's own sight alignment (quarter pixels on screen: right, up, forward), set in the Field Radio.
+CAL_PROPS = ("cal_x", "cal_y", "cal_z")
 for _slot in attach.SLOT_ORDER:
     PROPS[f"a_{_slot}"] = len(attach.slot_items(_slot))
 
@@ -176,6 +178,34 @@ def attachment_animation(g):
             off = f"(q.property('{NS}:a_{slot}') > 0 ? 0.0 : 1.0)"
             bones[part] = {"scale": [off, off, off]}
     return {"loop": True, "bones": bones}
+
+
+def _neg(v):
+    """A keyframe component negated (numbers, or Molang text)."""
+    if isinstance(v, (int, float)):
+        return round(-float(v), 3) if v else v
+    return f"-({v})"
+
+
+def game_side(anim):
+    """The game applies an attachable's animated positions mirrored sideways (X) against the model, though not its
+    rotations (seen in play: the aim pose pushed the pistol right instead of centring the sights). The animations
+    are designed in model space, as the preview draws them; this mirrors their X positions for the game."""
+    for channels in anim.get("bones", {}).values():
+        pos = channels.get("position")
+        if pos is None:
+            continue
+        if isinstance(pos, list):
+            channels["position"] = [_neg(pos[0])] + list(pos[1:])
+        elif isinstance(pos, dict):
+            for t, k in pos.items():
+                if isinstance(k, list):
+                    pos[t] = [_neg(k[0])] + list(k[1:])
+                elif isinstance(k, dict):
+                    for side in ("pre", "post"):
+                        if isinstance(k.get(side), list):
+                            k[side] = [_neg(k[side][0])] + list(k[side][1:])
+    return anim
 
 
 def attachables():
@@ -245,6 +275,9 @@ def attachables():
             bones[bone] = {"rotation": [f"({rx}{pitch}) * (1.0 - v.is_first_person)",
                                         f"({ry}) * (1.0 - v.is_first_person)", f"({rz}) * (1.0 - v.is_first_person)"]}
         ANIMATIONS[f"animation.{NS}.player.aim_{kind}"] = {"loop": True, "bones": bones}
+    for name, anim in ANIMATIONS.items():
+        if name.startswith((f"animation.{NS}.gun.", f"animation.{NS}.vm.", f"animation.{NS}.hold.")):
+            game_side(anim)
     gun_data(built)
     return built
 
@@ -320,7 +353,16 @@ def player_entity():
     props = desc.setdefault("properties", {})
     for name, top in PROPS.items():
         props[f"{NS}:{name}"] = {"type": "int", "range": [0, top], "default": 0, "client_sync": True}
+    for name in CAL_PROPS:
+        props[f"{NS}:{name}"] = {"type": "int", "range": [-40, 40], "default": 0, "client_sync": True}
     write(BP / "entities" / "player.json", vanilla)
+    # The game's own first-person player (resource pack), with one change: while a gun is in hand (frontline:armed),
+    # the attack swing is held at rest, so firing with left click does not swing the arm and the gun with it.
+    client = json.loads((ROOT / "tools" / "gen" / "vanilla" / "player.entity.json").read_text(encoding="utf-8"))
+    scripts = client["minecraft:client_entity"]["description"].setdefault("scripts", {})
+    scripts["pre_animation"] = [f"variable.attack_time = q.property('{NS}:armed') > 0 ? 0.0 : variable.attack_time;"] + \
+        scripts.get("pre_animation", [])
+    write(RP / "entity" / "player.entity.json", client)
 
 
 # The spent casing each cartridge leaves (the particle the scripts throw out of the port).

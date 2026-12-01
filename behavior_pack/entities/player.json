@@ -34,6 +34,15 @@
           "default": 0,
           "client_sync": true
         },
+        "frontline:armed": {
+          "type": "int",
+          "range": [
+            0,
+            1
+          ],
+          "default": 0,
+          "client_sync": true
+        },
         "frontline:a_optic": {
           "type": "int",
           "range": [
@@ -84,6 +93,33 @@
           "range": [
             0,
             6
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "frontline:cal_x": {
+          "type": "int",
+          "range": [
+            -40,
+            40
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "frontline:cal_y": {
+          "type": "int",
+          "range": [
+            -40,
+            40
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "frontline:cal_z": {
+          "type": "int",
+          "range": [
+            -40,
+            40
           ],
           "default": 0,
           "client_sync": true

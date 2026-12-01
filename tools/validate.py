@@ -207,6 +207,8 @@ for ident in entities:
     if ident not in client and not ident.startswith("minecraft:"):  # vanilla entities keep the game's client entity
         err(f"entity {ident}: no client entity in the resource pack")
 for ident, d in client.items():
+    if ident == "minecraft:player":
+        continue  # the game's own player client entity (with one added line): its resources are built into the game
     if ident not in entities:
         err(f"client entity {ident}: no behaviour entity")
     geos = list(d.get("geometry", {}).values())

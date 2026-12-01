@@ -14,6 +14,8 @@ Rotations: x tilts the muzzle (negative = muzzle up), y rolls the gun about the 
 """
 from __future__ import annotations
 
+import numpy as np
+
 ACTIONS = {"draw": 1, "reload": 2, "reload_empty": 3, "inspect": 4, "jam": 5, "malfunction": 6, "mode": 7}
 SHOT_STATES = 8
 
@@ -99,15 +101,57 @@ class Anim:
 
 # ------------------------------------------------------------------ building blocks
 
-ARMS = ("arm_l_yaw", "arm_r_yaw")
+def _value(keys, t, zero, length):
+    """A channel's value at time t, lerped between its keys (zero at the start and the end when not keyed)."""
+    ks = dict(keys)
+    ks.setdefault(0.0, list(zero))
+    ks.setdefault(round(length, 3), list(zero))
+    times = sorted(ks)
+    if t <= times[0]:
+        return list(ks[times[0]])
+    for t0, t1 in zip(times, times[1:]):
+        if t0 <= t <= t1:
+            k = 0.0 if t1 == t0 else (t - t0) / (t1 - t0)
+            return [x + (y - x) * k for x, y in zip(ks[t0], ks[t1])]
+    return list(ks[times[-1]])
+
+
+def follow_gun(a, pts, pump=False):
+    """Moves each hand with the part of the gun it holds. The hands hang from the steady viewmodel, so a turn of the
+    gun (a reload cant, an inspection, recoil) does not swing the forearms through the view; instead each hand is
+    keyed to where its grip or handguard goes (turned about the gun's pivot and moved with it), and its glove turns
+    with the gun. On the 870 the support hand also rides the pump."""
+    from viewer import rot_matrix
+    zero = (0.0, 0.0, 0.0)
+    gun = a.tracks.get("gun", {})
+    rot_k, pos_k = gun.get("rotation", {}), gun.get("position", {})
+    pump_k = a.tracks.get("pump", {}).get("position", {}) if pump else {}
+    for hand, glove, home in (("hand_l", "glove_l", pts.get("support")), ("hand_r", "glove_r", pts.get("grip"))):
+        if home is None or (a.bones is not None and hand not in a.bones):
+            continue
+        own = dict(a.tracks.get(hand, {}).get("position", {}))
+        times = {0.0, round(a.length, 3), *rot_k, *pos_k, *own, *(pump_k if hand == "hand_l" else {})}
+        rt = sorted(set(rot_k) | {0.0, round(a.length, 3)})
+        for t0, t1 in zip(rt, rt[1:]):  # through a turn the hand follows an arc: key it in steps
+            if _value(rot_k, t0, zero, a.length) != _value(rot_k, t1, zero, a.length):
+                times.update(round(t0 + (t1 - t0) * i / 4, 3) for i in range(1, 4))
+        if not rot_k and not pos_k and not (pump_k and hand == "hand_l"):
+            continue
+        rest = np.array([home[2], home[0], -home[1]], float)  # the hand's place in model axes (x = s, y = f, z = -u)
+        for t in sorted(times):
+            rot = _value(rot_k, t, zero, a.length)
+            h = np.array(_value(own, t, zero, a.length), float)
+            if hand == "hand_l" and pump_k:
+                h = h + np.array(_value(pump_k, t, zero, a.length), float)
+            at = rot_matrix(*rot) @ (rest + h) + np.array(_value(pos_k, t, zero, a.length), float) - rest
+            a.key(hand, "position", t, tuple(at))
+            if rot_k:
+                a.key(glove, "rotation", t, tuple(rot))
 
 
 def steady_arms(a, keys):
-    """Counter-turn the forearms against the gun's own turn (keys: [(t, rotation)]), so they keep reaching up from
-    the bottom of the view instead of swinging with the gun."""
-    for bone in ARMS:
-        for t, rot in keys:
-            a.key(bone, "rotation", t, tuple(-v for v in rot))
+    """(Kept for the animations that call it: the arms no longer hang from the gun, so nothing needs undoing.)"""
+    return a
 
 
 def tilt(a, t_in, t_out, rot, pos=(0, 0, 0), settle=0.2):
@@ -631,6 +675,8 @@ def build(gun, family=None, bones=None, pts=None):
             a.key("rocket", "position", L * 0.6, (0, 10, 0))
             a.rest("rocket", "position", L * 0.6 + 0.3)
             out[action] = a
+    for anim in out.values():
+        follow_gun(anim, pts, pump="pump" in bones)
     return out
 
 

@@ -911,6 +911,20 @@ alice.location = { x: 0.5, y: 64, z: 0.5 };
 alice.rotation = { x: 0, y: 0 };
 alice.view = { x: 0, y: 0, z: 1 };
 
+// ---- the gun in hand holds the arm's attack swing at rest; each player's own sight alignment
+alice.inventory.slots[0] = new ItemStack("frontline:m4a1", 1);
+alice.selectedSlotIndex = 0;
+await advance(110);
+check(alice.props.get("frontline:armed") === 1, "with a gun in hand the player is marked armed (no attack swing when firing)");
+alice.inventory.slots[0] = undefined;
+await advance(110);
+check(alice.props.get("frontline:armed") === 0, "and unmarked with an empty hand, so the swing comes back");
+weapons.setSightOffset(alice, [6, -3, 50]);
+check(alice.props.get("frontline:cal_x") === 6 && alice.props.get("frontline:cal_y") === -3 && alice.props.get("frontline:cal_z") === 40,
+  "a player's sight alignment is saved and applied (and kept within range)");
+check(JSON.stringify(weapons.sightOffset(alice)) === "[6,-3,40]", "and read back");
+weapons.setSightOffset(alice, [0, 0, 0]);
+
 // ---- patrols
 const n = patrols.sendPatrol(alice);
 check(n >= 2, "a patrol of two or more soldiers is sent");

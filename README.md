@@ -456,6 +456,12 @@ python3 tools/build.py                    # validate and package dist/*.mcaddon
   - `gundata.js` (generated): gun stats, animation timings, mounts and the attachment catalogue
   - `vehicledata.js` (generated): each vehicle's seats, gun pivots and muzzles, exhausts and size
 
+### Sight alignment
+
+If the sights do not sit exactly under the crosshair when you aim on your screen, use **Field Radio, then Sight
+alignment**. Three sliders move the gun left/right, up/down and closer/further while aiming. They are saved with you and
+apply to every gun.
+
 ### Status
 
 The packs pass the validator, the scripts pass a strict type check against the official 2.0.0 API definitions, and the gameplay runs through
