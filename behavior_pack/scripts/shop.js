@@ -45,7 +45,8 @@ export const ATTACHMENT_PRICES = {
 /** Equipment: name, how many per purchase, price. */
 export const EQUIPMENT = {
   frag_grenade: ["Frag Grenade", 1, 150], smoke_grenade: ["Smoke Grenade", 1, 80], flashbang: ["M84 Flashbang", 1, 120],
-  c4: ["C4 Charge", 1, 300], detonator: ["C4 Detonator", 1, 150], medkit: ["Medkit", 1, 100],
+  c4: ["C4 Charge", 1, 300], detonator: ["C4 Detonator", 1, 150], molotov: ["Molotov Cocktail", 1, 90],
+  ied: ["IED", 1, 250], medkit: ["Medkit", 1, 100],
   ammo_box: ["Ammo Box", 1, 150], binoculars: ["Binoculars", 1, 100], repair_tool: ["Repair Tool", 1, 300],
   combat_knife: ["Combat Knife", 1, 60], spawn_beacon: ["Spawn Beacon", 1, 400], sandbags: ["Sandbags", 8, 40],
   barbed_wire: ["Barbed Wire", 6, 60],

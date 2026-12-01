@@ -55,6 +55,12 @@ class Anim:
         self.length = length
         self.bones = bones  # the model's bones: tracks for any other bone are left out
         self.tracks: dict[str, dict[str, dict[float, list[float]]]] = {}
+        self.cues: list[tuple[int, str]] = []  # (tick, sound) the scripts play in step with the animation
+
+    def cue(self, t, sound):
+        """A sound at time t (seconds) of the animation; 'eject' throws a spent casing out of the port."""
+        self.cues.append((max(0, round(min(t, self.length) * 20)), sound))
+        return self
 
     def key(self, bone, channel, t, value):
         t = round(min(max(t, 0.0), self.length), 3)
@@ -113,8 +119,16 @@ def tilt(a, t_in, t_out, rot, pos=(0, 0, 0), settle=0.2):
     a.rest("gun", "position", min(a.length, t_out + settle))
 
 
-def rack(a, bone, t, dist, back=0.1, hold=0.05, forward=0.08):
+RACK_SOUNDS = {"slide": ("slide_back", "slide_forward"), "pump": ("pump", None)}
+
+
+def rack(a, bone, t, dist, back=0.1, hold=0.05, forward=0.08, sound=True):
     """Pull a part back by `dist` units and let it go."""
+    if sound:
+        back_snd, fwd_snd = RACK_SOUNDS.get(bone, ("bolt_back", "bolt_forward"))
+        a.cue(t + back * 0.5, back_snd)
+        if fwd_snd:
+            a.cue(t + back + hold + forward * 0.5, fwd_snd)
     a.rest(bone, "position", t)
     a.key(bone, "position", t + back, (0, -dist, 0))
     a.key(bone, "position", t + back + hold, (0, -dist, 0))
@@ -123,6 +137,8 @@ def rack(a, bone, t, dist, back=0.1, hold=0.05, forward=0.08):
 
 def mag_swap(a, t_out, t_in, depth, drop_tilt=(0, 0, 0)):
     """Old magazine out and away (it vanishes as it falls), a new one up from below and seated with a slap."""
+    a.cue(t_out, "mag_out")
+    a.cue(t_in, "mag_in")
     a.rest("mag", "position", 0.0, t_out)
     a.key("mag", "position", t_out + 0.2, (0, -2, depth))
     a.key("mag", "position", t_out + 0.3, (0, -4, depth * 1.8))
@@ -188,6 +204,7 @@ def hand_rack(a, pts, part, t, dist, hand="hand_l", back=0.1, hold=0.05, forward
 
 def draw_anim(a, pistol=False):
     """The gun rises into view from below (the sway layer, so the arms come with it)."""
+    a.cue(0.0, "draw")
     a.key("sway", "rotation", 0.0, (40 if not pistol else 50, 0, -15))
     a.key("sway", "position", 0.0, (0, -8, 26))
     a.key("sway", "rotation", a.length * 0.7, (-4, 0, 2))
@@ -199,6 +216,8 @@ def draw_anim(a, pistol=False):
 def inspect_anim(a, pts, family):
     """Turn the gun to look along its side, roll it the other way, then back (the TaCZ flourish)."""
     L = a.length
+    a.cue(0.05, "ads")
+    a.cue(L * 0.55, "ads")
     turns = [(0.0, (0, 0, 0)), (L * 0.18, (-8, -26, 20)), (L * 0.45, (-10, -30, 24)), (L * 0.6, (6, 22, -16)),
              (L * 0.8, (5, 20, -14)), (L, (0, 0, 0))]
     for t, rot in turns:
@@ -218,6 +237,7 @@ def inspect_anim(a, pts, family):
 
 def mode_anim(a):
     """Thumb the selector: a quick roll towards the shooter and back."""
+    a.cue(a.length * 0.4, "click")
     a.rest("gun", "rotation", 0.0)
     a.key("gun", "rotation", a.length * 0.4, (-2, -12, 0))
     a.rest("gun", "rotation", a.length)
@@ -265,6 +285,7 @@ def build(gun, family=None, bones=None, pts=None):
         fire = mk(t["fire"])
         recoil(fire, {"m249": 3.5, "pkm": 3.8, "ak47": 5.5, "svd": 7.0, "mp5": 3.5, "barrett": 10.0, "scar_h": 6.0}.get(gun, 4.5),
                2.5 if gun != "barrett" else 6, None if lmg or "bolt" not in bones else "bolt", 8)
+        fire.cue(0.0, "eject")
         if "bolt" not in bones and handle:  # carriers with a reciprocating handle (AK, SVD, SCAR)
             fire.rest(handle, "position", 0.0)
             fire.key(handle, "position", 0.04, (0, -8, 0))
@@ -276,6 +297,8 @@ def build(gun, family=None, bones=None, pts=None):
             L = r.length
             if lmg:
                 tilt(r, 0.35, L - 0.7, (-10, -40, -8), (0, 0, -10))
+                r.cue(0.6, "cover")
+                r.cue(L - 1.4, "cover")
                 r.rest("cover", "rotation", 0.5)
                 r.key("cover", "rotation", 0.8, (-70, 0, 0))
                 r.key("cover", "rotation", L - 1.6, (-70, 0, 0))
@@ -330,6 +353,7 @@ def build(gun, family=None, bones=None, pts=None):
     elif family == "pistol":
         fire = mk(t["fire"])
         recoil(fire, {"m1911": 9, "deagle": 14}.get(gun, 7), 2 if gun != "deagle" else 3, "slide" if "slide" in bones else None, 7)
+        fire.cue(0.0, "eject")
         if "hammer" in bones:
             fire.rest("hammer", "rotation", 0.0)
             fire.key("hammer", "rotation", 0.04, (-20, 0, 0))
@@ -372,6 +396,7 @@ def build(gun, family=None, bones=None, pts=None):
         fire = mk(t["fire"])
         recoil(fire, 12, 4)
         rack(fire, "pump", 0.28, 11, 0.1, 0.06, 0.1)  # the support hand rides the pump
+        fire.cue(0.36, "eject")
         out["fire"] = fire
         for empty in (False, True):
             r = mk(t["reload_empty" if empty else "reload"])
@@ -380,6 +405,7 @@ def build(gun, family=None, bones=None, pts=None):
             shells = 4
             for k in range(shells):
                 s0 = 0.45 + k * ((L - 1.4 - (0.6 if empty else 0)) / shells)
+                r.cue(s0 + 0.3, "shell_in")
                 r.rest("shell", "position", s0)
                 r.key("shell", "position", s0 + 0.02, (0, -2, 16))
                 r.key("shell", "position", s0 + 0.3, (0, -2, 8))
@@ -409,7 +435,11 @@ def build(gun, family=None, bones=None, pts=None):
         out["malfunction"] = mf
 
     elif family == "bolt":
-        def bolt_cycle(a, t0):
+        def bolt_cycle(a, t0, eject=True):
+            a.cue(t0 + 0.04, "bolt_open")
+            if eject:
+                a.cue(t0 + 0.28, "eject")
+            a.cue(t0 + 0.46, "bolt_close")
             a.rest("bolt", "rotation", t0)
             a.key("bolt", "rotation", t0 + 0.12, (0, -65, 0))
             a.rest("bolt", "position", t0 + 0.14)
@@ -476,6 +506,9 @@ def build(gun, family=None, bones=None, pts=None):
             r = mk(t["reload_empty" if empty else "reload"])
             L = r.length
             tilt(r, 0.3, L - 0.5, (12, -20, -8), (0, 6, -4))
+            r.cue(0.45, "bolt_open")
+            r.cue(2.1, "rocket_load")
+            r.cue(L - 0.9, "bolt_close")
             r.rest("breech", "rotation", 0.4)
             r.key("breech", "rotation", 0.75, (0, 0, -95))
             r.key("breech", "rotation", L - 1.0, (0, 0, -95))
@@ -519,6 +552,7 @@ def build(gun, family=None, bones=None, pts=None):
             r = mk(t["reload_empty" if empty else "reload"])
             L = r.length
             tilt(r, 0.3, L - 0.5, (10, -30, -10), (0, 8, -6))
+            r.cue(1.9, "rocket_load")
             r.rest("rocket", "scale", 0.0, 0.45)
             r.key("rocket", "scale", 0.5, (0, 0, 0))
             r.key("rocket", "scale", 1.35, (0, 0, 0))
@@ -604,17 +638,22 @@ def controllers(ns):
     }
 
 
+CUES: dict[str, dict[str, list[tuple[int, str]]]] = {}  # gun -> action -> [(tick, sound)], for gundata.js
+
+
 def attachable_animations(ns, models):
-    """Animation JSON for every gun: {name: animation} and, per gun, {short name: animation name}."""
+    """Animation JSON for every gun: {name: animation} and, per gun, {short name: animation name}. Also fills CUES."""
     anims, names = {}, {}
     for gun in TIMING:
         g = models[gun]
         built = build(gun, g.anim, set(g.bones), points(g))
         names[gun] = {}
+        CUES[gun] = {}
         for action, a in built.items():
             name = f"animation.{ns}.gun.{gun}.{action}"
             anims[name] = a.json()
             names[gun][action] = name
+            CUES[gun][action] = sorted(set(a.cues))
     return anims, names
 
 

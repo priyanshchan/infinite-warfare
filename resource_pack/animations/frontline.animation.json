@@ -39075,6 +39075,18 @@
         }
       }
     },
+    "animation.frontline.jeep.mg": {
+      "loop": true,
+      "bones": {
+        "mounted_gun": {
+          "rotation": [
+            "query.property('frontline:mg_pitch')",
+            "-query.property('frontline:mg_yaw')",
+            0
+          ]
+        }
+      }
+    },
     "animation.frontline.tank.turret": {
       "loop": true,
       "bones": {

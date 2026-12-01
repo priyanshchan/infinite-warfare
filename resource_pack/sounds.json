@@ -81,6 +81,54 @@
           }
         }
       },
+      "frontline:redfang_gunner": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "hurt": "game.player.hurt",
+          "death": "game.player.die",
+          "step": {
+            "sound": "step.gravel",
+            "volume": 0.2,
+            "pitch": 1.0
+          }
+        }
+      },
+      "frontline:redfang_shotgunner": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "hurt": "game.player.hurt",
+          "death": "game.player.die",
+          "step": {
+            "sound": "step.gravel",
+            "volume": 0.2,
+            "pitch": 1.0
+          }
+        }
+      },
+      "frontline:redfang_demolition": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "hurt": "game.player.hurt",
+          "death": "game.player.die",
+          "step": {
+            "sound": "step.gravel",
+            "volume": 0.2,
+            "pitch": 1.0
+          }
+        }
+      },
       "frontline:redfang_rpg": {
         "volume": 1.0,
         "pitch": [

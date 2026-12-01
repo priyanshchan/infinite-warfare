@@ -152,5 +152,29 @@ export function init() {
 
 export const SOLDIER_TYPES = {
   nato: [id("nato_rifleman"), id("nato_marksman"), id("nato_heavy")],
-  redfang: [id("redfang_fighter"), id("redfang_sniper"), id("redfang_rpg")],
+  redfang: [id("redfang_fighter"), id("redfang_sniper"), id("redfang_rpg"), id("redfang_gunner"), id("redfang_shotgunner"), id("redfang_demolition")],
 };
+
+/** How often each kind of soldier is sent (relative weights); anti-tank soldiers more when the enemy has armour. */
+const MIX = {
+  nato: { [id("nato_rifleman")]: 0.68, [id("nato_marksman")]: 0.16, [id("nato_heavy")]: 0.16 },
+  redfang: {
+    [id("redfang_fighter")]: 0.4, [id("redfang_gunner")]: 0.14, [id("redfang_shotgunner")]: 0.14, [id("redfang_demolition")]: 0.1,
+    [id("redfang_sniper")]: 0.1, [id("redfang_rpg")]: 0.12,
+  },
+};
+const ANTI_TANK = new Set([id("nato_heavy"), id("redfang_rpg")]);
+
+/** A soldier type for a side, by the mix (twice the anti-tank share when the enemy has armour; the first of a
+ * group is always a rifleman). @param {"nato" | "redfang"} team @param {boolean} [armour] @param {boolean} [leader] */
+export function pickSoldier(team, armour = false, leader = false) {
+  if (leader) return SOLDIER_TYPES[team][0];
+  const mix = Object.entries(MIX[team]).map(([t, w]) => [t, ANTI_TANK.has(t) && armour ? w * 2.5 : w]);
+  const total = mix.reduce((a, [, w]) => a + Number(w), 0);
+  let r = Math.random() * total;
+  for (const [t, w] of mix) {
+    r -= Number(w);
+    if (r <= 0) return String(t);
+  }
+  return SOLDIER_TYPES[team][0];
+}

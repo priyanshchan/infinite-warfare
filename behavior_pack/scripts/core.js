@@ -1,5 +1,5 @@
 // Shared constants and helpers: teams, settings, vectors, safe wrappers.
-import { GameMode, ItemStack, system, world } from "@minecraft/server";
+import { GameMode, ItemStack, MolangVariableMap, system, world } from "@minecraft/server";
 
 export const NS = "frontline";
 export const id = (/** @type {string} */ name) => `${NS}:${name}`;
@@ -162,6 +162,18 @@ export function sound(dim, sound, at, volume = 1, pitch = 1) {
 /** @param {import("@minecraft/server").Dimension} dim @param {string} effect @param {Vec} at */
 export function particle(dim, effect, at) {
   safe(() => dim.spawnParticle(effect, at));
+}
+
+/** A particle effect with Molang variables (vectors and numbers) it reads. @param {import("@minecraft/server").Dimension} dim @param {string} effect @param {Vec} at @param {Record<string, number | Vec>} vars */
+export function particleWith(dim, effect, at, vars) {
+  safe(() => {
+    const m = new MolangVariableMap();
+    for (const [k, v] of Object.entries(vars)) {
+      if (typeof v === "number") m.setFloat(k, v);
+      else m.setVector3(k, v);
+    }
+    dim.spawnParticle(effect, at, m);
+  });
 }
 
 /** Shakes the camera of a player (guns, explosions). @param {import("@minecraft/server").Player} player @param {number} intensity @param {number} seconds */

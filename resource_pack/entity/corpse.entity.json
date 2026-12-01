@@ -16,7 +16,10 @@
         "skin_6": "textures/models/soldiers/redfang_olive",
         "skin_7": "textures/models/soldiers/redfang_hoodie",
         "skin_8": "textures/models/soldiers/redfang_sniper",
-        "skin_9": "textures/models/soldiers/redfang_rpg"
+        "skin_9": "textures/models/soldiers/redfang_gunner",
+        "skin_10": "textures/models/soldiers/redfang_shotgunner",
+        "skin_11": "textures/models/soldiers/redfang_demolition",
+        "skin_12": "textures/models/soldiers/redfang_rpg"
       },
       "geometry": {
         "skin_0": "geometry.frontline.soldier_nato_woodland",
@@ -28,7 +31,10 @@
         "skin_6": "geometry.frontline.soldier_redfang_olive",
         "skin_7": "geometry.frontline.soldier_redfang_hoodie",
         "skin_8": "geometry.frontline.soldier_redfang_sniper",
-        "skin_9": "geometry.frontline.soldier_redfang_rpg"
+        "skin_9": "geometry.frontline.soldier_redfang_gunner",
+        "skin_10": "geometry.frontline.soldier_redfang_shotgunner",
+        "skin_11": "geometry.frontline.soldier_redfang_demolition",
+        "skin_12": "geometry.frontline.soldier_redfang_rpg"
       },
       "animations": {
         "back": "animation.frontline.corpse.fall_back",

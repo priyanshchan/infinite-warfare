@@ -1,0 +1,244 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "frontline:redfang_demolition",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "frontline:despawnable": {
+        "minecraft:despawn": {
+          "despawn_from_distance": {
+            "min_distance": 64,
+            "max_distance": 128
+          }
+        }
+      },
+      "frontline:skin_0": {
+        "minecraft:variant": {
+          "value": 0
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "frontline_soldier",
+          "redfang",
+          "frontline_redfang",
+          "human",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 28,
+        "max": 28
+      },
+      "minecraft:collision_box": {
+        "width": 0.6,
+        "height": 1.9
+      },
+      "minecraft:movement": {
+        "value": 0.27
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:can_climb": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": true,
+        "avoid_water": true,
+        "can_pass_doors": true,
+        "can_open_doors": true,
+        "avoid_damage_blocks": true,
+        "can_walk": true
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:nameable": {},
+      "minecraft:follow_range": {
+        "value": 64,
+        "max": 64
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0
+      },
+      "minecraft:experience_reward": {
+        "on_death": "query.last_hit_by_player ? 8 : 0"
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/entities/redfang_demolition.json"
+      },
+      "minecraft:is_hidden_when_invisible": {},
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:hurt_on_condition": {
+        "damage_conditions": [
+          {
+            "filters": {
+              "test": "in_lava",
+              "subject": "self",
+              "operator": "==",
+              "value": true
+            },
+            "cause": "lava",
+            "damage_per_tick": 4
+          }
+        ]
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "on_damage": {
+              "filters": {
+                "any_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "redfang"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "fl_team_redfang"
+                  }
+                ]
+              }
+            },
+            "deals_damage": false
+          },
+          {
+            "cause": "fall",
+            "damage_multiplier": 0.5
+          }
+        ]
+      },
+      "minecraft:shooter": {
+        "def": "frontline:molotov"
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 1,
+        "entity_types": {
+          "filters": {
+            "none_of": [
+              {
+                "test": "is_family",
+                "subject": "other",
+                "value": "redfang"
+              },
+              {
+                "test": "has_tag",
+                "subject": "other",
+                "value": "fl_team_redfang"
+              }
+            ]
+          }
+        }
+      },
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "must_see": true,
+        "must_see_forget_duration": 4.0,
+        "reselect_targets": true,
+        "scan_interval": 10,
+        "within_radius": 56.0,
+        "entity_types": [
+          {
+            "filters": {
+              "any_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "nato"
+                },
+                {
+                  "test": "has_tag",
+                  "subject": "other",
+                  "value": "fl_team_nato"
+                }
+              ]
+            },
+            "max_dist": 56
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "monster"
+                }
+              ]
+            },
+            "max_dist": 20
+          }
+        ]
+      },
+      "minecraft:behavior.ranged_attack": {
+        "priority": 3,
+        "attack_interval_min": 4.0,
+        "attack_interval_max": 6.5,
+        "attack_radius": 14.0,
+        "burst_shots": 1,
+        "burst_interval": 0.12,
+        "speed_multiplier": 1.0,
+        "target_in_sight_time": 0.4
+      },
+      "minecraft:behavior.move_to_block": {
+        "priority": 5,
+        "tick_interval": 60,
+        "search_range": 40,
+        "search_height": 6,
+        "goal_radius": 3.5,
+        "stay_duration": 30,
+        "speed_multiplier": 1.0,
+        "start_chance": 1.0,
+        "target_selection_method": "nearest",
+        "target_blocks": [
+          "frontline:flag_neutral",
+          "frontline:flag_nato"
+        ]
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 7,
+        "speed_multiplier": 0.8
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 8,
+        "look_distance": 8,
+        "probability": 0.02
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 9
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "sequence": [
+          {
+            "add": {
+              "component_groups": [
+                "frontline:despawnable",
+                "frontline:skin_0"
+              ]
+            }
+          }
+        ]
+      },
+      "frontline:make_persistent": {
+        "remove": {
+          "component_groups": [
+            "frontline:despawnable"
+          ]
+        }
+      }
+    }
+  }
+}

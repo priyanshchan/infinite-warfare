@@ -15,6 +15,24 @@
           ],
           "default": 0,
           "client_sync": true
+        },
+        "frontline:mg_yaw": {
+          "type": "float",
+          "range": [
+            -180.0,
+            180.0
+          ],
+          "default": 0.0,
+          "client_sync": true
+        },
+        "frontline:mg_pitch": {
+          "type": "float",
+          "range": [
+            -30.0,
+            30.0
+          ],
+          "default": 0.0,
+          "client_sync": true
         }
       }
     },

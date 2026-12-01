@@ -36,6 +36,7 @@ export const EntityInitializationCause = { Spawned: "Spawned", Loaded: "Loaded" 
 export const EffectTypes = { get: (n) => ({ id: n }) };
 export const EasingType = { OutQuad: "OutQuad", Linear: "Linear" };
 export const EntitySwingSource = { Attack: "Attack", Mine: "Mine", UseItem: "UseItem", Build: "Build", Interact: "Interact", None: "None" };
+export class MolangVariableMap { constructor() { this.vars = {}; } setFloat(k, v) { this.vars[k] = v; } setVector3(k, v) { this.vars[k] = v; } }
 export class BlockVolume { constructor(from, to) { this.from = from; this.to = to; } }
 export const BlockPermutation = { resolve: (t) => ({ type: { id: t } }) };
 
@@ -95,6 +96,7 @@ function makeEntity(typeId, location, dim) {
     removeEffect(t) { return this.effects.delete(typeof t === "string" ? t : t.id); },
     getVelocity() { return { x: 0, y: 0, z: 0 }; }, isOnGround: true,
     playAnimation(n, o) { this.anims.push({ n, o }); },
+    setOnFire(sec) { this.onFire = sec; return true; },
     runCommand(c) { commands.push(c); return { successCount: 1 }; },
     matches(q) { return (q.families ?? []).every((f) => familiesOf(this).includes(f)); },
     applyDamage(n, opts) {
@@ -207,7 +209,7 @@ function makeDimension(id) {
       }
       return undefined;
     },
-    spawnParticle: (effect, l) => particles.push({ effect, l }),
+    spawnParticle: (effect, l, vars) => particles.push({ effect, l, vars }),
     playSound: (s, l, o) => sounds.push({ s, l, o }),
     createExplosion: (l, r, o) => (explosions.push({ l, r, o }), true),
     runCommand: (c) => (commands.push(c), { successCount: 1 }),
@@ -236,6 +238,7 @@ export function makePlayer(name) {
   p.startItemCooldown = (category, ticks) => p.cooldowns.push({ category, ticks, at: tick });
   p.sendMessage = (m) => p.messages.push(m);
   p.playSound = (s) => p.heard.push(s);
+  p.getRotation = () => ({ ...p.rotation });
   p.onScreenDisplay = { setActionBar: (t) => (p.bar = Array.isArray(t) ? t.join("") : t), setTitle: (t, o) => p.titles.push({ t, o }) };
   const slots = new Array(36).fill(undefined);
   p.inventory = {

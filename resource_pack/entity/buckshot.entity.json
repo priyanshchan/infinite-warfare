@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "frontline:buckshot",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/models/projectiles/buckshot"
+      },
+      "geometry": {
+        "default": "geometry.frontline.projectile_buckshot"
+      },
+      "render_controllers": [
+        "controller.render.frontline.single"
+      ]
+    }
+  }
+}

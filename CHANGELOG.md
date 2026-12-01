@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.6.0: sound, casings and the Red Fang
+
+- **Every gun has its own report**, three takes each picked at random, with the action cycling under it.
+- **Distant gunfire:** players far off hear a muffled report, late by the speed of sound.
+- **Mechanical sounds in step with the animations:**
+  - magazine out and in
+  - charging handle, slide, pump and bolt, shells loaded
+  - top covers, rockets loaded
+  - draw, aim, fire-mode switch
+- **Spent casings:** every shot throws a spinning casing out of the port that falls, bounces and tinkles: brass, lacquered steel (AK
+  rounds), red shotgun hulls or big .338/.50 brass. Bolt and pump guns eject when the action is worked.
+- **Red Fang:**
+  - three new soldiers: Machine Gunner (PKM, long bursts), Shotgunner (Saiga-12K, close range) and Demolitionist (throws Molotovs).
+    Battles and patrols now send a mix of all six types.
+  - Molotov Cocktail and IED (a hidden charge that blows when an enemy steps near). The Red Fang Assault carries two Molotovs, the
+    Engineer two IEDs.
+  - the technical's mounted PKM works: the first rider in the back mans it, it turns with their view, left click fires, and it
+    overheats.
+
 ## 1.5.0: real scopes, new controls, more guns and gear
 
 - **New controls:**

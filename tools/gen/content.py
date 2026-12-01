@@ -244,6 +244,37 @@ def attachables():
     return built
 
 
+def ied_charge():
+    """A planted IED: hidden in rubble, it fires when an enemy of its planter's side comes near (explosives.js)."""
+    LANG.append(f"entity.{nid('ied_charge')}.name=IED")
+    write(BP / "entities" / "ied_charge.json", {
+        "format_version": "1.21.0",
+        "minecraft:entity": {
+            "description": {"identifier": nid("ied_charge"), "is_spawnable": False, "is_summonable": True, "is_experimental": False},
+            "components": {
+                "minecraft:type_family": {"family": ["frontline_ied", "inanimate"]},
+                "minecraft:health": {"value": 6, "max": 6},
+                "minecraft:collision_box": {"width": 0.6, "height": 0.25},
+                "minecraft:physics": {"has_gravity": True},
+                "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
+                "minecraft:knockback_resistance": {"value": 1.0},
+                "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": False}]},
+                "minecraft:persistent": {},
+            },
+        },
+    })
+    write(RP / "entity" / "ied_charge.entity.json", {
+        "format_version": "1.10.0",
+        "minecraft:client_entity": {"description": {
+            "identifier": nid("ied_charge"), "materials": {"default": "entity_alphatest"},
+            "textures": {"default": "textures/models/projectiles/ied_charge"},
+            "geometry": {"default": f"geometry.{NS}.projectile_ied_charge"},
+            "animations": {"scale": f"animation.{NS}.projectile.small"}, "scripts": {"animate": ["scale"]},
+            "render_controllers": [f"controller.render.{NS}.single"],
+        }},
+    })
+
+
 def c4_charge():
     """A placed C4 charge: it sits where it was put until its owner's detonator fires it (explosives.js)."""
     LANG.append(f"entity.{nid('c4_charge')}.name=C4 Charge")
@@ -287,6 +318,12 @@ def player_entity():
     write(BP / "entities" / "player.json", vanilla)
 
 
+# The spent casing each cartridge leaves (the particle the scripts throw out of the port).
+CASING = {"ammo_9mm": "pistol", "ammo_45acp": "pistol", "ammo_50ae": "pistol", "ammo_57": "pistol",
+          "ammo_762x39": "steel", "ammo_545": "steel", "ammo_12g": "shell", "ammo_338": "big", "ammo_50bmg": "big",
+          "ammo_84mm": "none", "ammo_pg7v": "none"}
+
+
 def gun_data(built):
     """Writes everything the scripts need to know about the guns and attachments (gundata.js), and the attachment
     reference (docs/attachments.md)."""
@@ -300,6 +337,8 @@ def gun_data(built):
         st["sound"] = f"{NS}.{st['sound']}"
         guns[nid(k)] = {"key": k, "name": names[k], "caliber": CALIBER[GUN_STATS[k]["ammo"]], **st,
                         "timing": gunanims.TIMING[k],
+                        "cues": {act: [list(c) for c in cues] for act, cues in gunanims.CUES.get(k, {}).items()},
+                        "casing": CASING.get(GUN_STATS[k]["ammo"], "brass"),
                         "slots": [s for s in attach.SLOT_ORDER if s in built[k].mounts or
                                   (s == "magazine" and built[k].mag_profile is not None)],
                         "mounts": {slot: m for slot, m in built[k].mounts.items()}}
@@ -747,6 +786,11 @@ def vehicles():
             comps["minecraft:fire_immune"] = {}
         description = {"identifier": nid(name), "is_spawnable": True, "is_summonable": True, "is_experimental": False,
                        "properties": {f"{NS}:team": {"type": "int", "range": [0, 1], "default": 0, "client_sync": True}}}
+        if not tank:  # the technical's mounted gun turns with its gunner's view
+            description["properties"][f"{NS}:mg_yaw"] = {"type": "float", "range": [-180.0, 180.0], "default": 0.0,
+                                                        "client_sync": True}
+            description["properties"][f"{NS}:mg_pitch"] = {"type": "float", "range": [-30.0, 30.0], "default": 0.0,
+                                                          "client_sync": True}
         if tank:
             description["properties"][f"{NS}:turret"] = {"type": "float", "range": [-180.0, 180.0], "default": 0.0,
                                                          "client_sync": True}
@@ -760,7 +804,8 @@ def vehicles():
                                      f"{NS}:paint_redfang": {"set_property": {f"{NS}:team": 1}},
                                  }},
         })
-        anims = {"wheels": f"animation.{NS}.{name}.wheels"} if not tank else {"turret": f"animation.{NS}.tank.turret"}
+        anims = ({"wheels": f"animation.{NS}.{name}.wheels", "mg": f"animation.{NS}.jeep.mg"} if not tank
+                 else {"turret": f"animation.{NS}.tank.turret"})
         write(RP / "entity" / f"{name}.entity.json", {
             "format_version": "1.10.0",
             "minecraft:client_entity": {"description": {
@@ -793,6 +838,9 @@ def vehicles():
     ANIMATIONS[f"animation.{NS}.jeep.wheels"] = {"loop": True, "bones": {
         **{w: {"rotation": [spin, 0, 0]} for w in ("wheel_rl", "wheel_rr")},
         **{w: {"rotation": [spin, "math.clamp(query.target_y_rotation, -30, 30) * 0.5", 0]} for w in ("wheel_fl", "wheel_fr")},
+    }}
+    ANIMATIONS[f"animation.{NS}.jeep.mg"] = {"loop": True, "bones": {
+        "mounted_gun": {"rotation": [f"query.property('{NS}:mg_pitch')", f"-query.property('{NS}:mg_yaw')", 0]},
     }}
     ANIMATIONS[f"animation.{NS}.tank.turret"] = {"loop": True, "bones": {
         "turret": {"rotation": [0, f"query.property('{NS}:turret')", 0]},
@@ -978,6 +1026,8 @@ def recipes():
     shaped("flashbang", [" N ", "NGN", " S "], {"N": I, "G": G, "S": "minecraft:glowstone_dust"}, "flashbang", 2)
     shapeless("c4", ["minecraft:tnt", "minecraft:slime_ball", "minecraft:paper"], "c4", 2)
     shaped("detonator", [" R ", "ICI"], {"R": R, "I": I, "C": C}, "detonator")
+    shapeless("molotov", ["minecraft:glass_bottle", "minecraft:string", "minecraft:coal"], "molotov", 2)
+    shapeless("ied", ["minecraft:tnt", "minecraft:gravel", "minecraft:redstone"], "ied", 2)
     shaped("combat_knife", ["I", "S"], {"I": I, "S": "minecraft:stick"}, "combat_knife")
     shapeless("medkit", ["minecraft:paper", "minecraft:string", "minecraft:glistering_melon_slice", "minecraft:red_dye"], "medkit", 2)
     shapeless("ammo_box", ["minecraft:chest", G, I], "ammo_box", 2)
@@ -1069,6 +1119,27 @@ def particles():
                            "facing_camera_mode": "rotate_xyz",
                            "uv": {"texture_width": 128, "texture_height": 128, "uv": [0, 0], "uv_size": [8, 8]}},
                        "minecraft:particle_appearance_tinting": {"color": [1.0, 1.0, 0.95, 1.0]}}, "particles_add")
+    # Spent casings: thrown out of the port (direction and speed from the script), spinning, falling, bouncing.
+    for kind, size, colour in (("pistol", (0.035, 0.05), [0.86, 0.68, 0.25, 1.0]), ("brass", (0.035, 0.085), [0.88, 0.7, 0.27, 1.0]),
+                               ("steel", (0.035, 0.08), [0.42, 0.44, 0.33, 1.0]), ("shell", (0.06, 0.12), [0.75, 0.13, 0.11, 1.0]),
+                               ("big", (0.05, 0.14), [0.86, 0.66, 0.22, 1.0])):
+        particle(f"casing_{kind}", {
+            "minecraft:emitter_rate_instant": {"num_particles": 1},
+            "minecraft:emitter_lifetime_once": {"active_time": 0.05},
+            "minecraft:emitter_shape_point": {"direction": ["variable.eject.x", "variable.eject.y", "variable.eject.z"]},
+            "minecraft:particle_lifetime_expression": {"max_lifetime": 1.6},
+            "minecraft:particle_initial_speed": "variable.speed",
+            "minecraft:particle_initial_spin": {"rotation": "variable.particle_random_1 * 360", "rotation_rate": 900},
+            "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, -16, 0], "linear_drag_coefficient": 0.4,
+                                                  "rotation_drag_coefficient": 1.2},
+            "minecraft:particle_motion_collision": {"collision_radius": 0.03, "coefficient_of_restitution": 0.35,
+                                                    "collision_drag": 4},
+            "minecraft:particle_appearance_billboard": {
+                "size": list(size), "facing_camera_mode": "rotate_xyz",
+                "uv": {"texture_width": 128, "texture_height": 128, "uv": [0, 0], "uv_size": [8, 8]}},
+            "minecraft:particle_appearance_tinting": {"color": colour},
+            "minecraft:particle_appearance_lighting": {},
+        })
     particle("laser_dot", {"minecraft:emitter_rate_instant": {"num_particles": 1},
                            "minecraft:emitter_lifetime_once": {"active_time": 0.05}, "minecraft:emitter_shape_point": {},
                            "minecraft:particle_lifetime_expression": {"max_lifetime": 0.11},
@@ -1117,6 +1188,8 @@ def main():
     projectiles(proj_models)
     save_model(proj_models["c4_charge"], "entity", "projectiles/c4_charge")
     c4_charge()
+    save_model(proj_models["ied_charge"], "entity", "projectiles/ied_charge")
+    ied_charge()
     vehicles()
     capture_flag()
     loot_tables()

@@ -146,6 +146,9 @@
     "frontline_holo_sight": {
       "textures": "textures/items/frontline/holo_sight"
     },
+    "frontline_ied": {
+      "textures": "textures/items/frontline/ied"
+    },
     "frontline_jeep_kit": {
       "textures": "textures/items/frontline/jeep_kit"
     },
@@ -175,6 +178,9 @@
     },
     "frontline_medkit": {
       "textures": "textures/items/frontline/medkit"
+    },
+    "frontline_molotov": {
+      "textures": "textures/items/frontline/molotov"
     },
     "frontline_mp5": {
       "textures": "textures/items/frontline/mp5"

@@ -124,6 +124,75 @@
         "Array.skins[query.variant]"
       ]
     },
+    "controller.render.frontline.redfang_gunner": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.skin_0"
+          ]
+        },
+        "geometries": {
+          "Array.geos": [
+            "Geometry.skin_0"
+          ]
+        }
+      },
+      "geometry": "Array.geos[query.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.variant]"
+      ]
+    },
+    "controller.render.frontline.redfang_shotgunner": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.skin_0"
+          ]
+        },
+        "geometries": {
+          "Array.geos": [
+            "Geometry.skin_0"
+          ]
+        }
+      },
+      "geometry": "Array.geos[query.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.variant]"
+      ]
+    },
+    "controller.render.frontline.redfang_demolition": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.skin_0"
+          ]
+        },
+        "geometries": {
+          "Array.geos": [
+            "Geometry.skin_0"
+          ]
+        }
+      },
+      "geometry": "Array.geos[query.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.variant]"
+      ]
+    },
     "controller.render.frontline.redfang_rpg": {
       "arrays": {
         "textures": {
@@ -160,7 +229,10 @@
             "Texture.skin_6",
             "Texture.skin_7",
             "Texture.skin_8",
-            "Texture.skin_9"
+            "Texture.skin_9",
+            "Texture.skin_10",
+            "Texture.skin_11",
+            "Texture.skin_12"
           ]
         },
         "geometries": {
@@ -174,7 +246,10 @@
             "Geometry.skin_6",
             "Geometry.skin_7",
             "Geometry.skin_8",
-            "Geometry.skin_9"
+            "Geometry.skin_9",
+            "Geometry.skin_10",
+            "Geometry.skin_11",
+            "Geometry.skin_12"
           ]
         }
       },

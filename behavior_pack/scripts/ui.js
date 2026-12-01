@@ -34,14 +34,14 @@ export const CLASSES = {
     name: "Assault", desc: "Assault rifle, frag grenades and medkits: take ground and keep your squad alive.",
     kit: {
       nato: [["m4a1", 1, ["red_dot", "vertical_grip"]], ["glock17", 1], ["ammo_556", 120], ["ammo_9mm", 51], ["frag_grenade", 2], ["flashbang", 1], ["medkit", 3], ["combat_knife", 1]],
-      redfang: [["ak47", 1, ["compensator"]], ["m1911", 1], ["ammo_762x39", 120], ["ammo_45acp", 28], ["frag_grenade", 2], ["flashbang", 1], ["medkit", 3], ["combat_knife", 1]],
+      redfang: [["ak47", 1, ["compensator"]], ["m1911", 1], ["ammo_762x39", 120], ["ammo_45acp", 28], ["frag_grenade", 1], ["molotov", 2], ["medkit", 3], ["combat_knife", 1]],
     },
   },
   engineer: {
     name: "Engineer", desc: "SMG, anti-tank launcher and a repair tool: kill armour, fix your own.",
     kit: {
       nato: [["mp5", 1, ["reflex_sight"]], ["glock17", 1], ["carl_gustaf", 1], ["ammo_84mm", 4], ["ammo_9mm", 120], ["repair_tool", 1], ["c4", 2], ["detonator", 1], ["combat_knife", 1]],
-      redfang: [["ump45", 1], ["m1911", 1], ["rpg7", 1], ["ammo_pg7v", 4], ["ammo_45acp", 100], ["repair_tool", 1], ["c4", 2], ["detonator", 1], ["combat_knife", 1]],
+      redfang: [["ump45", 1], ["m1911", 1], ["rpg7", 1], ["ammo_pg7v", 4], ["ammo_45acp", 100], ["repair_tool", 1], ["ied", 2], ["combat_knife", 1]],
     },
   },
   support: {
@@ -280,6 +280,9 @@ const MANUAL = {
     "§lSmoke Grenades§r hide everyone inside the cloud. §lBarbed Wire§r slows and cuts.",
     "§lM84 Flashbang§r: blinds and stuns everyone with a clear line to it, worst for those facing it. Look away!",
     "§lC4§r: use it to stick a charge where you look; use the §lC4 Detonator§r to fire all your charges.",
+    "§lMolotov Cocktail§r (Red Fang): bursts into a patch of burning fuel that sets anyone in it alight.",
+    "§lIED§r (Red Fang): plant it on the ground; it arms in 3 seconds and blows when an enemy comes near.",
+    "§lTechnical§r: the Red Fang jeep's mounted machine gun is manned from a rear seat. Left click fires it (it overheats if you hold it too long).",
   ],
 };
 

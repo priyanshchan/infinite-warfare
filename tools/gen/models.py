@@ -139,6 +139,12 @@ OUTFITS = {
     "redfang_sniper": dict(team="redfang", skin=4, uniform=("#5a5040", [("#4a4234", 0.55), ("#6a5e48", 0.65)]), vest="#3a3428",
                            mask="#18181b", gloves="#2a2620", boots="#2a2420", pants="#4a4234", headgear="hood",
                            headgear_col="#4a4234", ghillie=True),
+    "redfang_gunner": dict(team="redfang", skin=2, uniform=("#3a3226", []), vest="#26221c", mask="#18181b", gloves="#1a1a1c",
+                           boots="#1e1c1a", pants="#2c2a24", headgear="beanie", headgear_col="#2a2a26", heavy=True),
+    "redfang_shotgunner": dict(team="redfang", skin=5, uniform=("#4a3a2e", []), vest="#2a2622", mask="#7e1a17", gloves="#2a2620",
+                               boots="#2a2420", pants="#3a3a40", headgear="cap", headgear_col="#7e1a17"),
+    "redfang_demolition": dict(team="redfang", skin=1, uniform=("#5a4a32", []), vest="#3a2e20", mask="#18181b", gloves="#2a2620",
+                               boots="#2a2420", pants="#4a4234", headgear="hood", headgear_col="#5a4a32"),
     "redfang_rpg": dict(team="redfang", skin=3, uniform=("#33332e", []), vest="#26261f", mask="#7e1a17", gloves="#1a1a1c",
                         boots="#1e1c1a", pants="#2a2a26", headgear="beanie", headgear_col="#7e1a17", heavy=True),
 }
@@ -639,6 +645,13 @@ def projectile_models():
     for f in flame.faces:
         f.fill("#ffb040")
     out["rocket"] = m
+    m = Model("projectile_buckshot", bounds=(1, 1, 0))
+    b = m.bone("root", (0, 0, 0))
+    for dx, dz in ((-1, 0), (1, 0), (0, 1)):  # a few pellets in a loose cloud
+        c = b.cube((dx - 0.5, -0.5, dz - 0.5), (1, 1, 1))
+        for f in c.faces:
+            f.fill("#d8d8d0")
+    out["buckshot"] = m
 
     m = Model("projectile_tank_shell", bounds=(1.5, 1.5, 0))
     b = m.bone("root", (0, 0, 0))
@@ -651,7 +664,8 @@ def projectile_models():
     out["tank_shell"] = m
 
     for key, builder in (("frag_grenade", H.frag_grenade), ("smoke_grenade", H.smoke_grenade),
-                         ("flashbang", H.flashbang), ("c4_charge", H.c4)):
+                         ("flashbang", H.flashbang), ("c4_charge", H.c4), ("molotov", H.molotov),
+                         ("ied_charge", H.ied)):
         g = builder()
         m = Model(f"projectile_{key}", bounds=(1, 1, 0))
         bone = m.bone("root", (0, 0, 0))

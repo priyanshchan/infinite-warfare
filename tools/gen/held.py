@@ -92,6 +92,35 @@ def flashbang():
     return g
 
 
+def molotov():
+    """A bottle of fuel with a burning rag stuffed in its neck."""
+    g = Held("molotov", "grenade")
+    for c in g.rod(-12, 6, 0, 0, 5.5, "#6b8a3a"):  # green glass, a fuel line inside
+        for side in ("right", "left", "up", "down"):
+            mark(c, side, -10, 0, c.ext[2], c.ext[3], "#a07a30")
+    g.rod(6, 10, 0, 0, 3.5, "#5a7a30")  # shoulder
+    g.rod(10, 16, 0, 0, 2, "#5a7a30")  # neck
+    g.box(14, 22, -2, 2, -2, 2, "#d8cfb0")  # the rag
+    g.box(20, 24, -1.5, 1.5, -1.5, 1.5, "#ff9030", 0)  # the flame
+    g.box(23, 26, -1, 1, -1, 1, "#ffd040", 0)
+    return g
+
+
+def ied():
+    """A roadside bomb: a pipe charge half buried in rubble, wires and a pressure trigger."""
+    g = Held("ied", "gear")
+    for f0, u0, s0, col in ((-14, -6, -10, "#6e6a60"), (2, -6, -12, "#7a766a"), (-8, -6, 4, "#5e5a52"), (6, -6, 2, "#6a665c")):
+        g.box(f0, f0 + 10, u0, u0 + 5, s0, s0 + 9, col)  # rubble and stones
+    g.rod(-12, 12, -1, 0, 4, "#4a4e44")  # the pipe charge
+    g.rod(12, 14, -1, 0, 4.6, "#3a3e36")
+    g.rod(-14, -12, -1, 0, 4.6, "#3a3e36")
+    g.box(-2, 4, 3, 5, -3, 3, "#2a2b2e")  # trigger plate
+    g.rod(4, 16, 2, 5, 0.6, "#c8302c")  # wires
+    g.rod(4, 18, 2, 6.5, 0.6, "#3a9a3a")
+    g.box(-1, 1, 5, 6, -1, 1, "#e02020", 0)  # armed lamp
+    return g
+
+
 # =========================================================================== gear (carried, not aimed)
 
 def c4():
@@ -192,7 +221,7 @@ GUNS = list(G.GUNS)
 GEAR = {
     "combat_knife": combat_knife, "frag_grenade": frag_grenade, "smoke_grenade": smoke_grenade, "medkit": medkit,
     "ammo_box": ammo_box, "repair_tool": repair_tool, "binoculars": binoculars, "field_radio": field_radio,
-    "flashbang": flashbang, "c4": c4, "detonator": detonator,
+    "flashbang": flashbang, "c4": c4, "detonator": detonator, "molotov": molotov, "ied": ied,
 }
 
 

@@ -3,7 +3,7 @@ import { BlockVolume, DisplaySlotId, system, world } from "@minecraft/server";
 import {
   add, broadcast, cue, enemyOf, flatDistance, id, NS, particle, players, safe, sound, TEAM_KEYS, TEAMS, teamOf, tell,
 } from "./core.js";
-import { award, onKill, SOLDIER_TYPES } from "./teams.js";
+import { award, onKill, pickSoldier } from "./teams.js";
 import { paint } from "./vehicles.js";
 
 /**
@@ -459,9 +459,7 @@ function reinforce(b, team) {
   const at = frontline(b, team);
   const enemyArmour = (safe(() => dim.getEntities({ tags: [`fl_veh_${enemyOf(team)}`] })) ?? []).length;
   for (let i = 0; i < Math.min(2, b.bots - alive); i++) {
-    const roll = Math.random();
-    const [rifle, marksman, heavy] = SOLDIER_TYPES[team];
-    const type = roll < (enemyArmour ? 0.6 : 0.72) ? rifle : roll < (enemyArmour ? 0.75 : 0.87) ? marksman : heavy;
+    const type = pickSoldier(/** @type {"nato" | "redfang"} */ (team), enemyArmour > 0);
     const x = at.x + Math.round(Math.random() * 6 - 3);
     const z = at.z + Math.round(Math.random() * 6 - 3);
     const g = groundAt(dim, x, z);

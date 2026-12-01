@@ -14,11 +14,13 @@
         "default": "geometry.frontline.vehicle_jeep"
       },
       "animations": {
-        "wheels": "animation.frontline.jeep.wheels"
+        "wheels": "animation.frontline.jeep.wheels",
+        "mg": "animation.frontline.jeep.mg"
       },
       "scripts": {
         "animate": [
-          "wheels"
+          "wheels",
+          "mg"
         ]
       },
       "render_controllers": [

@@ -21,7 +21,7 @@ export const GUN_DATA = {
       "vrec": 1.5,
       "hrec": 0.6,
       "bloom": 0.5,
-      "sound": "frontline.pistol",
+      "sound": "frontline.fire_glock17",
       "jam": 0.0015,
       "pose": "pistol",
       "timing": {
@@ -34,6 +34,85 @@ export const GUN_DATA = {
         "reload": 30,
         "reload_empty": 36
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            28,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            3,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            0,
+            "eject"
+          ]
+        ],
+        "reload": [
+          [
+            2,
+            "mag_out"
+          ],
+          [
+            19,
+            "mag_in"
+          ]
+        ],
+        "reload_empty": [
+          [
+            2,
+            "mag_out"
+          ],
+          [
+            20,
+            "mag_in"
+          ]
+        ],
+        "jam": [
+          [
+            9,
+            "slide_back"
+          ],
+          [
+            12,
+            "slide_forward"
+          ]
+        ],
+        "malfunction": [
+          [
+            9,
+            "mag_out"
+          ],
+          [
+            30,
+            "mag_in"
+          ],
+          [
+            38,
+            "slide_back"
+          ],
+          [
+            41,
+            "slide_forward"
+          ]
+        ]
+      },
+      "casing": "pistol",
       "slots": [
         "optic",
         "muzzle",
@@ -84,7 +163,7 @@ export const GUN_DATA = {
       "vrec": 2.6,
       "hrec": 0.8,
       "bloom": 0.7,
-      "sound": "frontline.heavy_pistol",
+      "sound": "frontline.fire_m1911",
       "jam": 0.0025,
       "pose": "pistol",
       "timing": {
@@ -97,6 +176,85 @@ export const GUN_DATA = {
         "reload": 34,
         "reload_empty": 40
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            28,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            3,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            0,
+            "eject"
+          ]
+        ],
+        "reload": [
+          [
+            2,
+            "mag_out"
+          ],
+          [
+            21,
+            "mag_in"
+          ]
+        ],
+        "reload_empty": [
+          [
+            2,
+            "mag_out"
+          ],
+          [
+            22,
+            "mag_in"
+          ]
+        ],
+        "jam": [
+          [
+            9,
+            "slide_back"
+          ],
+          [
+            12,
+            "slide_forward"
+          ]
+        ],
+        "malfunction": [
+          [
+            9,
+            "mag_out"
+          ],
+          [
+            30,
+            "mag_in"
+          ],
+          [
+            38,
+            "slide_back"
+          ],
+          [
+            41,
+            "slide_forward"
+          ]
+        ]
+      },
+      "casing": "pistol",
       "slots": [
         "muzzle",
         "magazine"
@@ -129,7 +287,7 @@ export const GUN_DATA = {
       "vrec": 5.0,
       "hrec": 1.4,
       "bloom": 1.2,
-      "sound": "frontline.heavy_pistol",
+      "sound": "frontline.fire_deagle",
       "jam": 0.004,
       "pose": "pistol",
       "timing": {
@@ -142,6 +300,85 @@ export const GUN_DATA = {
         "reload": 36,
         "reload_empty": 44
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            28,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            3,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            0,
+            "eject"
+          ]
+        ],
+        "reload": [
+          [
+            2,
+            "mag_out"
+          ],
+          [
+            22,
+            "mag_in"
+          ]
+        ],
+        "reload_empty": [
+          [
+            2,
+            "mag_out"
+          ],
+          [
+            24,
+            "mag_in"
+          ]
+        ],
+        "jam": [
+          [
+            9,
+            "slide_back"
+          ],
+          [
+            12,
+            "slide_forward"
+          ]
+        ],
+        "malfunction": [
+          [
+            9,
+            "mag_out"
+          ],
+          [
+            30,
+            "mag_in"
+          ],
+          [
+            38,
+            "slide_back"
+          ],
+          [
+            41,
+            "slide_forward"
+          ]
+        ]
+      },
+      "casing": "pistol",
       "slots": [
         "optic",
         "muzzle",
@@ -192,7 +429,7 @@ export const GUN_DATA = {
       "vrec": 0.65,
       "hrec": 0.45,
       "bloom": 0.22,
-      "sound": "frontline.smg",
+      "sound": "frontline.fire_mp5",
       "jam": 0.002,
       "pose": "rifle",
       "timing": {
@@ -205,6 +442,93 @@ export const GUN_DATA = {
         "reload": 40,
         "reload_empty": 50
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            33,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            0,
+            "eject"
+          ]
+        ],
+        "reload": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            22,
+            "mag_in"
+          ]
+        ],
+        "reload_empty": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            24,
+            "mag_in"
+          ],
+          [
+            36,
+            "bolt_back"
+          ],
+          [
+            39,
+            "bolt_forward"
+          ]
+        ],
+        "jam": [
+          [
+            12,
+            "bolt_back"
+          ],
+          [
+            15,
+            "bolt_forward"
+          ]
+        ],
+        "malfunction": [
+          [
+            15,
+            "mag_out"
+          ],
+          [
+            40,
+            "mag_in"
+          ],
+          [
+            47,
+            "bolt_back"
+          ],
+          [
+            50,
+            "bolt_forward"
+          ]
+        ]
+      },
+      "casing": "pistol",
       "slots": [
         "optic",
         "muzzle",
@@ -273,7 +597,7 @@ export const GUN_DATA = {
       "vrec": 0.95,
       "hrec": 0.55,
       "bloom": 0.28,
-      "sound": "frontline.smg",
+      "sound": "frontline.fire_ump45",
       "jam": 0.0025,
       "pose": "rifle",
       "timing": {
@@ -286,6 +610,93 @@ export const GUN_DATA = {
         "reload": 40,
         "reload_empty": 50
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            33,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            0,
+            "eject"
+          ]
+        ],
+        "reload": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            22,
+            "mag_in"
+          ]
+        ],
+        "reload_empty": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            24,
+            "mag_in"
+          ],
+          [
+            36,
+            "bolt_back"
+          ],
+          [
+            39,
+            "bolt_forward"
+          ]
+        ],
+        "jam": [
+          [
+            12,
+            "bolt_back"
+          ],
+          [
+            15,
+            "bolt_forward"
+          ]
+        ],
+        "malfunction": [
+          [
+            15,
+            "mag_out"
+          ],
+          [
+            40,
+            "mag_in"
+          ],
+          [
+            47,
+            "bolt_back"
+          ],
+          [
+            50,
+            "bolt_forward"
+          ]
+        ]
+      },
+      "casing": "pistol",
       "slots": [
         "optic",
         "muzzle",
@@ -354,7 +765,7 @@ export const GUN_DATA = {
       "vrec": 0.5,
       "hrec": 0.4,
       "bloom": 0.18,
-      "sound": "frontline.smg",
+      "sound": "frontline.fire_p90",
       "jam": 0.002,
       "pose": "rifle",
       "timing": {
@@ -367,6 +778,93 @@ export const GUN_DATA = {
         "reload": 52,
         "reload_empty": 60
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            33,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            0,
+            "eject"
+          ]
+        ],
+        "reload": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            27,
+            "mag_in"
+          ]
+        ],
+        "reload_empty": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            27,
+            "mag_in"
+          ],
+          [
+            46,
+            "bolt_back"
+          ],
+          [
+            49,
+            "bolt_forward"
+          ]
+        ],
+        "jam": [
+          [
+            12,
+            "bolt_back"
+          ],
+          [
+            15,
+            "bolt_forward"
+          ]
+        ],
+        "malfunction": [
+          [
+            15,
+            "mag_out"
+          ],
+          [
+            40,
+            "mag_in"
+          ],
+          [
+            47,
+            "bolt_back"
+          ],
+          [
+            50,
+            "bolt_forward"
+          ]
+        ]
+      },
+      "casing": "pistol",
       "slots": [
         "optic",
         "muzzle",
@@ -416,7 +914,7 @@ export const GUN_DATA = {
       "vrec": 0.85,
       "hrec": 0.45,
       "bloom": 0.22,
-      "sound": "frontline.assault_rifle",
+      "sound": "frontline.fire_m4a1",
       "jam": 0.003,
       "pose": "rifle",
       "timing": {
@@ -429,6 +927,93 @@ export const GUN_DATA = {
         "reload": 44,
         "reload_empty": 54
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            35,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            0,
+            "eject"
+          ]
+        ],
+        "reload": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            24,
+            "mag_in"
+          ]
+        ],
+        "reload_empty": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            26,
+            "mag_in"
+          ],
+          [
+            40,
+            "bolt_back"
+          ],
+          [
+            43,
+            "bolt_forward"
+          ]
+        ],
+        "jam": [
+          [
+            12,
+            "bolt_back"
+          ],
+          [
+            15,
+            "bolt_forward"
+          ]
+        ],
+        "malfunction": [
+          [
+            15,
+            "mag_out"
+          ],
+          [
+            42,
+            "mag_in"
+          ],
+          [
+            51,
+            "bolt_back"
+          ],
+          [
+            54,
+            "bolt_forward"
+          ]
+        ]
+      },
+      "casing": "brass",
       "slots": [
         "optic",
         "muzzle",
@@ -497,7 +1082,7 @@ export const GUN_DATA = {
       "vrec": 1.35,
       "hrec": 0.8,
       "bloom": 0.3,
-      "sound": "frontline.ak47",
+      "sound": "frontline.fire_ak47",
       "jam": 0.0015,
       "pose": "rifle",
       "timing": {
@@ -510,6 +1095,93 @@ export const GUN_DATA = {
         "reload": 48,
         "reload_empty": 58
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            35,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            0,
+            "eject"
+          ]
+        ],
+        "reload": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            26,
+            "mag_in"
+          ]
+        ],
+        "reload_empty": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            27,
+            "mag_in"
+          ],
+          [
+            44,
+            "bolt_back"
+          ],
+          [
+            47,
+            "bolt_forward"
+          ]
+        ],
+        "jam": [
+          [
+            12,
+            "bolt_back"
+          ],
+          [
+            15,
+            "bolt_forward"
+          ]
+        ],
+        "malfunction": [
+          [
+            15,
+            "mag_out"
+          ],
+          [
+            42,
+            "mag_in"
+          ],
+          [
+            51,
+            "bolt_back"
+          ],
+          [
+            54,
+            "bolt_forward"
+          ]
+        ]
+      },
+      "casing": "steel",
       "slots": [
         "optic",
         "muzzle",
@@ -578,7 +1250,7 @@ export const GUN_DATA = {
       "vrec": 1.6,
       "hrec": 0.75,
       "bloom": 0.35,
-      "sound": "frontline.dmr",
+      "sound": "frontline.fire_scar_h",
       "jam": 0.002,
       "pose": "rifle",
       "timing": {
@@ -591,6 +1263,93 @@ export const GUN_DATA = {
         "reload": 48,
         "reload_empty": 58
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            35,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            0,
+            "eject"
+          ]
+        ],
+        "reload": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            26,
+            "mag_in"
+          ]
+        ],
+        "reload_empty": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            27,
+            "mag_in"
+          ],
+          [
+            44,
+            "bolt_back"
+          ],
+          [
+            47,
+            "bolt_forward"
+          ]
+        ],
+        "jam": [
+          [
+            12,
+            "bolt_back"
+          ],
+          [
+            15,
+            "bolt_forward"
+          ]
+        ],
+        "malfunction": [
+          [
+            15,
+            "mag_out"
+          ],
+          [
+            42,
+            "mag_in"
+          ],
+          [
+            51,
+            "bolt_back"
+          ],
+          [
+            54,
+            "bolt_forward"
+          ]
+        ]
+      },
+      "casing": "brass",
       "slots": [
         "optic",
         "muzzle",
@@ -660,7 +1419,7 @@ export const GUN_DATA = {
       "vrec": 3.0,
       "hrec": 0.8,
       "bloom": 0.6,
-      "sound": "frontline.dmr",
+      "sound": "frontline.fire_svd",
       "jam": 0.002,
       "pose": "rifle",
       "timing": {
@@ -673,6 +1432,93 @@ export const GUN_DATA = {
         "reload": 52,
         "reload_empty": 62
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            35,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            0,
+            "eject"
+          ]
+        ],
+        "reload": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            27,
+            "mag_in"
+          ]
+        ],
+        "reload_empty": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            27,
+            "mag_in"
+          ],
+          [
+            48,
+            "bolt_back"
+          ],
+          [
+            51,
+            "bolt_forward"
+          ]
+        ],
+        "jam": [
+          [
+            12,
+            "bolt_back"
+          ],
+          [
+            15,
+            "bolt_forward"
+          ]
+        ],
+        "malfunction": [
+          [
+            15,
+            "mag_out"
+          ],
+          [
+            42,
+            "mag_in"
+          ],
+          [
+            51,
+            "bolt_back"
+          ],
+          [
+            54,
+            "bolt_forward"
+          ]
+        ]
+      },
+      "casing": "brass",
       "slots": [
         "optic",
         "muzzle",
@@ -732,7 +1578,7 @@ export const GUN_DATA = {
       "vrec": 0.8,
       "hrec": 0.65,
       "bloom": 0.2,
-      "sound": "frontline.lmg",
+      "sound": "frontline.fire_m249",
       "jam": 0.004,
       "pose": "rifle",
       "timing": {
@@ -745,6 +1591,101 @@ export const GUN_DATA = {
         "reload": 100,
         "reload_empty": 110
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            39,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            0,
+            "eject"
+          ]
+        ],
+        "reload": [
+          [
+            12,
+            "cover"
+          ],
+          [
+            20,
+            "mag_out"
+          ],
+          [
+            55,
+            "mag_in"
+          ],
+          [
+            72,
+            "cover"
+          ]
+        ],
+        "reload_empty": [
+          [
+            12,
+            "cover"
+          ],
+          [
+            20,
+            "mag_out"
+          ],
+          [
+            61,
+            "mag_in"
+          ],
+          [
+            82,
+            "cover"
+          ],
+          [
+            90,
+            "bolt_back"
+          ],
+          [
+            94,
+            "bolt_forward"
+          ]
+        ],
+        "jam": [
+          [
+            12,
+            "bolt_back"
+          ],
+          [
+            15,
+            "bolt_forward"
+          ]
+        ],
+        "malfunction": [
+          [
+            20,
+            "mag_out"
+          ],
+          [
+            43,
+            "mag_in"
+          ]
+        ]
+      },
+      "casing": "brass",
       "slots": [
         "optic",
         "muzzle",
@@ -813,7 +1754,7 @@ export const GUN_DATA = {
       "vrec": 1.1,
       "hrec": 0.8,
       "bloom": 0.25,
-      "sound": "frontline.lmg",
+      "sound": "frontline.fire_pkm",
       "jam": 0.003,
       "pose": "rifle",
       "timing": {
@@ -826,6 +1767,101 @@ export const GUN_DATA = {
         "reload": 104,
         "reload_empty": 114
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            39,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            0,
+            "eject"
+          ]
+        ],
+        "reload": [
+          [
+            12,
+            "cover"
+          ],
+          [
+            20,
+            "mag_out"
+          ],
+          [
+            57,
+            "mag_in"
+          ],
+          [
+            76,
+            "cover"
+          ]
+        ],
+        "reload_empty": [
+          [
+            12,
+            "cover"
+          ],
+          [
+            20,
+            "mag_out"
+          ],
+          [
+            63,
+            "mag_in"
+          ],
+          [
+            86,
+            "cover"
+          ],
+          [
+            94,
+            "bolt_back"
+          ],
+          [
+            98,
+            "bolt_forward"
+          ]
+        ],
+        "jam": [
+          [
+            12,
+            "bolt_back"
+          ],
+          [
+            15,
+            "bolt_forward"
+          ]
+        ],
+        "malfunction": [
+          [
+            20,
+            "mag_out"
+          ],
+          [
+            43,
+            "mag_in"
+          ]
+        ]
+      },
+      "casing": "brass",
       "slots": [
         "optic",
         "muzzle",
@@ -895,7 +1931,7 @@ export const GUN_DATA = {
       "vrec": 4.5,
       "hrec": 1.2,
       "bloom": 0.0,
-      "sound": "frontline.shotgun",
+      "sound": "frontline.fire_rem870",
       "jam": 0.004,
       "pose": "rifle",
       "timing": {
@@ -908,6 +1944,105 @@ export const GUN_DATA = {
         "reload": 72,
         "reload_empty": 84
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            35,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            7,
+            "eject"
+          ],
+          [
+            7,
+            "pump"
+          ]
+        ],
+        "reload": [
+          [
+            15,
+            "shell_in"
+          ],
+          [
+            26,
+            "shell_in"
+          ],
+          [
+            37,
+            "shell_in"
+          ],
+          [
+            48,
+            "shell_in"
+          ],
+          [
+            57,
+            "pump"
+          ]
+        ],
+        "reload_empty": [
+          [
+            15,
+            "shell_in"
+          ],
+          [
+            26,
+            "shell_in"
+          ],
+          [
+            37,
+            "shell_in"
+          ],
+          [
+            48,
+            "shell_in"
+          ],
+          [
+            69,
+            "pump"
+          ]
+        ],
+        "jam": [
+          [
+            8,
+            "pump"
+          ],
+          [
+            18,
+            "pump"
+          ]
+        ],
+        "malfunction": [
+          [
+            8,
+            "pump"
+          ],
+          [
+            45,
+            "pump"
+          ]
+        ]
+      },
+      "casing": "shell",
       "slots": [
         "optic",
         "muzzle",
@@ -968,7 +2103,7 @@ export const GUN_DATA = {
       "vrec": 5.5,
       "hrec": 1.0,
       "bloom": 0.0,
-      "sound": "frontline.sniper",
+      "sound": "frontline.fire_awm",
       "jam": 0.001,
       "pose": "rifle",
       "timing": {
@@ -981,6 +2116,101 @@ export const GUN_DATA = {
         "reload": 66,
         "reload_empty": 76
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            35,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            9,
+            "bolt_open"
+          ],
+          [
+            14,
+            "eject"
+          ],
+          [
+            17,
+            "bolt_close"
+          ]
+        ],
+        "reload": [
+          [
+            16,
+            "mag_out"
+          ],
+          [
+            36,
+            "mag_in"
+          ]
+        ],
+        "reload_empty": [
+          [
+            16,
+            "mag_out"
+          ],
+          [
+            42,
+            "mag_in"
+          ]
+        ],
+        "jam": [
+          [
+            8,
+            "bolt_open"
+          ],
+          [
+            13,
+            "eject"
+          ],
+          [
+            16,
+            "bolt_close"
+          ],
+          [
+            20,
+            "bolt_open"
+          ],
+          [
+            25,
+            "eject"
+          ],
+          [
+            28,
+            "bolt_close"
+          ]
+        ],
+        "malfunction": [
+          [
+            20,
+            "mag_out"
+          ],
+          [
+            47,
+            "mag_in"
+          ]
+        ]
+      },
+      "casing": "big",
       "slots": [
         "optic",
         "muzzle",
@@ -1049,7 +2279,7 @@ export const GUN_DATA = {
       "vrec": 7.5,
       "hrec": 1.5,
       "bloom": 1.0,
-      "sound": "frontline.sniper",
+      "sound": "frontline.fire_barrett",
       "jam": 0.002,
       "pose": "rifle",
       "timing": {
@@ -1062,6 +2292,93 @@ export const GUN_DATA = {
         "reload": 64,
         "reload_empty": 76
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            39,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            0,
+            "eject"
+          ]
+        ],
+        "reload": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            27,
+            "mag_in"
+          ]
+        ],
+        "reload_empty": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            27,
+            "mag_in"
+          ],
+          [
+            62,
+            "bolt_back"
+          ],
+          [
+            65,
+            "bolt_forward"
+          ]
+        ],
+        "jam": [
+          [
+            12,
+            "bolt_back"
+          ],
+          [
+            15,
+            "bolt_forward"
+          ]
+        ],
+        "malfunction": [
+          [
+            15,
+            "mag_out"
+          ],
+          [
+            48,
+            "mag_in"
+          ],
+          [
+            59,
+            "bolt_back"
+          ],
+          [
+            62,
+            "bolt_forward"
+          ]
+        ]
+      },
+      "casing": "big",
       "slots": [
         "optic",
         "muzzle",
@@ -1137,6 +2454,62 @@ export const GUN_DATA = {
         "reload": 80,
         "reload_empty": 80
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            39,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [],
+        "reload": [
+          [
+            9,
+            "bolt_open"
+          ],
+          [
+            42,
+            "rocket_load"
+          ],
+          [
+            62,
+            "bolt_close"
+          ]
+        ],
+        "reload_empty": [
+          [
+            9,
+            "bolt_open"
+          ],
+          [
+            42,
+            "rocket_load"
+          ],
+          [
+            62,
+            "bolt_close"
+          ]
+        ],
+        "jam": [],
+        "malfunction": []
+      },
+      "casing": "none",
       "slots": [
         "optic"
       ],
@@ -1184,6 +2557,46 @@ export const GUN_DATA = {
         "reload": 70,
         "reload_empty": 70
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            39,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [],
+        "reload": [
+          [
+            38,
+            "rocket_load"
+          ]
+        ],
+        "reload_empty": [
+          [
+            38,
+            "rocket_load"
+          ]
+        ],
+        "jam": [],
+        "malfunction": []
+      },
+      "casing": "none",
       "slots": [
         "optic"
       ],
@@ -1215,7 +2628,7 @@ export const GUN_DATA = {
       "vrec": 0.9,
       "hrec": 0.5,
       "bloom": 0.22,
-      "sound": "frontline.ak47",
+      "sound": "frontline.fire_ak74",
       "jam": 0.0015,
       "pose": "rifle",
       "timing": {
@@ -1228,6 +2641,93 @@ export const GUN_DATA = {
         "reload": 48,
         "reload_empty": 58
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            35,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            0,
+            "eject"
+          ]
+        ],
+        "reload": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            26,
+            "mag_in"
+          ]
+        ],
+        "reload_empty": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            27,
+            "mag_in"
+          ],
+          [
+            44,
+            "bolt_back"
+          ],
+          [
+            47,
+            "bolt_forward"
+          ]
+        ],
+        "jam": [
+          [
+            12,
+            "bolt_back"
+          ],
+          [
+            15,
+            "bolt_forward"
+          ]
+        ],
+        "malfunction": [
+          [
+            15,
+            "mag_out"
+          ],
+          [
+            42,
+            "mag_in"
+          ],
+          [
+            51,
+            "bolt_back"
+          ],
+          [
+            54,
+            "bolt_forward"
+          ]
+        ]
+      },
+      "casing": "steel",
       "slots": [
         "optic",
         "muzzle",
@@ -1296,7 +2796,7 @@ export const GUN_DATA = {
       "vrec": 0.8,
       "hrec": 0.4,
       "bloom": 0.2,
-      "sound": "frontline.assault_rifle",
+      "sound": "frontline.fire_hk416",
       "jam": 0.0012,
       "pose": "rifle",
       "timing": {
@@ -1309,6 +2809,93 @@ export const GUN_DATA = {
         "reload": 44,
         "reload_empty": 54
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            35,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            0,
+            "eject"
+          ]
+        ],
+        "reload": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            24,
+            "mag_in"
+          ]
+        ],
+        "reload_empty": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            26,
+            "mag_in"
+          ],
+          [
+            40,
+            "bolt_back"
+          ],
+          [
+            43,
+            "bolt_forward"
+          ]
+        ],
+        "jam": [
+          [
+            12,
+            "bolt_back"
+          ],
+          [
+            15,
+            "bolt_forward"
+          ]
+        ],
+        "malfunction": [
+          [
+            15,
+            "mag_out"
+          ],
+          [
+            42,
+            "mag_in"
+          ],
+          [
+            51,
+            "bolt_back"
+          ],
+          [
+            54,
+            "bolt_forward"
+          ]
+        ]
+      },
+      "casing": "brass",
       "slots": [
         "optic",
         "muzzle",
@@ -1377,7 +2964,7 @@ export const GUN_DATA = {
       "vrec": 0.45,
       "hrec": 0.35,
       "bloom": 0.15,
-      "sound": "frontline.smg",
+      "sound": "frontline.fire_vector",
       "jam": 0.003,
       "pose": "rifle",
       "timing": {
@@ -1390,6 +2977,93 @@ export const GUN_DATA = {
         "reload": 40,
         "reload_empty": 50
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            33,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            0,
+            "eject"
+          ]
+        ],
+        "reload": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            22,
+            "mag_in"
+          ]
+        ],
+        "reload_empty": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            24,
+            "mag_in"
+          ],
+          [
+            36,
+            "bolt_back"
+          ],
+          [
+            39,
+            "bolt_forward"
+          ]
+        ],
+        "jam": [
+          [
+            12,
+            "bolt_back"
+          ],
+          [
+            15,
+            "bolt_forward"
+          ]
+        ],
+        "malfunction": [
+          [
+            15,
+            "mag_out"
+          ],
+          [
+            40,
+            "mag_in"
+          ],
+          [
+            47,
+            "bolt_back"
+          ],
+          [
+            50,
+            "bolt_forward"
+          ]
+        ]
+      },
+      "casing": "pistol",
       "slots": [
         "optic",
         "muzzle",
@@ -1459,7 +3133,7 @@ export const GUN_DATA = {
       "vrec": 4.5,
       "hrec": 0.9,
       "bloom": 0.0,
-      "sound": "frontline.sniper",
+      "sound": "frontline.fire_m24",
       "jam": 0.001,
       "pose": "rifle",
       "timing": {
@@ -1472,6 +3146,101 @@ export const GUN_DATA = {
         "reload": 66,
         "reload_empty": 76
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            35,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            9,
+            "bolt_open"
+          ],
+          [
+            14,
+            "eject"
+          ],
+          [
+            17,
+            "bolt_close"
+          ]
+        ],
+        "reload": [
+          [
+            16,
+            "mag_out"
+          ],
+          [
+            36,
+            "mag_in"
+          ]
+        ],
+        "reload_empty": [
+          [
+            16,
+            "mag_out"
+          ],
+          [
+            42,
+            "mag_in"
+          ]
+        ],
+        "jam": [
+          [
+            8,
+            "bolt_open"
+          ],
+          [
+            13,
+            "eject"
+          ],
+          [
+            16,
+            "bolt_close"
+          ],
+          [
+            20,
+            "bolt_open"
+          ],
+          [
+            25,
+            "eject"
+          ],
+          [
+            28,
+            "bolt_close"
+          ]
+        ],
+        "malfunction": [
+          [
+            20,
+            "mag_out"
+          ],
+          [
+            47,
+            "mag_in"
+          ]
+        ]
+      },
+      "casing": "brass",
       "slots": [
         "optic",
         "muzzle",
@@ -1541,7 +3310,7 @@ export const GUN_DATA = {
       "vrec": 4.0,
       "hrec": 1.4,
       "bloom": 0.8,
-      "sound": "frontline.shotgun",
+      "sound": "frontline.fire_saiga12",
       "jam": 0.006,
       "pose": "rifle",
       "timing": {
@@ -1554,6 +3323,93 @@ export const GUN_DATA = {
         "reload": 50,
         "reload_empty": 60
       },
+      "cues": {
+        "draw": [
+          [
+            0,
+            "draw"
+          ]
+        ],
+        "inspect": [
+          [
+            1,
+            "ads"
+          ],
+          [
+            35,
+            "ads"
+          ]
+        ],
+        "mode": [
+          [
+            4,
+            "click"
+          ]
+        ],
+        "fire": [
+          [
+            0,
+            "eject"
+          ]
+        ],
+        "reload": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            27,
+            "mag_in"
+          ]
+        ],
+        "reload_empty": [
+          [
+            6,
+            "mag_out"
+          ],
+          [
+            27,
+            "mag_in"
+          ],
+          [
+            46,
+            "bolt_back"
+          ],
+          [
+            49,
+            "bolt_forward"
+          ]
+        ],
+        "jam": [
+          [
+            12,
+            "bolt_back"
+          ],
+          [
+            15,
+            "bolt_forward"
+          ]
+        ],
+        "malfunction": [
+          [
+            15,
+            "mag_out"
+          ],
+          [
+            42,
+            "mag_in"
+          ],
+          [
+            51,
+            "bolt_back"
+          ],
+          [
+            54,
+            "bolt_forward"
+          ]
+        ]
+      },
+      "casing": "shell",
       "slots": [
         "optic",
         "muzzle",
@@ -2477,10 +4333,28 @@ export const GUN_DATA = {
         8
       ]
     },
+    "frontline:redfang_gunner": {
+      "gun": "frontline:pkm",
+      "skins": [
+        9
+      ]
+    },
+    "frontline:redfang_shotgunner": {
+      "gun": "frontline:saiga12",
+      "skins": [
+        10
+      ]
+    },
+    "frontline:redfang_demolition": {
+      "gun": "frontline:ak74",
+      "skins": [
+        11
+      ]
+    },
     "frontline:redfang_rpg": {
       "gun": "frontline:rpg7",
       "skins": [
-        9
+        12
       ]
     }
   },

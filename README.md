@@ -42,8 +42,8 @@ Each side carries its own guns. Kit guns come with a few attachments already fit
 
 | Class | NATO | Red Fang | Gear |
 | --- | --- | --- | --- |
-| **Assault** | Colt M4A1 (red dot, vertical grip), Glock 17 | AKM (compensator), M1911A1 | Frag grenades, Medkits |
-| **Engineer** | H&K MP5A3 (reflex sight), Carl Gustaf M4, Glock 17 | H&K UMP45, RPG-7, M1911A1 | Repair Tool |
+| **Assault** | Colt M4A1 (red dot, vertical grip), Glock 17, a flashbang | AKM (compensator), M1911A1, 2 Molotovs | Frag grenades, Medkits |
+| **Engineer** | H&K MP5A3 (reflex sight), Carl Gustaf M4, Glock 17, 2 C4 + detonator | H&K UMP45, RPG-7, M1911A1, 2 IEDs | Repair Tool |
 | **Support** | FN M249 SAW (holographic sight), Glock 17 | PKM, M1911A1 | Ammo Boxes, Smoke grenades |
 | **Recon** | AI AWM, Glock 17 (suppressed) | SVD Dragunov, M1911A1 | Binoculars, Spawn Beacon, Smoke grenade |
 
@@ -145,6 +145,20 @@ The gunplay is modelled on the Java mod *TaCZ (Timeless and Classics Zero)*: the
 - **Headshots** deal extra damage. Hits show a hit marker, and kills are announced in a kill feed.
 - The status bar shows the gun, its cartridge, fire mode, the zoom while aiming, and `magazine/size | reserve`.
 - Teammates are never shot (friendly fire is a setting).
+
+### Sound and casings
+
+- **Every gun has its own report,** recorded in three takes that are picked at random: the snap of a 9mm, the thump of a .45, the boom
+  of a Desert Eagle, the bark of an AK, the crack of a 5.56, the roar of a Barrett.
+- **Far-off gunfire** is heard muffled and late: the report reaches distant players at the speed of sound (343 m/s, 1 block = 1 m).
+- **Mechanical sounds** play in step with the animations:
+  - magazines coming out and going in
+  - charging handles, slides and pumps racked, bolts opened and closed, shells pushed into the tube
+  - the M249's and PKM's top covers, rockets loaded
+  - drawing, aiming and switching fire modes
+- **Spent casings:** every shot throws a casing out of the ejection port, to the right and up. It spins, falls, bounces and lands with a
+  tinkle. Brass for most rounds, lacquered steel for 7.62x39 and 5.45x39, red hulls from the shotguns, big brass from the .338 and .50.
+  Bolt and pump guns throw theirs when the action is worked.
 
 ### Scopes
 
@@ -248,7 +262,9 @@ Fitted attachments are drawn on the gun in your hands, in first and third person
 
 ![Jeeps and tanks](docs/images/models/vehicles.png)
 
-- **Jeep:** 4 seats and fast. Passengers can shoot their guns. Red Fang jeeps are technicals with a mounted machine gun (decoration only).
+- **Jeep:** 4 seats and fast. Passengers can shoot their guns.
+- **Technical:** the Red Fang jeep has a mounted PKM. The first rider in the back mans it: the gun turns with their view and left click
+  fires it. It overheats if held too long, so fire in bursts.
 - **Tank:** the turret and barrel follow where the commander looks. In the commander's seat, **use any item to fire the cannon** (4 s reload).
 - Bullets barely scratch armour: use rockets, grenades or the tank cannon. Engineers repair vehicles with the **Repair Tool**.
 - Outside battles, **Jeep and Tank Deployment Kits** place a vehicle painted in your side's colours.
@@ -260,7 +276,7 @@ Fitted attachments are drawn on the gun in your hands, in first and third person
 | Side | Soldiers |
 | --- | --- |
 | **NATO** | Rifleman (woodland and desert camo), Marksman (ghillie hood, sniper rifle), Anti-Tank Gunner (rocket launcher) |
-| **Red Fang** | Fighter (three outfits), Sniper, RPG Gunner |
+| **Red Fang** | Fighter (three outfits), Machine Gunner (PKM), Shotgunner (Saiga-12K), Demolitionist (throws Molotovs), Sniper, RPG Gunner |
 
 Soldiers fire visible tracer rounds, never hurt their own side, and attack the other side's soldiers and players.
 
@@ -286,6 +302,10 @@ of either side roam the land and fight whoever they meet. The Field Radio report
 - **Smoke Grenade:** a thick cloud that hides everyone inside it.
 - **M84 Flashbang:** blinds and stuns everyone with a clear line to it, worst for those facing it and those close.
 - **C4 Charge and Detonator:** use C4 to stick a charge where you look; use the detonator to fire all your charges.
+- **Molotov Cocktail** (Red Fang): bursts into a patch of burning fuel that sets anyone in it alight for 8 seconds. Real fire on the ground
+  only with the Destruction setting.
+- **IED** (Red Fang): plant it on the ground, hidden in rubble. It arms in 3 seconds and blows when an enemy of your side comes within
+  2.5 blocks.
 - **Frag Grenade:** explodes after 2.5 s.
 
 ![Items](docs/images/items.png)
@@ -317,7 +337,7 @@ coal blocks, TNT and obsidian. Recipes show in the crafting book.
 python3 tools/gen/generate.py --preview   # pack JSON + 3D models, icons, sounds (+ preview images in docs/images)
 python3 tools/validate.py                 # every reference between files resolves
 npm install && npm run check              # type-check the scripts against @minecraft/server 2.0.0
-node tools/sim/test.js                    # play the scripts in a simulated world (109 checks)
+node tools/sim/test.js                    # play the scripts in a simulated world (122 checks)
 python3 tools/build.py                    # validate and package dist/*.mcaddon
 ```
 

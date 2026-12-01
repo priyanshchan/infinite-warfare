@@ -5,6 +5,7 @@
 // third-person aiming pose and the AI soldiers' shots.
 import { EasingType, EntitySwingSource, system, world } from "@minecraft/server";
 import {
+  particleWith,
   add, countItem, cue, getNumber, id, isCreative, isVehicle, normalize, NS, particle, players, safe, scale, settings,
   shake, sound, sub, takeItem, notify, onUse, heldItem, distance,
 } from "./core.js";
@@ -12,6 +13,7 @@ import { noteHit } from "./teams.js";
 import { attachment, fitted, modifiers } from "./attachments.js";
 import * as ballistics from "./ballistics.js";
 import { GUN_DATA } from "./gundata.js";
+import { mannedGun } from "./vehicles.js";
 
 /**
  * A gun's stats (from tools/gen/defs.py through gundata.js).
@@ -39,6 +41,8 @@ import { GUN_DATA } from "./gundata.js";
  * @property {string} [projectile]  fires this entity instead of a bullet
  * @property {number} [power]       its launch speed
  * @property {number} [scope]       the magnification of its factory scope
+ * @property {Record<string, Array<[number, string]>>} cues  sounds (and "eject") per action, at ticks into it
+ * @property {string} casing        the spent casing it throws: pistol, brass, steel, shell, big or none
  * @property {Record<Action | "fire" | "draw" | "inspect" | "mode" | "reload_empty", number>} timing  ticks of each animated action
  * @property {string[]} slots
  * @property {number} reload     ticks (timing.reload)
@@ -88,6 +92,64 @@ export function animate(player, gunId, action, ticks) {
   const act = ACTIONS[action] ?? 0;
   shownAction.set(player.id, { act, until: system.currentTick + (ticks ?? g.timing[action]) });
   prop(player, "act", act);
+  playCues(player, gunId, action, act);
+}
+
+/** Plays an action's sounds in step with its animation (magazine out and in, bolts, slides, pumps, shells) and
+ * throws out casings where the action ejects them. Stops if the gun leaves the hand or another action starts.
+ * @param {import("@minecraft/server").Player} player @param {string} gunId @param {string} action @param {number} act */
+function playCues(player, gunId, action, act) {
+  const g = GUNS[gunId];
+  for (const [tick, name] of g.cues?.[action] ?? []) {
+    const run = () => {
+      if (!safe(() => player.isValid) || heldItem(player)?.typeId !== gunId) return;
+      if (act && shownAction.get(player.id)?.act !== act) return;
+      if (name === "eject") ejectCasing(player, g);
+      else sound(player.dimension, `${NS}.${name}`, player.location, 0.9, 0.95 + Math.random() * 0.1);
+    };
+    if (tick <= 0) run();
+    else system.runTimeout(run, tick);
+  }
+}
+
+/** Per player: the tick of the last casing landing sound (automatic fire throws many; a few are heard). */
+const lastTinkle = new Map();
+
+/** A spent casing out of the ejection port, to the right and up, spinning; it lands with a tinkle (a hull with a
+ * tock). @param {import("@minecraft/server").Player} player @param {Gun} g */
+function ejectCasing(player, g) {
+  if (!g.casing || g.casing === "none") return;
+  const eye = player.getHeadLocation();
+  const look = player.getViewDirection();
+  const right = normalize({ x: -look.z, y: 0, z: look.x });
+  const port = add(eye, add(scale(look, g.pose === "pistol" ? 0.45 : 0.55), add(scale(right, 0.28), { x: 0, y: -0.2, z: 0 })));
+  const kick = normalize(add(add(scale(right, 1.0), { x: 0, y: 0.8 + Math.random() * 0.4, z: 0 }), scale(look, -0.25 + Math.random() * 0.2)));
+  particleWith(player.dimension, `${NS}:casing_${g.casing}`, port, { "variable.eject": kick, "variable.speed": 2.6 + Math.random() * 1.2 });
+  const now = system.currentTick;
+  if (now - (lastTinkle.get(player.id) ?? -100) < 4) return;
+  lastTinkle.set(player.id, now);
+  const feet = add(player.location, scale(right, 0.8));
+  system.runTimeout(() => sound(player.dimension, `${NS}.${g.casing === "shell" ? "casing_shell" : "casing"}`, feet, 0.6, 0.9 + Math.random() * 0.25), 12 + Math.floor(Math.random() * 6));
+}
+
+/** Per listener: the tick of the last distant report they heard. */
+const lastDistant = new Map();
+
+/** The report of a shot as heard far away: muffled, and late by the time sound takes to cover the distance (343 m/s,
+ * 1 block = 1 m). @param {import("@minecraft/server").Player} shooter @param {Gun} g */
+function distantReport(shooter, g) {
+  const at = shooter.location;
+  const kind = g.damage >= 13 || (g.pellets ?? 1) > 1 || g.projectile ? "heavy" : g.velocity < 500 ? "light" : "rifle";
+  for (const p of players()) {
+    if (p === shooter || p.dimension.id !== shooter.dimension.id) continue;
+    const d = distance(p.location, at);
+    if (d < 40 || d > 420) continue;
+    const now = system.currentTick;
+    if (now - (lastDistant.get(p.id) ?? -100) < 3) continue;
+    lastDistant.set(p.id, now);
+    const volume = Math.max(0.12, Math.min(0.9, 30 / d));
+    system.runTimeout(() => safe(() => p.playSound(`${NS}.distant_${kind}`, { volume, pitch: 0.9 + Math.random() * 0.15 })), Math.max(1, Math.round(d / 17.15)));
+  }
 }
 
 /** Ends actions whose time is up (back to none, so the same action can play again). */
@@ -332,7 +394,7 @@ export function setAds(player, on) {
     const zoom = zoomOf(g, modifiers(item));
     st.zoom = zoom;
     safe(() => player.camera.setFov({ fov: fovFor(zoom), easeOptions: ease }));
-    cue(player, `${NS}.attach`, 0.35, 1.6);
+    sound(player.dimension, `${NS}.ads`, player.location, 0.6, 1.0 + Math.random() * 0.1);
   } else {
     st.zoom = 1;
     // back to the player's own field of view
@@ -397,7 +459,9 @@ function fireRound(player, gunId, g) {
   particle(dim, `${NS}:gun_smoke`, muzzle);
   const quiet = mods.noise < 0.5;
   sound(dim, quiet ? `${NS}.suppressed` : g.sound, eye, quiet ? 0.9 : Math.min(1.2, Math.max(0.2, mods.noise)), (quiet ? 1.1 : 0.95) + Math.random() * 0.1);
+  if (!quiet) distantReport(player, g);
   animate(player, gunId, "fire");
+  playCues(player, gunId, "fire", 0);
 
   if (g.projectile) {
     const proj = safe(() => dim.spawnEntity(g.projectile ?? "", add(eye, scale(look, 1.4))));
@@ -724,9 +788,10 @@ export function ammoText(player, held) {
 
 /** The gun each kind of soldier carries: its sound and its name in the kill feed. */
 const BOT_GUNS = {
-  [id("nato_rifleman")]: ["assault_rifle", "Colt M4A1"], [id("nato_marksman")]: ["sniper", "AI AWM"],
-  [id("nato_heavy")]: ["rocket_launch", "Carl Gustaf M4"], [id("redfang_fighter")]: ["ak47", "AKM"],
-  [id("redfang_sniper")]: ["dmr", "SVD Dragunov"], [id("redfang_rpg")]: ["rocket_launch", "RPG-7"],
+  [id("nato_rifleman")]: ["fire_m4a1", "Colt M4A1"], [id("nato_marksman")]: ["fire_awm", "AI AWM"],
+  [id("nato_heavy")]: ["rocket_launch", "Carl Gustaf M4"], [id("redfang_fighter")]: ["fire_ak47", "AKM"],
+  [id("redfang_sniper")]: ["fire_svd", "SVD Dragunov"], [id("redfang_rpg")]: ["rocket_launch", "RPG-7"],
+  [id("redfang_gunner")]: ["fire_pkm", "PKM"], [id("redfang_shotgunner")]: ["fire_saiga12", "Saiga-12K"],
 };
 const lastBotSound = new Map();
 /** The soldier who fired each AI projectile still in the air (for the kill feed). @type {Map<string, string>} */
@@ -761,6 +826,7 @@ export function init() {
     const item = e.heldItemStack;
     if (!item || !GUNS[item.typeId]) return;
     if (e.swingSource !== EntitySwingSource.Attack && e.swingSource !== EntitySwingSource.Mine) return;
+    if (mannedGun(e.player)) return; // on a technical's gun, left click fires that
     pullTrigger(e.player, item.typeId);
   });
   // A gun is not a pickaxe: left click on a block fires instead of breaking it.
@@ -773,7 +839,7 @@ export function init() {
   });
 
   world.afterEvents.entitySpawn.subscribe(({ entity }) => {
-    if (entity.typeId !== id("bullet") && entity.typeId !== id("sniper_bullet") && entity.typeId !== id("rocket")) return;
+    if (![id("bullet"), id("sniper_bullet"), id("rocket"), id("buckshot")].includes(entity.typeId)) return;
     const owner = safe(() => entity.getComponent("minecraft:projectile")?.owner);
     if (!owner || owner.typeId === "minecraft:player") return;
     const loc = safe(() => entity.location);
@@ -791,7 +857,7 @@ export function init() {
   // Hits by the soldiers' bullets: blood or sparks, a hit to the kill feed, and the damage setting.
   world.afterEvents.projectileHitEntity.subscribe((e) => {
     const type = e.projectile?.typeId;
-    if (type !== id("bullet") && type !== id("sniper_bullet")) return;
+    if (type !== id("bullet") && type !== id("sniper_bullet") && type !== id("buckshot")) return;
     const target = safe(() => e.getEntityHit().entity);
     if (!target) return;
     particle(e.dimension, isVehicle(target) ? `${NS}:sparks` : `${NS}:blood`, e.location);
@@ -802,14 +868,14 @@ export function init() {
       system.run(() => safe(() => {
         const hp = target.getComponent("minecraft:health");
         if (!hp || hp.currentValue <= 0) return;
-        const base = type === id("bullet") ? 4 : 13;
+        const base = type === id("bullet") ? 4 : type === id("buckshot") ? 9 : 13;
         hp.setCurrentValue(Math.max(1, Math.min(hp.effectiveMax, hp.currentValue + base * (1 - f))));
       }));
     }
   });
   world.afterEvents.projectileHitBlock.subscribe((e) => {
     const type = e.projectile?.typeId;
-    if (type === id("bullet") || type === id("sniper_bullet")) particle(e.dimension, `${NS}:impact_dust`, e.location);
+    if (type === id("bullet") || type === id("sniper_bullet") || type === id("buckshot")) particle(e.dimension, `${NS}:impact_dust`, e.location);
   });
 
   system.runInterval(finishReloads, 1);

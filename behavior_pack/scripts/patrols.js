@@ -2,7 +2,7 @@
 import { system } from "@minecraft/server";
 import { bearing, enemyOf, NS, players, safe, settings, TEAM_KEYS, TEAMS, teamOf, tell, cue } from "./core.js";
 import { current, groundAt } from "./battle.js";
-import { SOLDIER_TYPES } from "./teams.js";
+import { pickSoldier } from "./teams.js";
 
 /** Tick of each player's next patrol. @type {Map<string, number>} */
 const next = new Map();
@@ -23,11 +23,10 @@ export function sendPatrol(player) {
   if (g === undefined) return 0;
   const ground = safe(() => dim.getBlock({ x, y: g, z }));
   if (!ground || ground.isLiquid || ground.typeId.includes("water")) return 0;
-  const [rifle, marksman, heavy] = SOLDIER_TYPES[team];
   const size = 2 + Math.floor(Math.random() * 3);
   let n = 0;
   for (let i = 0; i < size; i++) {
-    const type = i === 0 ? rifle : Math.random() < 0.6 ? rifle : Math.random() < 0.5 ? marksman : heavy;
+    const type = pickSoldier(/** @type {"nato" | "redfang"} */ (team), false, i === 0);
     const s = safe(() => dim.spawnEntity(type, { x: x + 0.5 + (i % 2), y: g + 1, z: z + 0.5 + Math.floor(i / 2) }));
     if (s) {
       safe(() => s.addTag("fl_patrol"));
