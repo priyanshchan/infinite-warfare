@@ -266,6 +266,16 @@ const MANUAL = {
     "AI soldiers reinforce from their side's front-line flag and push on the nearest flag they don't hold.",
     "After dying you redeploy with any class at headquarters, a held flag or a team spawn beacon.",
   ],
+  "Stealth": [
+    "Soldiers must §lspot§r you before their side will shoot at you. Your status bar says §aHIDDEN§r, §eSUSPICIOUS§r or §cDETECTED§r while enemies are near.",
+    "A yellow §e?§r over a soldier: he has noticed something and turns to look. A red §c!§r: he has spotted you and radios it in; his whole side can now fire on you wherever they see you.",
+    "They notice you faster up close, in front of them, in daylight, standing tall, sprinting, with a flashlight on or right after a loud shot. Crouch, keep still, hide in tall grass, leaves, shadows or smoke, and stay out of their line of sight.",
+    "Lose them for 8 seconds and they lose you: they go back to searching.",
+    "Gunfire is heard far around (snipers and launchers furthest); a suppressor cuts that to a few blocks. Explosions are heard too. Near misses and wounds put soldiers on alert, and they look where the shot came from.",
+    "§lTakedown§r: hit an unaware soldier from behind or the side with the §lCombat Knife§r to kill him silently ($100 bonus).",
+    "Soldiers under fire are §lpinned down§r: they slow and shoot less and worse. Badly hurt ones fall back to recover. Riflemen throw §lgrenades§r at enemies hiding behind cover: move when you see the GRENADE warning!",
+    "Stealth can be turned off in Settings.",
+  ],
   "Vehicles": [
     "§lJeep§r: 4 seats, fast. Passengers can shoot their guns.",
     "§lTank§r: the turret follows where the commander looks. Use any item in the commander's seat to fire the cannon (4 s reload).",
@@ -314,7 +324,8 @@ async function settingsForm(player) {
     .dropdown("Bullet drop", ["Off", "Realistic", "Heavy (x3)"], { defaultValueIndex: s.bulletDrop <= 0 ? 0 : s.bulletDrop > 1 ? 2 : 1 })
     .toggle("Tracers", { defaultValue: s.tracers })
     .slider("Minutes between funding payments", 1, 10, { defaultValue: s.salaryMinutes, valueStep: 1 })
-    .toggle("Vanilla mobs (animals, monsters, villagers)", { defaultValue: s.vanillaMobs });
+    .toggle("Vanilla mobs (animals, monsters, villagers)", { defaultValue: s.vanillaMobs })
+    .toggle("Stealth (soldiers must spot you before they shoot)", { defaultValue: s.stealth });
   const res = await show(player, form);
   if (!res || res.canceled || !res.formValues) return;
   const v = res.formValues.filter((x) => x !== undefined);
@@ -322,7 +333,7 @@ async function settingsForm(player) {
     friendlyFire: Boolean(v[0]), destruction: Boolean(v[1]), patrols: Boolean(v[2]), patrolMinutes: Number(v[3]),
     botDamage: damage[Number(v[4])] ?? 1, hud: Boolean(v[5]), malfunctions: Boolean(v[6]),
     cameraRecoil: Boolean(v[7]), bulletDrop: [0, 1, 3][Number(v[8])] ?? 1, tracers: Boolean(v[9]),
-    salaryMinutes: Number(v[10]) || 2, vanillaMobs: Boolean(v[11]),
+    salaryMinutes: Number(v[10]) || 2, vanillaMobs: Boolean(v[11]), stealth: Boolean(v[12]),
   });
   sweepVanilla();
   tell(player, "§aSettings saved.");

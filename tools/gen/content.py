@@ -457,6 +457,11 @@ def soldier(name, spec):
     }
     for i in range(len(skins)):
         groups[f"{NS}:skin_{i}"] = {"minecraft:variant": {"value": i}}
+    # Badly hurt, a soldier falls back from the enemy for a while (the script starts and ends it).
+    groups[f"{NS}:retreating"] = {"minecraft:behavior.avoid_mob_type": {
+        "priority": 1, "remove_target": False, "ignore_visibility": True, "entity_types": [
+            {"filters": team_test(enemy), "max_dist": 18, "walk_speed_multiplier": 1.15, "sprint_speed_multiplier": 1.4,
+             "sprint_distance": 8}]}}
     comps = {
         "minecraft:type_family": {"family": ["frontline_soldier", team, f"{NS}_{team}", "human", "mob"]},
         "minecraft:health": {"value": spec["hp"], "max": spec["hp"]},
@@ -492,8 +497,16 @@ def soldier(name, spec):
         "minecraft:behavior.nearest_attackable_target": {
             "priority": 2, "must_see": True, "must_see_forget_duration": 4.0, "reselect_targets": True,
             "scan_interval": 10, "within_radius": 56.0,
+            # Stealth: enemy soldiers are fair game; a player only once this side has spotted him (the script
+            # tags him fl_seen_<side> while the side knows where he is).
             "entity_types": [
-                {"filters": team_test(enemy), "max_dist": 56},
+                {"filters": {"all_of": [team_test(enemy),
+                                        {"test": "is_family", "subject": "other", "operator": "!=", "value": "player"}]},
+                 "max_dist": 56},
+                {"filters": {"all_of": [team_test(enemy),
+                                        {"test": "is_family", "subject": "other", "value": "player"},
+                                        {"test": "has_tag", "subject": "other", "value": f"fl_seen_{team}"}]},
+                 "max_dist": 56},
                 {"filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "monster"}]}, "max_dist": 20},
             ],
         },
@@ -528,6 +541,8 @@ def soldier(name, spec):
             "events": {
                 "minecraft:entity_spawned": {"sequence": spawned},
                 f"{NS}:make_persistent": {"remove": {"component_groups": [f"{NS}:despawnable"]}},
+                f"{NS}:retreat": {"add": {"component_groups": [f"{NS}:retreating"]}},
+                f"{NS}:regroup": {"remove": {"component_groups": [f"{NS}:retreating"]}},
             },
         },
     })
@@ -1045,10 +1060,10 @@ def recipes():
                                               "R": "minecraft:redstone_block", "O": "minecraft:obsidian"}, "tank_kit")
 
 
-def particle(name, comps, material="particles_alpha"):
+def particle(name, comps, material="particles_alpha", texture="textures/particle/particles"):
     write(RP / "particles" / f"{name}.json", {"format_version": "1.10.0", "particle_effect": {
         "description": {"identifier": nid(name),
-                        "basic_render_parameters": {"material": material, "texture": "textures/particle/particles"}},
+                        "basic_render_parameters": {"material": material, "texture": texture}},
         "components": comps}})
 
 
@@ -1153,6 +1168,39 @@ def particles():
                               "minecraft:particle_lifetime_expression": {"max_lifetime": 0.12},
                               **dot(0.045, [1.0, 0.9, 0.55, 0.9])}, "particles_add")
     particle("wreck_fire", smoke(4, 1.5, 2.5, 0.4, 1.6, [0.25, 0.22, 0.2, 0.9], radius=0.8))
+    # Stealth: the "?" of a suspicious soldier and the "!" of one that has spotted you (shown only to you).
+    for name, u in (("alert_suspicious", 0), ("alert_spotted", 16)):
+        particle(name, {"minecraft:emitter_rate_instant": {"num_particles": 1},
+                        "minecraft:emitter_lifetime_once": {"active_time": 0.05}, "minecraft:emitter_shape_point": {},
+                        "minecraft:particle_lifetime_expression": {"max_lifetime": 0.56},
+                        "minecraft:particle_appearance_billboard": {
+                            "size": [0.3, 0.3], "facing_camera_mode": "rotate_xyz",
+                            "uv": {"texture_width": 32, "texture_height": 16, "uv": [u, 0], "uv_size": [16, 16]}}},
+                 texture=f"textures/particle/{NS}_alerts")
+    # Vehicles: exhaust, dust thrown up by the wheels and tracks, a damaged engine smoking and burning, the cannon.
+    particle("exhaust", smoke(2, 0.6, 1.1, 0.1, 0.45, [0.22, 0.22, 0.22, 0.55], radius=0.05, speed=0.4))
+    particle("dust", smoke(3, 0.25, 1.4, 0.3, 1.1, [0.62, 0.55, 0.42, 0.55], radius=0.4, speed=0.7))
+    particle("damage_smoke", smoke(3, 1.4, 2.4, 0.3, 1.5, [0.1, 0.1, 0.1, 0.85], radius=0.3, speed=0.3))
+    particle("damage_fire", {"minecraft:emitter_rate_instant": {"num_particles": 5},
+                             "minecraft:emitter_lifetime_once": {"active_time": 0.1},
+                             "minecraft:emitter_shape_sphere": {"radius": 0.4, "direction": "outwards"},
+                             "minecraft:particle_lifetime_expression": {"max_lifetime": "0.35 + variable.particle_random_1 * 0.3"},
+                             "minecraft:particle_initial_speed": 0.3,
+                             "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, 3.0, 0], "linear_drag_coefficient": 1.0},
+                             "minecraft:particle_appearance_billboard": {
+                                 "size": ["0.28 - variable.particle_age * 0.3", "0.28 - variable.particle_age * 0.3"],
+                                 "facing_camera_mode": "rotate_xyz",
+                                 "uv": {"texture_width": 128, "texture_height": 128, "uv": [0, 0], "uv_size": [8, 8]}},
+                             "minecraft:particle_appearance_tinting": {"color": {
+                                 "gradient": {"0.0": [1.0, 0.85, 0.35, 1.0], "0.6": [1.0, 0.45, 0.1, 1.0], "1.0": [0.5, 0.1, 0.05, 0.6]},
+                                 "interpolant": "variable.particle_age / variable.particle_lifetime"}}}, "particles_add")
+    particle("cannon_blast", smoke(16, 0.3, 1.8, 0.4, 2.4, [0.78, 0.74, 0.68, 0.8], radius=0.4, speed=3.5))
+    particle("cannon_flash", {"minecraft:emitter_rate_instant": {"num_particles": 4},
+                              "minecraft:emitter_lifetime_once": {"active_time": 0.05},
+                              "minecraft:emitter_shape_sphere": {"radius": 0.2, "direction": "outwards"},
+                              "minecraft:particle_lifetime_expression": {"max_lifetime": 0.1},
+                              "minecraft:particle_initial_speed": 2.0,
+                              **dot(1.1, [1.0, 0.78, 0.38, 1.0])}, "particles_add")
 
 
 # ====================================================================== texts

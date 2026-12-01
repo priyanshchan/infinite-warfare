@@ -14,6 +14,7 @@ import { attachment, fitted, modifiers } from "./attachments.js";
 import * as ballistics from "./ballistics.js";
 import { GUN_DATA } from "./gundata.js";
 import { mannedGun } from "./vehicles.js";
+import { lit, noise } from "./stealth.js";
 
 /**
  * A gun's stats (from tools/gen/defs.py through gundata.js).
@@ -460,6 +461,8 @@ function fireRound(player, gunId, g) {
   const quiet = mods.noise < 0.5;
   sound(dim, quiet ? `${NS}.suppressed` : g.sound, eye, quiet ? 0.9 : Math.min(1.2, Math.max(0.2, mods.noise)), (quiet ? 1.1 : 0.95) + Math.random() * 0.1);
   if (!quiet) distantReport(player, g);
+  // the enemy hears it: suppressors carry only a short way
+  noise(player, eye, Math.max(6, (g.projectile ? 64 : g.pose === "pistol" ? 40 : g.damage >= 13 ? 80 : 56) * mods.noise));
   animate(player, gunId, "fire");
   playCues(player, gunId, "fire", 0);
 
@@ -642,6 +645,8 @@ function setLight(player, at) {
     });
     if (placed) lights.set(player.id, next);
   }
+  if (lights.has(player.id)) lit.add(player.id);
+  else lit.delete(player.id);
   saveLights();
 }
 

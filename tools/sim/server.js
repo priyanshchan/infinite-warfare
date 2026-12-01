@@ -53,6 +53,11 @@ export class ItemStack {
   setDynamicProperty(k, v) { if (v === undefined) this.props.delete(k); else this.props.set(k, v); }
 }
 
+/** The light and the time of day the mock world reports (tests change them). */
+export const env = { light: 15, sky: 15, time: 6000 };
+/** Blocks sight and bullets pass through when passable blocks are not included. */
+const PASSABLE = /short_grass|tall_grass|fern|flower|poppy|dandelion|bush/;
+
 // ------------------------------------------------------------------ blocks
 const blocks = new Map();
 const key = (l) => `${Math.floor(l.x)},${Math.floor(l.y)},${Math.floor(l.z)}`;
@@ -94,7 +99,16 @@ function makeEntity(typeId, location, dim) {
     getViewDirection() { return this.view; },
     addEffect(t, d, o) { this.effects.set(typeof t === "string" ? t : t.id, { d, o }); },
     removeEffect(t) { return this.effects.delete(typeof t === "string" ? t : t.id); },
-    getVelocity() { return { x: 0, y: 0, z: 0 }; }, isOnGround: true,
+    getVelocity() { return { ...(this.vel ?? { x: 0, y: 0, z: 0 }) }; }, isOnGround: true,
+    clearVelocity() { this.vel = { x: 0, y: 0, z: 0 }; },
+    applyImpulse(v) { const c = this.vel ?? { x: 0, y: 0, z: 0 }; this.vel = { x: c.x + v.x, y: c.y + v.y, z: c.z + v.z }; },
+    getEffect(t) { return this.effects.get(typeof t === "string" ? t : t.id); },
+    lookAt(l) {
+      const d = { x: l.x - this.location.x, y: l.y - this.getHeadLocation().y, z: l.z - this.location.z };
+      const n = Math.hypot(d.x, d.y, d.z) || 1;
+      this.view = { x: d.x / n, y: d.y / n, z: d.z / n };
+      this.looked = (this.looked ?? 0) + 1;
+    },
     playAnimation(n, o) { this.anims.push({ n, o }); },
     setOnFire(sec) { this.onFire = sec; return true; },
     runCommand(c) { commands.push(c); return { successCount: 1 }; },
@@ -203,13 +217,15 @@ function makeDimension(id) {
       for (let t = 0; t <= max; t += 0.05) {
         const p = { x: o.x + d.x * t, y: o.y + d.y * t, z: o.z + d.z * t };
         const b = blockAt(dim, p);
-        if (!b.isAir && !b.typeId.startsWith("minecraft:light_block")) {
+        if (!b.isAir && !b.typeId.startsWith("minecraft:light_block") && !(opt?.includePassableBlocks === false && PASSABLE.test(b.typeId))) {
           return { block: b, face: "Up", faceLocation: { x: p.x - b.location.x, y: p.y - b.location.y, z: p.z - b.location.z } };
         }
       }
       return undefined;
     },
     spawnParticle: (effect, l, vars) => particles.push({ effect, l, vars }),
+    getLightLevel: () => env.light,
+    getSkyLightLevel: () => env.sky,
     playSound: (s, l, o) => sounds.push({ s, l, o }),
     createExplosion: (l, r, o) => (explosions.push({ l, r, o }), true),
     runCommand: (c) => (commands.push(c), { successCount: 1 }),
@@ -238,6 +254,8 @@ export function makePlayer(name) {
   p.startItemCooldown = (category, ticks) => p.cooldowns.push({ category, ticks, at: tick });
   p.sendMessage = (m) => p.messages.push(m);
   p.playSound = (s) => p.heard.push(s);
+  p.seen = [];
+  p.spawnParticle = (effect, l) => p.seen.push({ effect, l, at: tick });
   p.getRotation = () => ({ ...p.rotation });
   p.onScreenDisplay = { setActionBar: (t) => (p.bar = Array.isArray(t) ? t.join("") : t), setTitle: (t, o) => p.titles.push({ t, o }) };
   const slots = new Array(36).fill(undefined);
@@ -266,11 +284,12 @@ export const world = {
   setDynamicProperty(k, v) { if (v === undefined) this.props.delete(k); else this.props.set(k, v); },
   getAllPlayers: () => players.filter((p) => p.isValid),
   getDimension: () => overworld,
+  getTimeOfDay: () => env.time,
   sendMessage() {},
   afterEvents: {
     worldLoad: signal(), itemUse: signal(), entitySpawn: signal(), entityLoad: signal(), entityDie: signal(), entityHurt: signal(), playerSpawn: signal(),
     projectileHitEntity: signal(), projectileHitBlock: signal(), playerPlaceBlock: signal(), playerBreakBlock: signal(),
-    playerInteractWithBlock: signal(), playerSwingStart: signal(),
+    playerInteractWithBlock: signal(), playerSwingStart: signal(), entityHitEntity: signal(),
   },
   beforeEvents: { playerInteractWithBlock: signal(), playerBreakBlock: signal() },
   scoreboard: {

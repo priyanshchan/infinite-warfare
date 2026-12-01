@@ -30,6 +30,35 @@
         "minecraft:variant": {
           "value": 2
         }
+      },
+      "frontline:retreating": {
+        "minecraft:behavior.avoid_mob_type": {
+          "priority": 1,
+          "remove_target": false,
+          "ignore_visibility": true,
+          "entity_types": [
+            {
+              "filters": {
+                "any_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "nato"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "fl_team_nato"
+                  }
+                ]
+              },
+              "max_dist": 18,
+              "walk_speed_multiplier": 1.15,
+              "sprint_speed_multiplier": 1.4,
+              "sprint_distance": 8
+            }
+          ]
+        }
       }
     },
     "components": {
@@ -162,16 +191,57 @@
         "entity_types": [
           {
             "filters": {
-              "any_of": [
+              "all_of": [
+                {
+                  "any_of": [
+                    {
+                      "test": "is_family",
+                      "subject": "other",
+                      "value": "nato"
+                    },
+                    {
+                      "test": "has_tag",
+                      "subject": "other",
+                      "value": "fl_team_nato"
+                    }
+                  ]
+                },
                 {
                   "test": "is_family",
                   "subject": "other",
-                  "value": "nato"
+                  "operator": "!=",
+                  "value": "player"
+                }
+              ]
+            },
+            "max_dist": 56
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "any_of": [
+                    {
+                      "test": "is_family",
+                      "subject": "other",
+                      "value": "nato"
+                    },
+                    {
+                      "test": "has_tag",
+                      "subject": "other",
+                      "value": "fl_team_nato"
+                    }
+                  ]
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
                 },
                 {
                   "test": "has_tag",
                   "subject": "other",
-                  "value": "fl_team_nato"
+                  "value": "fl_seen_redfang"
                 }
               ]
             },
@@ -273,6 +343,20 @@
         "remove": {
           "component_groups": [
             "frontline:despawnable"
+          ]
+        }
+      },
+      "frontline:retreat": {
+        "add": {
+          "component_groups": [
+            "frontline:retreating"
+          ]
+        }
+      },
+      "frontline:regroup": {
+        "remove": {
+          "component_groups": [
+            "frontline:retreating"
           ]
         }
       }

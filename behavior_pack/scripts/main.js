@@ -12,6 +12,8 @@ import * as ui from "./ui.js";
 import * as gunsmith from "./gunsmith.js";
 import * as economy from "./economy.js";
 import * as soldiers from "./soldiers.js";
+import * as stealth from "./stealth.js";
+import * as tactics from "./tactics.js";
 
 let started = false;
 const PLACEABLE = new Set(["sandbags", "barbed_wire", "ammo_crate", "spawn_beacon", "jeep_kit", "tank_kit"].map(id));
@@ -25,6 +27,8 @@ function start() {
   gunsmith.init();
   economy.init();
   soldiers.init();
+  stealth.init();
+  tactics.init();
   explosives.init();
   gear.init();
   battle.init();
@@ -77,6 +81,8 @@ function start() {
       if (v) lines.push(v);
       else if (held && weapons.GUNS[held]) lines.push(`${weapons.ammoText(p, held)} §8| §a${economy.fmt(economy.money(p))}`);
       else if (held === id("field_radio")) lines.push(`§7Balance §a${economy.fmt(economy.money(p))}`);
+      const hidden = stealth.stealthText(p);
+      if (hidden) lines.push(hidden);
       if (lines.length) safe(() => p.onScreenDisplay.setActionBar(lines.join("\n")));
     }
   }, 5);

@@ -50,6 +50,30 @@ const markedThisTick = new Set();
 /** Players who heard a bullet crack this tick. @type {Set<string>} */
 const crackedThisTick = new Set();
 
+/** Called when a bullet passes close by a soldier it did not hit (suppression, alarm).
+ * @type {Array<(soldier: import("@minecraft/server").Entity, shooter: import("@minecraft/server").Player, from: import("@minecraft/server").Vector3) => void>} */
+export const nearMiss = [];
+/** Soldiers already told about a near miss this tick. @type {Set<string>} */
+const missedThisTick = new Set();
+
+/** Soldiers a stretch of a bullet's path passes within 2.5 blocks of (but does not hit).
+ * @param {Bullet} b @param {import("@minecraft/server").Vector3} dir @param {number} upTo @param {import("@minecraft/server").Entity | undefined} target */
+function whizzPast(b, dir, upTo, target) {
+  const mid = add(b.pos, scale(dir, upTo / 2));
+  const near = safe(() => b.dim.getEntities({ location: mid, maxDistance: upTo / 2 + 2.5, families: ["frontline_soldier"] })) ?? [];
+  for (const s of near) {
+    if (s === target || missedThisTick.has(s.id) || (safe(() => b.owner.isValid) && sameTeam(b.owner, s))) continue;
+    const head = safe(() => s.getHeadLocation());
+    if (!head) continue;
+    const t = dot(sub(head, b.pos), dir);
+    if (t < 0 || t > upTo + 1) continue;
+    if (distance(add(b.pos, scale(dir, t)), head) > 2.5) continue;
+    missedThisTick.add(s.id);
+    const origin = sub(b.pos, scale(dir, Math.min(b.flown, 30))); // roughly where it came from
+    for (const fn of nearMiss) safe(() => fn(s, b.owner, origin));
+  }
+}
+
 /** How many bullets are in the air (for tests and the debug readout). */
 export const inFlight = () => flying.length;
 /** Where the bullets in the air are and how fast they go (for tests). */
@@ -131,6 +155,8 @@ function step(b) {
     }
   }
 
+  if (nearMiss.length) whizzPast(b, dir, at, target);
+
   const end = add(b.pos, scale(dir, at));
   if (target) {
     const head = throughHead(b.pos, dir, at, target);
@@ -167,6 +193,7 @@ function step(b) {
 function tick() {
   markedThisTick.clear();
   crackedThisTick.clear();
+  missedThisTick.clear();
   for (let i = flying.length - 1; i >= 0; i--) {
     const b = flying[i];
     if (b.born === system.currentTick) continue; // already stepped when fired

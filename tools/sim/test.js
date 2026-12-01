@@ -38,6 +38,12 @@ const weapons = await load("weapons.js");
 const battle = await load("battle.js");
 const patrols = await load("patrols.js");
 const vehicles = await load("vehicles.js");
+const stealth = await load("stealth.js");
+const econ = await load("economy.js");
+const tactics = await load("tactics.js");
+// grenades are tested on their own (a soldier lobbing one mid-test would upset the others)
+const GRENADIERS = { ...tactics.GRENADIERS };
+for (const k of Object.keys(tactics.GRENADIERS)) delete tactics.GRENADIERS[k];
 
 // left click: a swing of the arm with the gun in hand; right click: using it
 const shoot = (item) => world.afterEvents.playerSwingStart.fire({ player: alice, heldItemStack: item, swingSource: "Attack" });
@@ -491,13 +497,141 @@ mc.sounds.length = 0;
 world.afterEvents.playerSwingStart.fire({ player: alice, heldItemStack: undefined, swingSource: "Attack" });
 await advance(4);
 check(mc.sounds.filter((x) => x.s === "frontline.fire_pkm").length >= 2, "left click in a technical's back seat fires its mounted PKM");
+await advance(44); // past any kill notice holding the status bar
 check(alice.bar.includes("PKM"), "the gunner's status bar shows the gun and its heat");
 tech.riders = [];
 alice.ridingOn = undefined;
 tech.remove();
 
+// ---- stealth: soldiers must spot a player before their side targets him
+const ballistics = await load("ballistics.js");
+for (const e of [...entities]) if (/nato_|redfang_/.test(e.typeId)) e.remove();
+alice.location = { x: 200.5, y: 64, z: 0.5 };
+alice.view = { x: 0, y: 0, z: -1 };
+alice.inventory.slots[alice.selectedSlotIndex] = undefined;
+alice.isSneaking = false;
+await advance(200); // whatever the Red Fang knew of her has gone stale
+check(!alice.hasTag("fl_seen_redfang"), "a side forgets a player it has not seen for a while");
+const sentry = dim.spawnEntity("frontline:redfang_fighter", { x: 200.5, y: 64, z: -19.5 });
+sentry.view = { x: 0, y: 0, z: -1 }; // looking away from her
+await advance(60);
+check(!alice.hasTag("fl_seen_redfang") && stealth.awarenessOf(sentry, alice) === 0, "a soldier looking the other way does not notice a player");
+check(stealth.stealthText(alice).includes("HIDDEN"), "the status bar says HIDDEN while enemies are near but unaware");
+sentry.view = { x: 0, y: 0, z: 1 }; // turns round: she stands in the open in daylight, 20 blocks off
+alice.seen.length = 0;
+await advance(30);
+check(stealth.awarenessOf(sentry, alice) > 10 && !alice.hasTag("fl_seen_redfang"), "spotting takes a moment: awareness builds up first");
+check(alice.seen.some((x) => x.effect === "frontline:alert_suspicious"), "a suspicious soldier shows a yellow ? to the player it is noticing");
+await advance(40);
+check(alice.hasTag("fl_seen_redfang"), "a soldier that has seen a player long enough spots him and his side can target him");
+check(alice.seen.some((x) => x.effect === "frontline:alert_spotted"), "the soldier shows a red ! when it spots the player");
+check(stealth.stealthText(alice).includes("DETECTED"), "the status bar says DETECTED");
+const mate = dim.spawnEntity("frontline:redfang_fighter", { x: 230.5, y: 64, z: -19.5 });
+mate.view = { x: 1, y: 0, z: 0 };
+sentry.view = { x: 0, y: 0, z: -1 };
+await advance(200);
+check(!alice.hasTag("fl_seen_redfang"), "out of sight for 8 seconds, the player is lost again");
+// at night, crouched, the same soldier takes much longer
+mc.env.light = 0;
+mc.env.time = 18000;
+alice.isSneaking = true;
+sentry.view = { x: 0, y: 0, z: 1 };
+for (const e of [mate]) e.remove();
+await advance(60);
+const nightAware = stealth.awarenessOf(sentry, alice);
+check(nightAware > 0 && nightAware < 100 && !alice.hasTag("fl_seen_redfang"), "crouching in the dark slows spotting right down");
+check(stealth.stealthText(alice).includes("SUSPICIOUS"), "the status bar says SUSPICIOUS while a soldier is noticing her");
+mc.env.light = 15;
+mc.env.time = 6000;
+alice.isSneaking = false;
+// a wall hides her completely
+dim.fillBlocks(new mc.BlockVolume({ x: 196, y: 64, z: -10 }, { x: 205, y: 68, z: -10 }), "minecraft:stone");
+sentry.view = { x: 0, y: 0, z: -1 };
+await advance(200);
+sentry.view = { x: 0, y: 0, z: 1 };
+const behindWall = stealth.awarenessOf(sentry, alice);
+await advance(60);
+check(stealth.awarenessOf(sentry, alice) <= behindWall && !alice.hasTag("fl_seen_redfang"), "a soldier cannot see through a wall");
+// gunfire is heard: a suppressed shot only close by, a loud one far around
+sentry.view = { x: 0, y: 0, z: -1 };
+await advance(200);
+const looks = sentry.looked ?? 0;
+stealth.noise(alice, alice.location, 10);
+check(stealth.awarenessOf(sentry, alice) < 30, "a suppressed shot is not heard 20 blocks away");
+stealth.noise(alice, alice.location, 56);
+check(stealth.awarenessOf(sentry, alice) >= 45 && (sentry.looked ?? 0) > looks, "a loud shot is heard and the soldier turns to look");
+dim.fillBlocks(new mc.BlockVolume({ x: 196, y: 64, z: -10 }, { x: 205, y: 68, z: -10 }), "minecraft:air");
+sentry.remove();
+await advance(200);
+// a silent takedown from behind with the knife
+const knife = new ItemStack("frontline:combat_knife", 1);
+alice.inventory.slots[alice.selectedSlotIndex] = knife;
+alice.isSneaking = true; // creeping up: walking up behind him, he would hear her
+const guard = dim.spawnEntity("frontline:redfang_fighter", { x: 200.5, y: 64, z: -1.0 });
+guard.view = { x: 0, y: 0, z: -1 }; // facing away from her
+await advance(1);
+const cashK = econ.money(alice);
+check(stealth.canTakeDown(guard, alice), "an unaware soldier with his back turned can be taken down");
+world.afterEvents.entityHitEntity.fire({ damagingEntity: alice, hitEntity: guard });
+await advance(2);
+check(!guard.isValid && econ.money(alice) >= cashK + 100, "the knife from behind kills him silently, with a takedown bonus");
+const wary = dim.spawnEntity("frontline:redfang_fighter", { x: 200.5, y: 64, z: -1.0 });
+wary.view = { x: 0, y: 0, z: 1 }; // facing her
+await advance(1);
+check(!stealth.canTakeDown(wary, alice), "a soldier facing you cannot be taken down");
+alice.isSneaking = false;
+world.afterEvents.entityHitEntity.fire({ damagingEntity: alice, hitEntity: wary });
+await advance(2);
+check(alice.hasTag("fl_seen_redfang"), "a failed knife attack gives you away");
+wary.remove();
+alice.inventory.slots[alice.selectedSlotIndex] = undefined;
+// with stealth off, soldiers see everyone at once
+core.updateSettings({ stealth: false });
+await advance(8);
+check(alice.hasTag("fl_seen_redfang"), "with stealth off, every enemy player is fair game");
+core.updateSettings({ stealth: true });
+
+// ---- combat tactics: pinned down by near misses, falling back, grenades
+const pinned = dim.spawnEntity("frontline:redfang_fighter", { x: 200.5, y: 64, z: 15.5 });
+pinned.view = { x: 0, y: 0, z: -1 };
+await advance(1);
+const eyeA = alice.getHeadLocation();
+const past = { x: 1.6, y: 0, z: 15 };
+const pl = Math.hypot(past.x, past.y, past.z);
+for (let i = 0; i < 4; i++) {
+  ballistics.launch(alice, eyeA, { x: past.x / pl, y: 0, z: past.z / pl }, { speed: 45, drag: 0.001, damage: 8, headshot: 2, weapon: "test" });
+  await advance(1);
+}
+check(tactics.suppressionOf(pinned) >= 50 && pinned.effects.has("slowness"), "bullets cracking past a soldier pin him down (slower)");
+check(stealth.awarenessOf(pinned, alice) >= 80, "a near miss puts the soldier on alert");
+const wild = dim.spawnEntity("frontline:bullet", { x: 200.5, y: 65.5, z: 14.5 });
+wild.projectile.owner = pinned;
+wild.vel = { x: 0, y: 0, z: -4 };
+await advance(3);
+check(!wild.isValid || Math.abs(wild.vel.x) + Math.abs(wild.vel.y) > 0.001, "a pinned-down soldier's shots go wild or never leave cover");
+pinned.health.currentValue = 8;
+await advance(22);
+check(pinned.events.includes("frontline:retreat") && pinned.effects.has("regeneration"), "a badly hurt soldier falls back and patches himself up");
+await advance(170);
+check(pinned.events.includes("frontline:regroup"), "and returns to the fight a while later");
+pinned.remove();
+Object.assign(tactics.GRENADIERS, GRENADIERS);
+const thrower = dim.spawnEntity("frontline:redfang_fighter", { x: 200.5, y: 64, z: 16.5 });
+dim.fillBlocks(new mc.BlockVolume({ x: 196, y: 64, z: 8 }, { x: 205, y: 68, z: 8 }), "minecraft:stone");
+stealth.reveal(alice, "redfang", 400);
+/** @type {any[]} */
+const thrown = [];
+world.afterEvents.entitySpawn.subscribe(({ entity }) => { if (entity.typeId === "frontline:frag_grenade") thrown.push(entity); });
+await advance(240);
+const nade = thrown.find((e) => e.projectile?.owner === thrower);
+check(nade && nade.projectile.shot && nade.projectile.shot.z < 0, "a soldier lobs a grenade at a known enemy hiding behind cover");
+dim.fillBlocks(new mc.BlockVolume({ x: 196, y: 64, z: 8 }, { x: 205, y: 68, z: 8 }), "minecraft:air");
+thrower.remove();
+for (const k of Object.keys(tactics.GRENADIERS)) delete tactics.GRENADIERS[k];
+await advance(80);
+alice.location = { x: 0.5, y: 64, z: 0.5 };
+
 // ---- money: funding on a timer, bounties for kills, the Armory
-const econ = await load("economy.js");
 const shop = await load("shop.js");
 check(econ.money(alice) >= 1000, "players start with money");
 const cash0 = econ.money(alice);

@@ -1,12 +1,14 @@
 // Grenades, smoke, rockets and tank shells.
 import { EffectTypes, EntityDamageCause, system, world } from "@minecraft/server";
-import { add, consumeHeld, cue, distance, id, isSoldier, isVehicle, normalize, NS, onUse, particle, players, safe, scale, settings, shake, sound, sub, teamOf, tell } from "./core.js";
+import { add, smokeClouds, consumeHeld, cue, distance, id, isSoldier, isVehicle, normalize, NS, onUse, particle, players, safe, scale, settings, shake, sound, sub, teamOf, tell } from "./core.js";
 import { noteHit } from "./teams.js";
+import { noise } from "./stealth.js";
 
 /** An explosion: blocks break only when the Destruction setting is on. @param {import("@minecraft/server").Dimension} dim @param {import("@minecraft/server").Vector3} at @param {number} radius @param {import("@minecraft/server").Entity} [source] */
 export function explode(dim, at, radius, source) {
   safe(() => dim.createExplosion(at, radius, { breaksBlocks: settings().destruction, causesFire: false, source }));
   sound(dim, `${NS}.explosion`, at, 1.2, 0.9 + Math.random() * 0.2);
+  if (source) noise(source, at, 48);
   particle(dim, `${NS}:wreck_fire`, at);
   for (const p of players()) {
     const d = safe(() => (p.dimension.id === dim.id ? distance(p.location, at) : 999)) ?? 999;
@@ -16,8 +18,8 @@ export function explode(dim, at, radius, source) {
 
 /** Live rockets and tank shells, for their smoke trails. @type {Set<import("@minecraft/server").Entity>} */
 const flying = new Set();
-/** Smoke clouds: where, until when. @type {Array<{dim: import("@minecraft/server").Dimension, at: import("@minecraft/server").Vector3, until: number}>} */
-const clouds = [];
+/** Smoke clouds: where, until when. */
+const clouds = smokeClouds;
 
 const WARHEADS = { [id("rocket")]: { radius: 3.2, direct: 80 }, [id("tank_shell")]: { radius: 3.8, direct: 140 } };
 

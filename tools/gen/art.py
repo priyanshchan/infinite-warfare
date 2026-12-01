@@ -119,6 +119,52 @@ def pack_icon():
     return img
 
 
+QUESTION = [
+    "....####....",
+    "...######...",
+    "..###..###..",
+    "..##....##..",
+    "........##..",
+    ".......###..",
+    "......###...",
+    ".....###....",
+    ".....##.....",
+    ".....##.....",
+    "............",
+    ".....##.....",
+    ".....##.....",
+]
+BANG = [
+    "....####....",
+    "....####....",
+    "....####....",
+    "....####....",
+    "....####....",
+    ".....##.....",
+    ".....##.....",
+    ".....##.....",
+    "............",
+    "............",
+    "....####....",
+    "....####....",
+]
+
+
+def alerts():
+    """The soldiers' alert marks over their heads: a yellow "?" (suspicious) and a red "!" (spotted you)."""
+    img = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    for ox, art, fill, light in ((0, QUESTION, hexc("#f2c230"), hexc("#fff0a0")), (16, BANG, hexc("#e8332a"), hexc("#ff9a8a"))):
+        mark = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        for y, row in enumerate(art):
+            for x, ch in enumerate(row):
+                if ch == "#":
+                    mark.putpixel((x + 2, y + 1), light if y < 3 else fill)
+        img.alpha_composite(outline(mark), (ox, 0))
+    out = RP / "textures" / "particle"
+    out.mkdir(parents=True, exist_ok=True)
+    img.save(out / f"{NS}_alerts.png")
+
+
 def preview(icons):
     docs = ROOT / "docs" / "images"
     docs.mkdir(parents=True, exist_ok=True)
@@ -135,6 +181,7 @@ def main():
     icons = items()
     flag_bases()
     pack_icon()
+    alerts()
     if "--preview" in sys.argv:
         preview(icons)
     print(f"art: {len(icons)} icons, flag bases, pack icon")
