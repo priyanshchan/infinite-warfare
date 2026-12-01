@@ -248,20 +248,224 @@ def ak74():
     return g
 
 
+# =========================================================================== HK416
+
 def hk416():
+    """H&K HK416 (A5-style): flat-top upper with a monolithic top rail, free-float quad rail, short-stroke piston
+    gas block with its regulator, H&K lower with the big integral trigger guard and flared magwell, HK diopter
+    sights, HK slim stock and the HK steel STANAG magazine."""
     g = gun("hk416", "rifle", "ar")
-    g.bevel(-8, 30, 8, 18, -4, 4, BLACK, 1)
+    B = 13.5  # bore line
+    LO = shade(BLACK, 0.92)
+    MK = shade(LO, 1.6)  # roll marks
+    # ------------------------------------------------ lower receiver
+    g.box(-8, -5, 3, 13, -3.5, 3.5, LO)  # buffer tower
+    g.rod(-8, -5, B, 0, 3.3, LO)
+    body = g.box(-5, 10, 3, 10, -3.5, 3.5, LO)
+    g.box(-5, 10, 3, 4, -3, 3, shade(LO, 0.8))
+    well = g.box(10, 23, 1, 10, -3.5, 3.5, LO)
+    g.bevel(9.5, 23.5, -1.5, 1.5, -4.4, 4.4, LO, 0.8)  # the flared mouth
+    g.box(21.5, 24.5, -2, 4, -4, 4, LO, 2, tilt=-14, pivot=(23, -2))  # the HK flare at its front
+    g.box(22, 25, 6, 10, -2.5, 2.5, LO)  # front pivot lug
+    g.box(10, 23, 9.5, 10.5, -3.7, 3.7, shade(LO, 1.1), 1)
+    roll_mark(well, "left", 12, 21, 7, MK)  # HK416
+    roll_mark(well, "left", 12.5, 20, 4.5, MK)  # Heckler & Koch GmbH
+    mark(well, "left", 13, 19, 3, 3.5, shade(LO, 1.4))  # serial
+    engrave(body, "left", 3.2, 9.5, ["x", "x"], WHITE)  # SAFE: a white round
+    engrave(body, "left", 0.5, 10.3, ["x"], RED)  # single fire: one red round
+    engrave(body, "left", -4, 9.5, ["x.x.x", "x.x.x"], RED)  # automatic: a row of red rounds
+    # the big integral (winter) trigger guard and trigger
+    g.box(1, 10.5, -1.5, -0.3, -1.3, 1.3, LO, 2)
+    g.box(9.3, 10.8, -1.5, 3, -1.3, 1.3, LO, 2)
+    g.box(-0.5, 2, -1.5, 3, -1.3, 1.3, LO, 2, tilt=-24, pivot=(1, 3))
+    g.box(4.5, 5.5, 1, 3, -0.5, 0.5, STEEL, 1)
+    g.box(4.5, 5.5, -0.5, 1.5, -0.5, 0.5, STEEL, 1, tilt=22, pivot=(5, 1.5))
+    # bolt catch (left), ambidextrous magazine release, selector, pins
+    g.box(7.5, 9.5, 5.5, 10, 3.2, 4.2, LO, 2)
+    paddle = g.box(7, 10, 4.5, 6.5, 3.6, 4.6, shade(LO, 1.15), 1)
+    lines(paddle, "left", 7, 10, 4.5, 6.5, 2, shade(LO, 0.6), vertical=True)
+    stud(g, 8.5, 9, 4.2, "left", size=0.8)
+    disc(g, 11.8, 7.2, -4.4, -3.4, 1.1, shade(STEEL, 0.9))
+    g.box(9.5, 14, 4.5, 5.5, -4.1, -3.1, LO, 2)
+    g.box(13.5, 14.5, 4.5, 9, -4.1, -3.1, LO, 2)
+    g.box(10.6, 12, 0.5, 3.5, 3.4, 4.3, shade(LO, 1.2), 1)  # left release lever behind the well
+    disc(g, -1, 7.8, 3.2, 4.2, 1.5, LO)
+    g.box(-1, 3.5, 7.2, 8.4, 3.7, 4.7, shade(LO, 1.2), 1)
+    g.box(2.5, 4, 6.8, 8.8, 4.0, 5.0, shade(LO, 1.2), 1)
+    disc(g, -1, 7.8, -4.2, -3.2, 1.5, LO)
+    g.box(-4, -1, 7.3, 8.3, -4.7, -3.7, shade(LO, 1.2), 1)
+    for f, u in ((-3.5, 9), (24, 8.3)):
+        disc(g, f, u, 3.1, 4.1, 1.0, shade(LO, 1.3))
+        disc(g, f, u, -4.1, -3.1, 1.0, shade(LO, 1.3))
+    for f, u in ((2, 6.6), (5, 6.2)):
+        pins(g, f, u, 3.5, size=1)
+    # HK battle grip: palm swell, finger grooves on the front strap, beavertail
+    grip = g.pistol_grip(-6.5, 2, 3, 15, 6.4, POLY, angle=17)
+    for u in (-2.5, -6, -9.5):
+        g.box(1.5, 3, u - 1, u + 1, -2.6, 2.6, POLY, 2, tilt=-17, pivot=(-2, 3))
+    g.box(-8.5, -5, 1.5, 4, -2.8, 2.8, POLY, 2, tilt=-10, pivot=(-5, 3))  # beavertail under the tower
+    g.box(-7.5, -5.5, -9, -2, -3.6, 3.6, POLY, 2, tilt=-17, pivot=(-2, 3))  # the palm swell
+    # ------------------------------------------------ upper receiver (port open, the carrier shows)
+    core = g.box(-5, 25, 10, 17, -3, 3, BLACK)
+    up_l = g.box(-5, 25, 11, 16, 3, 4, BLACK)
+    g.box(-5, 4, 11, 16, -4, -3, BLACK)
+    g.box(14, 25, 11, 16, -4, -3, BLACK)
+    g.box(4, 14, 11, 12, -4, -3, BLACK)
+    g.box(4, 14, 15, 16, -4, -3, BLACK)
+    for s0 in (3, -3):
+        edge(g, -5, 25, 16, s0, BLACK)
+    edge(g, -5, 25, 11, 3, BLACK, 0.85)
+    mark(core, "right", 4, 14, 12, 15, DARK)
+    roll_mark(up_l, "left", 15, 23, 13, shade(BLACK, 1.5))  # the HK logo and caliber
+    g.box(-5, 25, 17, 18, -3, 3, BLACK, 2)
+    rail = g.teeth_rail(-5, 61, 18, -3, 3)  # one top rail from the receiver to the front of the handguard
+    for i, f in enumerate(range(-4, 60, 3)):
+        if i % 2 == 0:
+            mark(rail[0], "left", f, f + 1, 18, 19, shade(WHITE, 0.8))  # the numbered T-marks
+    g.rod(4, 14, 11.5, -4.2, 0.5, STEEL)  # dust cover hanging open
+    dc = g.box(4, 14, 7.5, 11.5, -4.9, -3.9, BLACK, 2, roll=-12, pivot=(9, 11.5, -4.2))
+    g.box(5, 13, 9, 10, -5.4, -4.4, shade(BLACK, 1.15), 1, roll=-12, pivot=(9, 11.5, -4.2))
+    mark(dc, "right", 4, 5, 8, 10, DARK)
+    g.box(1.5, 3.5, 12, 16.5, -5, -4, BLACK, 2)  # brass deflector
+    g.box(-1.5, 3, 12, 14, -5, -4, BLACK, 2, tilt=-38, pivot=(3, 14))
+    g.box(-5, 1, 12.5, 15, -4.5, -3.5, BLACK, 2)  # forward assist
+    g.rod(-5, 1, 14.3, -4.3, 1.8, BLACK)
+    g.rod(1, 2.5, 14.3, -4.3, 1.2, BLACK)
+    g.rod(-7.5, -5, 14.3, -4.3, 1.4, STEEL)
+    g.rod(-8, -7.5, 14.3, -4.3, 1.6, shade(STEEL, 0.8))
+    # bolt carrier through the port
     g.part("bolt", 9, 13)
-    g.part("charging_handle", 20, 15, -5)
-    g.muzzle = (78.0, 13.5)
-    mag_bones(g, 13, 2)
-    g.box(8, 18, -10, 2, -3, 3, BLACK)
-    g.mag_profile = dict(f0=8, top=2, width=6, segs=[(0, 8), (1, 6), (3, 6)], color=BLACK, kind="rifle")
-    g.mount("optic", 8, 19, length=24)
-    g.mount("muzzle", 72, 13.5, bore=2.2)
-    g.mount("underbarrel", 40, 8, length=14, default=False)
-    g.mount("side", 40, 13.5, 4.5, length=10, default=False)
-    g.mount("stock", -8, 13)
+    car = g.box(4.5, 13.5, 12.5, 14.5, -3.6, -2.6, STEEL, 2, bone="bolt")
+    mark(car, "right", 10.5, 13.5, 12.5, 14.5, shade(STEEL, 1.25))
+    mark(car, "right", 11, 12, 13, 14, DARK)
+    mark(car, "right", 6, 9, 13, 14, shade(STEEL, 0.7))
+    # charging handle with the enlarged latch
+    g.part("charging_handle", -10, 16)
+    g.use("charging_handle")
+    g.box(-5, -3, 17, 18.5, -1.5, 1.5, BLACK, 2)
+    g.box(-7.5, -5, 17, 18.5, -4, 4, BLACK, 2)
+    edge(g, -7.5, -5, 17.5, 3.6, BLACK, 1.0)
+    g.box(-7.5, -5.5, 16.8, 18.8, 4, 6, shade(BLACK, 1.15), 1)
+    g.box(-7.5, -5.5, 16.8, 18.8, -6, -4, shade(BLACK, 1.15), 1)
+    g.use("frame")
+    # ------------------------------------------------ receiver extension, end plate, castle nut
+    for c in g.rod(-30, -10, B, 0, 2.6, BLACK):
+        for f in (-27, -24.5, -22, -19.5, -17, -14.5):
+            mark(c, "down", f, f + 1, 0, 0, DARK, c.ext[4], c.ext[5])
+    g.box(-30, -11, 10.4, 11.4, -0.5, 0.5, BLACK, 1)
+    for c in g.rod(-11.5, -9, B, 0, 3.2, BLACK):
+        for side in ("right", "left", "up", "down"):
+            mark(c, side, -10.5, -9.5, c.ext[2], c.ext[2] + 1, DARK)
+    g.box(-9, -8, 8.5, 16.5, -3.6, 3.6, STEEL, 2)
+    qd_cup(g, -8.5, 9.8, 3.6, "left", STEEL)
+    qd_cup(g, -8.5, 9.8, -3.6, "right", STEEL)
+    # ------------------------------------------------ free-float quad rail
+    HF0, HF1 = 25, 61
+    g.box(HF0, HF0 + 1.5, 9, 18, -4.6, 4.6, shade(BLACK, 0.8))  # the barrel nut ring
+    hg = g.bevel(HF0 + 1.5, HF1, 8.5, 18, -4, 4, BLACK, 1.6)
+    for f in range(30, 58, 4):  # vent holes along the chamfers
+        for u, sv in ((16.5, 3.3), (10, 3.3)):
+            g.box(f, f + 1.5, u - 0.6, u + 0.6, sv - 0.2, sv + 0.6, DARK, 0)
+            g.box(f, f + 1.5, u - 0.6, u + 0.6, -sv - 0.6, -sv + 0.2, DARK, 0)
+    side_rail(g, HF0 + 3, HF1 - 1, B, 4, "left")
+    side_rail(g, HF0 + 3, HF1 - 1, B, -4, "right")
+    g.teeth_rail(HF0 + 3, HF1 - 1, 8.5, -3, 3, down=True)
+    for side, sv in (("left", 4), ("right", -4)):  # the cross bolts clamping the rail to the barrel nut
+        for f in (HF0 + 2.2,):
+            for u in (10, 16.5):
+                stud(g, f, u, sv, side, SILVER, 1.0)
+    g.box(HF1, HF1 + 1, 9, 18, -4.2, 4.2, shade(BLACK, 0.85), 2)  # front end cap
+    for sv, side in ((4.2, "left"), (-4.2, "right")):
+        qd_cup(g, HF1 - 3, 9.4, sv * 0.95, side)
+    g.rod(52, HF1 + 1.2, B, 0, 2.3, STEEL)  # barrel seen inside the front
+    # ------------------------------------------------ piston gas block, regulator, barrel
+    g.rod(HF1 + 1, HF1 + 6, B, 0, 2.9, BLACK)
+    g.box(HF1 + 1, HF1 + 6, B, 17.5, -2.3, 2.3, BLACK, 2)
+    gc = g.rod(HF1 + 1, HF1 + 6.5, 17.5, 0, 2.2, BLACK)  # the piston cylinder
+    g.rod(HF1 + 6.5, HF1 + 8, 17.5, 0, 1.6, shade(STEEL, 1.1))  # the two-position gas regulator
+    g.box(HF1 + 7, HF1 + 8.1, 17, 18, -1.7, 1.7, DARK, 0)
+    g.box(HF1 + 2, HF1 + 6, 9.5, 11, -0.8, 0.8, BLACK, 1)  # bayonet lug
+    g.box(HF1 + 4.5, HF1 + 6, 9, 11, -1.2, 1.2, BLACK, 1)
+    for f in (HF1 + 2, HF1 + 5):
+        pins(g, f, 12, 2.9, size=0.8)
+    g.rod(HF1 + 6, 79, B, 0, 2.1, STEEL)
+    g.muzzle = (88.0, B)
+    # ------------------------------------------------ HK steel magazine
+    MF0, MTOP, MW = 11, 2, 6
+    HKM = "#4c5057"
+    segs = [(0, 8), (0.3, 6), (1.2, 6), (2.6, 6)]
+    mag_bones(g, MF0 + 5, MTOP)
+    body = curve_mag(g, MF0, MTOP, MW, segs, HKM, last_turn=1.0)
+    for i, seg in enumerate(body):
+        c, df, u, h, ang, piv = seg
+        f = MF0 + df
+        for s0 in (2.6, -3.6):  # the pressed ribs down the front and back of each side
+            on_seg(g, seg, f + 1, f + 2, u - h - 0.6, u, s0, s0 + 1, shade(HKM, 1.15), 1)
+            on_seg(g, seg, f + 8, f + 9, u - h - 0.6, u, s0, s0 + 1, shade(HKM, 1.15), 1)
+        on_seg(g, seg, f + 9.4, f + 10.3, u - h - 0.6, u, -2.6, 2.6, shade(HKM, 1.1), 1)  # the rounded front
+        if i == 1:
+            for side in ("left", "right"):
+                mark(c, side, f + 3, f + 7, u - 4, u - 1, shade(HKM, 1.25))  # stamped markings panel
+                roll_mark(c, side, f + 3.5, f + 6.5, u - 3, shade(HKM, 0.7))
+    c, df, u, h, ang, piv = body[-1]
+    f = MF0 + df
+    fp = on_seg(g, body[-1], f - 1, f + 11, u - h - 2.4, u - h - 0.4, -MW / 2 - 0.8, MW / 2 + 0.8, POLY, 2)
+    on_seg(g, body[-1], f + 2, f + 8, u - h - 2.9, u - h - 1.9, -2, 2, shade(POLY, 0.8), 1)
+    on_seg(g, body[-1], f - 1.5, f, u - h - 2.4, u - h - 0.4, -2, 2, shade(POLY, 1.1), 1)  # the finger tab
+    mag_lips(g, MF0 + 1, MF0 + 9, MTOP, MW, HKM, round_len=7)
+    g.mag_profile = dict(f0=MF0, top=MTOP, width=MW, segs=segs, color=HKM, kind="rifle")
+    # ------------------------------------------------ mounts and factory parts
+    g.use("frame")
+    g.mount("optic", 8, 21, length=44)
+    g.use("def_optic")  # HK diopter rear sight (up) and folding front sight
+    g.box(-4, 2, 21, 22.5, -3.5, 3.5, BLACK, 2)
+    for s0, s1 in ((2.5, 3.5), (-3.5, -2.5)):  # protective ears round the drum
+        g.box(-3.5, 1.5, 22.5, 27, s0, s1, BLACK, 2)
+        g.box(-3, 1, 27, 28.5, s0, s1, BLACK, 2)
+    drum = disc(g, -1, 25.5, -2.5, 2.5, 2.2, shade(BLACK, 1.15))
+    ap = g.box(-2, 0, 27, 28.5, -1, 1, BLACK, 1)
+    end_dot(ap, DARK)
+    disc(g, -1, 23.5, -4.5, -3.5, 1.2, STEEL)  # windage knob
+    g.box(54, 59, 21, 22.5, -3, 3, BLACK, 2)
+    for s0, s1 in ((1.5, 2.5), (-2.5, -1.5)):  # the hood ears round the post
+        g.box(54.5, 58, 22.5, 28.5, s0, s1, BLACK, 2)
+    g.box(54.5, 58, 22.5, 24, -1.5, 1.5, BLACK, 2)
+    g.box(55.8, 56.8, 24, 27.7, -0.5, 0.5, DARK, 1)  # post
+    disc(g, 58, 22, -3.5, 3.5, 0.8, SILVER)  # its hinge
+    g.use("frame")
+    g.mount("muzzle", 79, B, bore=2.1)
+    g.use("def_muzzle")  # HK flash hider: long slotted body, closed underneath
+    g.rod(79, 80.5, B, 0, 2.3, STEEL)
+    g.rod(80.5, 82, B, 0, 2.6, BLACK)
+    for ang in (0, 45, -45, 90, -90, 135, -135):
+        g.box(82, 87, B + 1.6, B + 2.6, -0.5, 0.5, BLACK, 1, roll=ang, pivot=(0, B, 0))
+    g.box(82, 87, B - 2.6, B - 1.4, -1.0, 1.0, BLACK, 1)
+    g.rod(81.5, 87.5, B, 0, 1.3, DARK)
+    g.rod(87, 88, B, 0, 2.6, BLACK)
+    bore(g, 88, B, 1.2)
+    g.use("frame")
+    g.mount("underbarrel", 43, 5.5, length=28, default=False)
+    g.mount("side", 50, B, 7, length=12, default=False)
+    g.mount("stock", -28, B)
+    g.use("def_stock")  # HK slim stock
+    g.rod(-46, -28.5, B, 0, 3.4, BLACK)
+    comb = cap_bevel(g, -50, -30, 16, 19.5, -2.8, 2.8, BLACK, 1)
+    g.box(-31, -29, 15, 18.5, -2.4, 2.4, BLACK, 2)  # the comb's front, against the tube
+    butt = g.box(-50, -44, 0.5, 17, -3.2, 3.2, BLACK)
+    web = g.box(-45, -27, 1, 7, -2.8, 2.8, BLACK, tilt=31, pivot=(-45, 1))
+    for side in ("left", "right"):
+        mark(butt, side, -49, -45, 3, 13, shade(BLACK, 0.75))
+        mark(web, side, -41, -32, 2.5, 5, shade(BLACK, 0.75))
+        mark(comb[0], side, -48, -33, 16.5, 17.5, shade(BLACK, 0.8))
+    g.box(-50, -44, 0, 2, -2.2, 2.2, DARK, 1)  # sling slot in the toe
+    pad = g.bevel(-52, -50, 0, 19.5, -3.6, 3.6, RUBBER, 0.8)
+    for c in pad[:2]:
+        lines(c, "left", -52, -50, 0.5, 19, 1.5, shade(RUBBER, 1.6))
+        lines(c, "right", -52, -50, 0.5, 19, 1.5, shade(RUBBER, 1.6))
+    qd_cup(g, -46, 14, 3.2, "left")
+    qd_cup(g, -46, 14, -3.2, "right")
+    g.box(-37, -30, 9.2, 10.2, -1, 1, shade(BLACK, 1.2), 1)  # adjustment lever
+    g.box(-38, -36, 8.5, 10, -1.5, 1.5, shade(BLACK, 1.2), 1)
     g.use("frame")
     return g
 
