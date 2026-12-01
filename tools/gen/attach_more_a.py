@@ -347,8 +347,13 @@ def b_ugl_40mm(a):
         fl(a, df - 1, df + 1, -1.5, -0.5, 3, 3.6, GRY)
         fl(a, df - 0.7, df + 0.7, -1.4, -0.6, -3.5, -3, GRY)
     # breech housing (receiver)
-    rx = a.bevel(rear, rear + 16, cu - 4.8, -1.5, -3.8, 3.8, RC, 1)
-    for c in rx[:2]:
+    u0, u1 = cu - 4.8, -1.5
+    rx = [a.box(rear, rear + 16, u0 + 1, u1, -3.8, 3.8, RC, 2)]
+    fl(a, rear, rear + 16, u0, u0 + 1, -2.8, 2.8, hx(RC, 0.8))  # its underside, chamfered
+    for k in (-1, 1):
+        fl(a, rear, rear + 16, u0 + 0.5, u0 + 1.5, k * 3.3 - 0.5, k * 3.3 + 0.5, hx(RC, 0.8), inflate=0.2,
+           roll=45, pivot=(0, u0 + 1, k * 3.3))
+    for c in rx:
         mark(c, "left", rear + 2, rear + 14, cu - 1, cu - 0.5, shade(RC, 0.7))
         mark(c, "right", rear + 2, rear + 14, cu - 1, cu - 0.5, shade(RC, 0.7))
     fl(a, rear - 0.3, rear, cu - 3.5, -2, -2.8, 2.8, hx(RC, 0.75))  # rear face of the breech
