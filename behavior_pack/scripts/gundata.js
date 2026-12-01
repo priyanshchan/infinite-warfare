@@ -1320,39 +1320,39 @@ export const GUN_DATA = {
       "mounts": {
         "optic": {
           "f": 8,
-          "u": 19,
+          "u": 21,
           "s": 0.0,
-          "length": 24,
+          "length": 44,
           "bore": 2.0,
           "parent": "gun"
         },
         "muzzle": {
-          "f": 72,
+          "f": 79,
           "u": 13.5,
           "s": 0.0,
           "length": 0,
-          "bore": 2.2,
+          "bore": 2.1,
           "parent": "gun"
         },
         "underbarrel": {
-          "f": 40,
-          "u": 8,
+          "f": 43,
+          "u": 5.5,
           "s": 0.0,
-          "length": 14,
+          "length": 28,
           "bore": 2.0,
           "parent": "gun"
         },
         "side": {
-          "f": 40,
+          "f": 50,
           "u": 13.5,
-          "s": 4.5,
-          "length": 10,
+          "s": 7,
+          "length": 12,
           "bore": 2.0,
           "parent": "gun"
         },
         "stock": {
-          "f": -8,
-          "u": 13,
+          "f": -28,
+          "u": 13.5,
           "s": 0.0,
           "length": 0,
           "bore": 2.0,
@@ -1400,40 +1400,40 @@ export const GUN_DATA = {
       ],
       "mounts": {
         "optic": {
-          "f": 8,
-          "u": 19,
+          "f": 12,
+          "u": 25,
           "s": 0.0,
-          "length": 24,
+          "length": 40,
           "bore": 2.0,
           "parent": "gun"
         },
         "muzzle": {
-          "f": 72,
-          "u": 13.5,
+          "f": 44,
+          "u": 14.0,
           "s": 0.0,
           "length": 0,
-          "bore": 2.2,
+          "bore": 1.7,
           "parent": "gun"
         },
         "underbarrel": {
-          "f": 40,
-          "u": 8,
+          "f": 38,
+          "u": 7,
           "s": 0.0,
-          "length": 14,
+          "length": 7,
           "bore": 2.0,
           "parent": "gun"
         },
         "side": {
-          "f": 40,
-          "u": 13.5,
-          "s": 4.5,
-          "length": 10,
+          "f": 38,
+          "u": 15,
+          "s": -6.3,
+          "length": 7,
           "bore": 2.0,
           "parent": "gun"
         },
         "stock": {
-          "f": -8,
-          "u": 13,
+          "f": -16,
+          "u": 17,
           "s": 0.0,
           "length": 0,
           "bore": 2.0,
@@ -1482,40 +1482,40 @@ export const GUN_DATA = {
       ],
       "mounts": {
         "optic": {
-          "f": 8,
-          "u": 19,
+          "f": 5,
+          "u": 21.5,
           "s": 0.0,
-          "length": 24,
+          "length": 26,
           "bore": 2.0,
           "parent": "gun"
         },
         "muzzle": {
-          "f": 72,
-          "u": 13.5,
+          "f": 97,
+          "u": 15.0,
           "s": 0.0,
           "length": 0,
-          "bore": 2.2,
+          "bore": 1.9,
           "parent": "gun"
         },
         "underbarrel": {
-          "f": 40,
-          "u": 8,
+          "f": 51,
+          "u": 5.5,
           "s": 0.0,
-          "length": 14,
+          "length": 0,
           "bore": 2.0,
           "parent": "gun"
         },
         "side": {
-          "f": 40,
-          "u": 13.5,
+          "f": 38,
+          "u": 9.5,
           "s": 4.5,
           "length": 10,
           "bore": 2.0,
           "parent": "gun"
         },
         "stock": {
-          "f": -8,
-          "u": 13,
+          "f": -13,
+          "u": 8,
           "s": 0.0,
           "length": 0,
           "bore": 2.0,
@@ -1564,40 +1564,40 @@ export const GUN_DATA = {
       ],
       "mounts": {
         "optic": {
-          "f": 8,
-          "u": 19,
+          "f": 10,
+          "u": 20,
           "s": 0.0,
           "length": 24,
           "bore": 2.0,
           "parent": "gun"
         },
         "muzzle": {
-          "f": 72,
-          "u": 13.5,
+          "f": 85,
+          "u": 12.0,
           "s": 0.0,
           "length": 0,
-          "bore": 2.2,
+          "bore": 2.3,
           "parent": "gun"
         },
         "underbarrel": {
-          "f": 40,
-          "u": 8,
+          "f": 47,
+          "u": 6,
           "s": 0.0,
           "length": 14,
           "bore": 2.0,
           "parent": "gun"
         },
         "side": {
-          "f": 40,
-          "u": 13.5,
-          "s": 4.5,
+          "f": 47,
+          "u": 10,
+          "s": 4.7,
           "length": 10,
           "bore": 2.0,
           "parent": "gun"
         },
         "stock": {
-          "f": -8,
-          "u": 13,
+          "f": -12.5,
+          "u": 10,
           "s": 0.0,
           "length": 0,
           "bore": 2.0,

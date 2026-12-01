@@ -254,11 +254,11 @@ Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 
 
 | Slot | f | u | s | rail length |
 | --- | --- | --- | --- | --- |
-| optic | 8 | 19 | 0.0 | 24 |
-| muzzle | 72 | 13.5 | 0.0 | - |
-| underbarrel | 40 | 8 | 0.0 | 14 |
-| side | 40 | 13.5 | 4.5 | 10 |
-| stock | -8 | 13 | 0.0 | - |
+| optic | 8 | 21 | 0.0 | 44 |
+| muzzle | 79 | 13.5 | 0.0 | - |
+| underbarrel | 43 | 5.5 | 0.0 | 28 |
+| side | 50 | 13.5 | 7 | 12 |
+| stock | -28 | 13.5 | 0.0 | - |
 
 Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 4x Night Vision Scope, Compact Suppressor, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Precision Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine.
 
@@ -266,11 +266,11 @@ Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 
 
 | Slot | f | u | s | rail length |
 | --- | --- | --- | --- | --- |
-| optic | 8 | 19 | 0.0 | 24 |
-| muzzle | 72 | 13.5 | 0.0 | - |
-| underbarrel | 40 | 8 | 0.0 | 14 |
-| side | 40 | 13.5 | 4.5 | 10 |
-| stock | -8 | 13 | 0.0 | - |
+| optic | 12 | 25 | 0.0 | 40 |
+| muzzle | 44 | 14.0 | 0.0 | - |
+| underbarrel | 38 | 7 | 0.0 | 7 |
+| side | 38 | 15 | -6.3 | 7 |
+| stock | -16 | 17 | 0.0 | - |
 
 Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pistol Suppressor, Compact Suppressor, Compensator, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine.
 
@@ -278,11 +278,11 @@ Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pist
 
 | Slot | f | u | s | rail length |
 | --- | --- | --- | --- | --- |
-| optic | 8 | 19 | 0.0 | 24 |
-| muzzle | 72 | 13.5 | 0.0 | - |
-| underbarrel | 40 | 8 | 0.0 | 14 |
-| side | 40 | 13.5 | 4.5 | 10 |
-| stock | -8 | 13 | 0.0 | - |
+| optic | 5 | 21.5 | 0.0 | 26 |
+| muzzle | 97 | 15.0 | 0.0 | - |
+| underbarrel | 51 | 5.5 | 0.0 | - |
+| side | 38 | 9.5 | 4.5 | 10 |
+| stock | -13 | 8 | 0.0 | - |
 
 Takes: 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 12x Sniper Scope, 4x Night Vision Scope, 16x Long-Range Scope, Rifle Suppressor, Muzzle Brake, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Precision Stock, Extended Magazine, Quick-Pull Magazine.
 
@@ -290,10 +290,10 @@ Takes: 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 12x Sniper Scope
 
 | Slot | f | u | s | rail length |
 | --- | --- | --- | --- | --- |
-| optic | 8 | 19 | 0.0 | 24 |
-| muzzle | 72 | 13.5 | 0.0 | - |
-| underbarrel | 40 | 8 | 0.0 | 14 |
-| side | 40 | 13.5 | 4.5 | 10 |
-| stock | -8 | 13 | 0.0 | - |
+| optic | 10 | 20 | 0.0 | 24 |
+| muzzle | 85 | 12.0 | 0.0 | - |
+| underbarrel | 47 | 6 | 0.0 | 14 |
+| side | 47 | 10 | 4.7 | 10 |
+| stock | -12.5 | 10 | 0.0 | - |
 
 Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Full Choke, Cylinder Choke, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Extended Magazine.
