@@ -26,12 +26,13 @@ async function show(player, form) {
 export const GUN_PRICES = {
   glock17: 300, m1911: 350, deagle: 650, mp5: 900, ump45: 950, p90: 1200, rem870: 1000, m4a1: 1600, ak47: 1500,
   scar_h: 2200, m249: 2600, pkm: 2500, svd: 2400, awm: 3500, barrett: 4500, carl_gustaf: 2800, rpg7: 2200,
+  ak74: 1500, hk416: 1900, vector: 1400, m24: 3000, saiga12: 1500,
 };
 /** Ammunition: rounds per pack and the pack's price. */
 export const AMMO_PACKS = {
   ammo_9mm: [34, 40], ammo_45acp: [28, 45], ammo_50ae: [14, 70], ammo_57: [50, 80], ammo_556: [60, 90],
   ammo_762x39: [60, 90], ammo_762x51: [40, 110], ammo_762x54r: [40, 110], ammo_338: [10, 150], ammo_50bmg: [10, 200],
-  ammo_12g: [16, 60], ammo_84mm: [1, 250], ammo_pg7v: [1, 200],
+  ammo_12g: [16, 60], ammo_84mm: [1, 250], ammo_pg7v: [1, 200], ammo_545: [60, 90],
 };
 /** Attachment prices. */
 export const ATTACHMENT_PRICES = {
@@ -43,13 +44,18 @@ export const ATTACHMENT_PRICES = {
 };
 /** Equipment: name, how many per purchase, price. */
 export const EQUIPMENT = {
-  frag_grenade: ["Frag Grenade", 1, 150], smoke_grenade: ["Smoke Grenade", 1, 80], medkit: ["Medkit", 1, 100],
+  frag_grenade: ["Frag Grenade", 1, 150], smoke_grenade: ["Smoke Grenade", 1, 80], flashbang: ["M84 Flashbang", 1, 120],
+  c4: ["C4 Charge", 1, 300], detonator: ["C4 Detonator", 1, 150], molotov: ["Molotov Cocktail", 1, 90],
+  ied: ["IED", 1, 250], medkit: ["Medkit", 1, 100],
   ammo_box: ["Ammo Box", 1, 150], binoculars: ["Binoculars", 1, 100], repair_tool: ["Repair Tool", 1, 300],
   combat_knife: ["Combat Knife", 1, 60], spawn_beacon: ["Spawn Beacon", 1, 400], sandbags: ["Sandbags", 8, 40],
   barbed_wire: ["Barbed Wire", 6, 60],
 };
 /** Vehicles: deployment kits. */
-export const VEHICLE_PRICES = { jeep_kit: ["Jeep", 1500], tank_kit: ["Tank", 5000] };
+export const VEHICLE_PRICES = {
+  jeep_kit: ["Light vehicle (HMMWV / Technical)", 1500], apc_kit: ["8x8 APC (Stryker / BTR-82A)", 3500],
+  tank_kit: ["Main battle tank (M1A2 / T-72B)", 5000],
+};
 
 /**
  * @typedef {object} Offer
@@ -152,7 +158,7 @@ export async function armory(player) {
       .button("§lAmmunition\n§r§8Every cartridge", icon("ammo_556"))
       .button("§lAttachments\n§r§8Optics, muzzles, grips, lights...", icon("red_dot"))
       .button("§lEquipment\n§r§8Grenades, medkits, defences", icon("frag_grenade"))
-      .button("§lVehicles\n§r§8Jeeps and tanks", icon("tank_kit"))
+      .button("§lVehicles\n§r§8Light vehicles, APCs and tanks", icon("tank_kit"))
       .button("§lClose");
     const res = await show(player, form);
     if (!res || res.canceled || res.selection === undefined) return;

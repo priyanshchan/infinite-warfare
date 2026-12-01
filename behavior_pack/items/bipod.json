@@ -17,10 +17,6 @@
         "value": "item.frontline.bipod.name"
       },
       "minecraft:max_stack_size": 16,
-      "minecraft:cooldown": {
-        "category": "frontline_att_bipod",
-        "duration": 0.05
-      },
       "minecraft:can_destroy_in_creative": false
     }
   }

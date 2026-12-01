@@ -8,13 +8,19 @@ Generated folders are wiped and rewritten, so edit the tables and builders, not 
 from __future__ import annotations
 
 import json
+import math
 import shutil
+import zlib
+
+import numpy as np
+from PIL import Image
 
 import gunanims
 import held as H
 import holds
 import models as M
 import attach
+import viewmodel
 from defs import (AI_WEAPONS, AMMO, BLOCKS, BP, CALIBER, DESCRIPTION, FOOD, GEAR, GUN_STATS, GUNS, MELEE, MIN_ENGINE, NS,
                   PROJECTILES, ROOT, RP, SOLDIERS, TEAMS, THROWABLES, TITLE, UUIDS, VEHICLE_KITS, VEHICLES, VERSION)
 from poses import POSES
@@ -22,6 +28,7 @@ from poses import POSES
 LANG: list[str] = []
 RENDER_CONTROLLERS: dict[str, dict] = {}
 ANIMATIONS: dict[str, dict] = {}
+ANIMATION_CONTROLLERS: dict[str, dict] = {}
 SOUND_ENTITIES: dict[str, dict] = {}
 ITEM_TEXTURES: dict[str, str] = {}
 TERRAIN: dict[str, str] = {}
@@ -69,7 +76,7 @@ def manifests():
         ],
         "dependencies": [
             {"uuid": UUIDS["rp_header"], "version": VERSION},
-            {"module_name": "@minecraft/server", "version": "2.0.0"},
+            {"module_name": "@minecraft/server", "version": "2.8.0"},
             {"module_name": "@minecraft/server-ui", "version": "2.0.0"},
         ],
         "metadata": {"authors": ["Frontline add-on contributors"], "license": "MIT"},
@@ -110,19 +117,12 @@ def items():
         item(name, display, "equipment", 1, rarity, {
             "minecraft:hand_equipped": True,
             "minecraft:can_destroy_in_creative": False,
-            # Each gun's own cooldown category: the scripts start cooldowns of set lengths on it to tell
-            # the 3D model which animation to play (see gunanims.py).
-            "minecraft:cooldown": {"category": f"{NS}_{name}", "duration": 0.05},
         })
     for name, display, stack in AMMO:
         item(name, display, "equipment", stack)
-    # Attachments. Each has a cooldown category of its own: while one is fitted to the gun in hand, the scripts
-    # keep that category's cooldown running and the gun's model shows the attachment (see attachables()).
     for att_id, (display, slot, _guns, _mods) in attach.CATALOGUE.items():
-        item(att_id, display, "equipment", 16, "uncommon" if slot == "optic" else None, {
-            "minecraft:cooldown": {"category": attach.category(att_id), "duration": 0.05},
-            "minecraft:can_destroy_in_creative": False,
-        })
+        item(att_id, display, "equipment", 16, "uncommon" if slot == "optic" else None,
+             {"minecraft:can_destroy_in_creative": False})
     for name, display, projectile in THROWABLES:
         item(name, display, "equipment", 4, None, {
             "minecraft:throwable": {"do_swing_animation": True, "launch_power_scale": 1.0, "max_launch_power": 1.3},
@@ -152,49 +152,71 @@ def items():
     })
 
 
-def visibility(g):
-    """part_visibility for a gun: each attachment bone shows while its cooldown category runs (the scripts keep it
-    running while that attachment is fitted to the gun in hand); a factory part hides while any attachment of its
-    slot shows."""
-    rules = [{"*": True}]
+# Player properties the scripts set and every client reads (see player_entity() and gunanims.py).
+PROPS = {"act": len(gunanims.ACTIONS), "shot": gunanims.SHOT_STATES - 1, "ads": 1}
+for _slot in attach.SLOT_ORDER:
+    PROPS[f"a_{_slot}"] = len(attach.slot_items(_slot))
+
+
+def attachment_animation(g):
+    """A looping animation that shows each attachment of gun g only while it is fitted, and hides the factory part it
+    replaces, by scaling the bones. The player property frontline:a_<slot> holds the fitted attachment's index in
+    its slot (attach.slot_items, 1-based; 0 = none); the scripts set it for the gun in hand, so everyone sees it."""
+    bones = {}
     by_slot = {}
     for att_id in getattr(g, "attachments", []):
         slot = attach.CATALOGUE[att_id][1]
         by_slot.setdefault(slot, []).append(att_id)
-        rules.append({f"a_{att_id}": f"q.cooldown_time_remaining('{attach.category(att_id)}') > 0"})
-    for slot, ids in by_slot.items():
+        idx = attach.slot_items(slot).index(att_id) + 1
+        on = f"(q.property('{NS}:a_{slot}') == {idx} ? 1.0 : 0.0)"
+        bones[f"a_{att_id}"] = {"scale": [on, on, on]}
+    for slot in by_slot:
         part = "def_mag" if slot == "magazine" else f"def_{slot}"
         if part in g.bones:
-            shown = " || ".join(f"q.cooldown_time_remaining('{attach.category(a)}') > 0" for a in ids)
-            rules.append({part: f"!({shown})"})
-    return rules
+            off = f"(q.property('{NS}:a_{slot}') > 0 ? 0.0 : 1.0)"
+            bones[part] = {"scale": [off, off, off]}
+    return {"loop": True, "bones": bones}
 
 
 def attachables():
-    """The 3D models drawn in the hand in place of the flat item icon, with the guns' animations."""
+    """The 3D models drawn in the hand in place of the flat item icon. Guns carry the first-person arms and the
+    TaCZ-style viewmodel: hip / aim / sprint stance, bob, and the actions driven by player properties."""
     built = H.build_all()
     hold_table = holds.compute()
-    gun_anims, gun_animate = gunanims.attachable_animations(NS, {k: built[k] for k in gunanims.TIMING})
+    guns = {k: built[k] for k in gunanims.TIMING}
+    gun_anims, gun_names = gunanims.attachable_animations(NS, guns)
     ANIMATIONS.update(gun_anims)
     ANIMATIONS.update(gunanims.player_animations(NS))
+    shared, stance_ctrl = viewmodel.shared_animations(NS)
+    ANIMATIONS.update(shared)
+    ANIMATION_CONTROLLERS.update(stance_ctrl)
+    ANIMATION_CONTROLLERS.update(gunanims.controllers(NS))
     for key, g in built.items():
-        save_model(g.model, "attachables", f"held/{key}")
+        save_model(g.model, "entity/held", f"held/{key}")  # the game reads models from models/entity
         animations = {"first": f"animation.{NS}.hold.{g.hold}.first_person",
                       "third": f"animation.{NS}.hold.{g.hold}.third_person"}
         animate = [{"first": "c.is_first_person"}, {"third": "!c.is_first_person"}]
-        for action, name, condition in gun_animate.get(key, []):
-            animations[action] = name
-            animate.append({action: condition})
-        controller = "controller.render.item_default"
-        if key in gunanims.TIMING:
-            # Each gun renders through a controller of its own that shows its fitted attachments.
-            controller = f"controller.render.{NS}.gun_{key}"
-            RENDER_CONTROLLERS[controller] = {
-                "geometry": "Geometry.default",
-                "materials": [{"*": "Material.default"}],
-                "textures": ["Texture.default"],
-                "part_visibility": visibility(g),
-            }
+        if key in guns:
+            ANIMATIONS.update(viewmodel.stance_animations(NS, key, g))
+            animations.update({
+                "hide_hands": f"animation.{NS}.vm.hide_hands", "bob": f"animation.{NS}.vm.bob",
+                "stance": f"controller.animation.{NS}.vm.stance", "ads": f"animation.{NS}.vm.{key}.ads",
+                "sprint": f"animation.{NS}.vm.{key}.sprint",
+                "actions": f"controller.animation.{NS}.gun.actions", "shots": f"controller.animation.{NS}.gun.fire",
+                **gun_names[key],
+            })
+            animate += [{"hide_hands": "!c.is_first_person"}, {"bob": "c.is_first_person"},
+                        {"stance": "c.is_first_person"}, "actions", "shots"]
+            scope = viewmodel.scope_animation(NS, g)
+            if scope:
+                ANIMATIONS[f"animation.{NS}.vm.{key}.scope"] = scope
+                animations["scope"] = f"animation.{NS}.vm.{key}.scope"
+                animate.append({"scope": "c.is_first_person"})
+            if getattr(g, "attachments", None):
+                name = f"animation.{NS}.gun.{key}.attachments"
+                ANIMATIONS[name] = attachment_animation(g)
+                animations["attachments"] = name
+                animate.append("attachments")
         write(RP / "attachables" / f"{key}.json", {
             "format_version": "1.10.0",
             "minecraft:attachable": {"description": {
@@ -206,7 +228,7 @@ def attachables():
                 "geometry": {"default": f"geometry.{NS}.held_{key}"},
                 "animations": animations,
                 "scripts": {"animate": animate},
-                "render_controllers": [controller],
+                "render_controllers": ["controller.render.item_default"],
             }},
         })
     for kind, (third, first) in hold_table.items():
@@ -227,6 +249,86 @@ def attachables():
     return built
 
 
+def ied_charge():
+    """A planted IED: hidden in rubble, it fires when an enemy of its planter's side comes near (explosives.js)."""
+    LANG.append(f"entity.{nid('ied_charge')}.name=IED")
+    write(BP / "entities" / "ied_charge.json", {
+        "format_version": "1.21.0",
+        "minecraft:entity": {
+            "description": {"identifier": nid("ied_charge"), "is_spawnable": False, "is_summonable": True, "is_experimental": False},
+            "components": {
+                "minecraft:type_family": {"family": ["frontline_ied", "inanimate"]},
+                "minecraft:health": {"value": 6, "max": 6},
+                "minecraft:collision_box": {"width": 0.6, "height": 0.25},
+                "minecraft:physics": {"has_gravity": True},
+                "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
+                "minecraft:knockback_resistance": {"value": 1.0},
+                "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": False}]},
+                "minecraft:persistent": {},
+            },
+        },
+    })
+    write(RP / "entity" / "ied_charge.entity.json", {
+        "format_version": "1.10.0",
+        "minecraft:client_entity": {"description": {
+            "identifier": nid("ied_charge"), "materials": {"default": "entity_alphatest"},
+            "textures": {"default": "textures/models/projectiles/ied_charge"},
+            "geometry": {"default": f"geometry.{NS}.projectile_ied_charge"},
+            "animations": {"scale": f"animation.{NS}.projectile.small"}, "scripts": {"animate": ["scale"]},
+            "render_controllers": [f"controller.render.{NS}.single"],
+        }},
+    })
+
+
+def c4_charge():
+    """A placed C4 charge: it sits where it was put until its owner's detonator fires it (explosives.js)."""
+    LANG.append(f"entity.{nid('c4_charge')}.name=C4 Charge")
+    write(BP / "entities" / "c4_charge.json", {
+        "format_version": "1.21.0",
+        "minecraft:entity": {
+            "description": {"identifier": nid("c4_charge"), "is_spawnable": False, "is_summonable": True, "is_experimental": False},
+            "components": {
+                "minecraft:type_family": {"family": ["frontline_c4", "inanimate"]},
+                "minecraft:health": {"value": 6, "max": 6},
+                "minecraft:collision_box": {"width": 0.4, "height": 0.25},
+                "minecraft:physics": {"has_gravity": True},
+                "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
+                "minecraft:knockback_resistance": {"value": 1.0},
+                "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": False}]},
+                "minecraft:persistent": {},
+            },
+        },
+    })
+    write(RP / "entity" / "c4_charge.entity.json", {
+        "format_version": "1.10.0",
+        "minecraft:client_entity": {"description": {
+            "identifier": nid("c4_charge"), "materials": {"default": "entity_alphatest"},
+            "textures": {"default": f"textures/models/projectiles/c4_charge"},
+            "geometry": {"default": f"geometry.{NS}.projectile_c4_charge"},
+            "animations": {"scale": f"animation.{NS}.projectile.small"}, "scripts": {"animate": ["scale"]},
+            "render_controllers": [f"controller.render.{NS}.single"],
+        }},
+    })
+
+
+def player_entity():
+    """The player, with the properties the guns' animations and attachments read (PROPS). This replaces the vanilla
+    player definition: the components are the game's own (tools/gen/vanilla/player.json, from Mojang's
+    bedrock-samples), with only the properties added."""
+    vanilla = json.loads((ROOT / "tools" / "gen" / "vanilla" / "player.json").read_text(encoding="utf-8"))
+    desc = vanilla["minecraft:entity"]["description"]
+    props = desc.setdefault("properties", {})
+    for name, top in PROPS.items():
+        props[f"{NS}:{name}"] = {"type": "int", "range": [0, top], "default": 0, "client_sync": True}
+    write(BP / "entities" / "player.json", vanilla)
+
+
+# The spent casing each cartridge leaves (the particle the scripts throw out of the port).
+CASING = {"ammo_9mm": "pistol", "ammo_45acp": "pistol", "ammo_50ae": "pistol", "ammo_57": "pistol",
+          "ammo_762x39": "steel", "ammo_545": "steel", "ammo_12g": "shell", "ammo_338": "big", "ammo_50bmg": "big",
+          "ammo_84mm": "none", "ammo_pg7v": "none"}
+
+
 def gun_data(built):
     """Writes everything the scripts need to know about the guns and attachments (gundata.js), and the attachment
     reference (docs/attachments.md)."""
@@ -240,19 +342,22 @@ def gun_data(built):
         st["sound"] = f"{NS}.{st['sound']}"
         guns[nid(k)] = {"key": k, "name": names[k], "caliber": CALIBER[GUN_STATS[k]["ammo"]], **st,
                         "timing": gunanims.TIMING[k],
+                        "cues": {act: [list(c) for c in cues] for act, cues in gunanims.CUES.get(k, {}).items()},
+                        "casing": CASING.get(GUN_STATS[k]["ammo"], "brass"),
                         "slots": [s for s in attach.SLOT_ORDER if s in built[k].mounts or
                                   (s == "magazine" and built[k].mag_profile is not None)],
                         "mounts": {slot: m for slot, m in built[k].mounts.items()}}
     atts = {nid(a): {"key": a, "name": v[0], "slot": v[1], "guns": [nid(x) for x in v[2]], "mods": v[3],
-                     "category": attach.category(a)}
+                     "index": attach.slot_items(v[1]).index(a) + 1}
             for a, v in attach.CATALOGUE.items()}
     skin_index = {skin: i for i, skin in enumerate(all_skins())}
     soldiers = {nid(name): {"gun": nid(spec["gun"]), "skins": [skin_index[k] for k in spec["skins"]]}
                 for name, spec in SOLDIERS.items()}
-    data = {"guns": guns, "attachments": atts, "slots": attach.SLOT_ORDER, "soldiers": soldiers}
+    data = {"guns": guns, "attachments": atts, "slots": attach.SLOT_ORDER, "soldiers": soldiers,
+            "actions": gunanims.ACTIONS, "shotStates": gunanims.SHOT_STATES}
     js = ("// Generated by tools/gen/content.py from defs.py, attach.py, guns*.py and gunanims.py - do not edit.\n"
           "// guns: stats, animation timings (the cooldown lengths the 3D models listen for), slots and mounts.\n"
-          "// attachments: name, slot, the guns each fits, its effects and the cooldown category that shows it.\n"
+          "// attachments: name, slot, the guns each fits, its effects and its index in its slot (the player property).\n"
           "// soldiers: the gun each soldier type carries and the corpse skin of each of its uniforms.\n"
           f"export const GUN_DATA = {json.dumps(data, indent=2)};\n")
     (BP / "scripts" / "gundata.js").write_text(js, encoding="utf-8")
@@ -272,12 +377,11 @@ def gun_data(built):
     lines += ["", "## How a fitted attachment shows on the gun", "",
               "- Every attachment is modelled onto every gun it fits, in a bone `a_<id>` under the gun's `att_<slot>` "
               "bone (under `mag` for magazines), placed from the gun's mount.",
-              "- Each attachment item has a cooldown category `frontline_att_<id>`. While a gun with attachments is "
-              "in hand, the scripts keep the categories of its fitted attachments running.",
-              "- The gun's render controller (`controller.render.frontline.gun_<gun>`) shows `a_<id>` while "
-              "`q.cooldown_time_remaining('frontline_att_<id>') > 0`, and hides the factory part `def_<slot>` while "
-              "any attachment of that slot shows.",
-              "- Cooldowns are the holder's own, so the attachments are drawn for the player holding the gun.", "",
+              "- The scripts set a player property per slot, `frontline:a_<slot>`, to the fitted attachment's index in "
+              "its slot (0 = none) for the gun in hand. Player properties reach every client, so everyone sees them.",
+              "- The gun's looping animation `animation.frontline.gun.<gun>.attachments` scales `a_<id>` to full size "
+              "while its slot property holds its index, and the factory part `def_<slot>` to nothing while the slot "
+              "holds anything.", "",
               "## Mounts per gun", "",
               "Positions are in the gun's own frame and units (quarter pixels): `f` forward along the barrel, `u` up, "
               "`s` to the gun's left; `length` is the usable rail length.", ""]
@@ -358,6 +462,11 @@ def soldier(name, spec):
     }
     for i in range(len(skins)):
         groups[f"{NS}:skin_{i}"] = {"minecraft:variant": {"value": i}}
+    # Badly hurt, a soldier falls back from the enemy for a while (the script starts and ends it).
+    groups[f"{NS}:retreating"] = {"minecraft:behavior.avoid_mob_type": {
+        "priority": 1, "remove_target": False, "ignore_visibility": True, "entity_types": [
+            {"filters": team_test(enemy), "max_dist": 18, "walk_speed_multiplier": 1.15, "sprint_speed_multiplier": 1.4,
+             "sprint_distance": 8}]}}
     comps = {
         "minecraft:type_family": {"family": ["frontline_soldier", team, f"{NS}_{team}", "human", "mob"]},
         "minecraft:health": {"value": spec["hp"], "max": spec["hp"]},
@@ -393,8 +502,16 @@ def soldier(name, spec):
         "minecraft:behavior.nearest_attackable_target": {
             "priority": 2, "must_see": True, "must_see_forget_duration": 4.0, "reselect_targets": True,
             "scan_interval": 10, "within_radius": 56.0,
+            # Stealth: enemy soldiers are fair game; a player only once this side has spotted him (the script
+            # tags him fl_seen_<side> while the side knows where he is).
             "entity_types": [
-                {"filters": team_test(enemy), "max_dist": 56},
+                {"filters": {"all_of": [team_test(enemy),
+                                        {"test": "is_family", "subject": "other", "operator": "!=", "value": "player"}]},
+                 "max_dist": 56},
+                {"filters": {"all_of": [team_test(enemy),
+                                        {"test": "is_family", "subject": "other", "value": "player"},
+                                        {"test": "has_tag", "subject": "other", "value": f"fl_seen_{team}"}]},
+                 "max_dist": 56},
                 {"filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "monster"}]}, "max_dist": 20},
             ],
         },
@@ -429,6 +546,8 @@ def soldier(name, spec):
             "events": {
                 "minecraft:entity_spawned": {"sequence": spawned},
                 f"{NS}:make_persistent": {"remove": {"component_groups": [f"{NS}:despawnable"]}},
+                f"{NS}:retreat": {"add": {"component_groups": [f"{NS}:retreating"]}},
+                f"{NS}:regroup": {"remove": {"component_groups": [f"{NS}:retreating"]}},
             },
         },
     })
@@ -560,7 +679,6 @@ def corpse():
     # Near the end of its time the body sinks into the ground before it is gone.
     ANIMATIONS[f"animation.{NS}.corpse.sink"] = {"loop": True, "bones": {
         "root": {"position": [0, "math.max(0.0, q.life_time - 10.5) * -10.0", 0]}}}
-    SOUND_ENTITIES[nid("corpse")] = {"volume": 0.0, "events": {}}
 
 
 def soldier_animations():
@@ -590,12 +708,12 @@ def projectiles(models):
         if damage:
             on_hit["impact_damage"] = {"damage": damage, "knockback": False, "semi_random_diff_damage": False,
                                        "destroy_on_hit": True}
-        if name in ("frag_grenade", "smoke_grenade"):
+        if name in ("frag_grenade", "smoke_grenade", "flashbang"):
             on_hit = {"stick_in_ground": {"shake_time": 0.0}}
         proj = {"on_hit": on_hit, "power": power or 0.8, "gravity": gravity, "inertia": 1.0, "liquid_inertia": 0.6,
                 "anchor": 1, "offset": [0, -0.1, 0], "uncertainty_base": 5.0 if name == "bullet" else 2.0,
                 "uncertainty_multiplier": 0.0, "reflect_on_hurt": False}
-        lifetime = 6 if name in ("frag_grenade", "smoke_grenade") else 4
+        lifetime = 6 if name in ("frag_grenade", "smoke_grenade", "flashbang") else 4
         write(BP / "entities" / f"{name}.json", {
             "format_version": "1.21.0",
             "minecraft:entity": {
@@ -629,8 +747,7 @@ def projectiles(models):
                 "materials": {"default": "entity_emissive_alpha" if name in ("bullet", "sniper_bullet") else "entity_alphatest"},
                 "textures": {"default": f"textures/models/projectiles/{name}"},
                 "geometry": {"default": f"geometry.{NS}.projectile_{name}"},
-                "animations": anims,
-                "scripts": {"animate": animate} if animate else {},
+                **({"animations": anims, "scripts": {"animate": animate}} if animate else {}),
                 "render_controllers": [f"controller.render.{NS}.single"],
             }},
         })
@@ -641,32 +758,126 @@ def projectiles(models):
 
 # ====================================================================== vehicles
 
+# Each vehicle type has a model per side (the APC one model in two paints); tools/gen/veh_*.py build them and give
+# their seats, gun pivots and exhausts (model units: x left, y up, front at -z).
+VARIANT_BUILDERS = {
+    ("jeep", "nato"): ("veh_light", "build_humvee", (), "humvee"),
+    ("jeep", "redfang"): ("veh_light", "build_technical", (), "technical"),
+    ("tank", "nato"): ("veh_tanks", "build_tank_nato", (), "tank_nato"),
+    ("tank", "redfang"): ("veh_tanks", "build_tank_redfang", (), "tank_redfang"),
+    ("apc", "nato"): ("veh_apc", "build_apc", ("nato",), "apc"),
+    ("apc", "redfang"): ("veh_apc", "build_apc", ("redfang",), "apc"),
+}
+SIDES = ("nato", "redfang")
+# How far below the seat cushion a rider's position is put so he sits on it (blocks).
+SEAT_DROP = 0.4
+
+
+def vehicle_variants():
+    """(kind, side) -> (model, spec), each model packed."""
+    import importlib
+    out = {}
+    for (kind, side), (mod, fn, args, key) in VARIANT_BUILDERS.items():
+        m = importlib.import_module(mod)
+        model = getattr(m, fn)(*args)
+        model.pack()
+        spec = dict(m.SPECS[key])
+        if kind == "apc":  # the passengers' benches face outward: seats 2 and 4 to the left, 3 and 5 to the right
+            spec["facing"] = {2: -90, 4: -90, 3: 90, 5: 90}
+        out[(kind, side)] = (model, spec)
+    return out
+
+
+def to_entity(p):
+    """A point in model units to the entity's own frame in blocks (x left, y up, z forward)."""
+    return [round(p[0] / 16, 4), round(p[1] / 16, 4), round(-p[2] / 16, 4)]
+
+
+def burnt(img, seed):
+    """A vehicle's texture as a burnt-out wreck: soot black, scorched metal, rust."""
+    a = np.asarray(img).astype(np.float32)
+    rgb = a[..., :3]
+    grey = rgb.mean(axis=2, keepdims=True)
+    rng = np.random.default_rng(seed)
+    noise = rng.random(a.shape[:2])[..., None]
+    soot = grey * 0.22 + rgb * 0.06 + noise * 18
+    rust = np.array([96, 52, 30], np.float32) * (0.6 + 0.4 * noise)
+    out = np.where(noise > 0.86, rust, soot)
+    out = np.round(out / 6) * 6  # fewer shades: the texture compresses far better
+    out[a[..., 3] == 0] = 0
+    a[..., :3] = np.clip(out, 0, 255)
+    return Image.fromarray(a.astype(np.uint8), "RGBA")
+
+
+def vehicle_data(variants):
+    """What the scripts need to know of each vehicle's model: seats, the gun's pivots and muzzle, exhausts, size."""
+    data = {}
+    for (kind, side), (model, spec) in variants.items():
+        d = {"seats": [to_entity(p) for p in spec["seats"]],
+             "exhaust": [to_entity(p) for p in (spec["exhaust"] if isinstance(spec["exhaust"][0], (list, tuple)) else [spec["exhaust"]])],
+             "length": round(spec["length"] / 16, 3), "width": round(spec["width"] / 16, 3), "height": round(spec["height"] / 16, 3)}
+        if "turret_pivot" in spec:
+            d["turret"] = {"pivot": to_entity(spec["turret_pivot"]), "barrel": to_entity(spec["barrel_pivot"]),
+                           "muzzle": to_entity(spec["muzzle"]), "coax": to_entity(spec.get("coax_muzzle", spec["muzzle"]))}
+        else:
+            d["gun"] = {"pivot": to_entity(spec["gun_yaw_pivot"]), "barrel": to_entity(spec["gun_pitch_pivot"]),
+                        "muzzle": to_entity(spec["muzzle"])}
+        data.setdefault(kind, {})[side] = d
+    js = ("// Generated by tools/gen/content.py from the vehicle models (tools/gen/veh_*.py) - do not edit.\n"
+          "// Per vehicle and side, in the vehicle's own frame in blocks (x left, y up, z forward): the seats, the turret's\n"
+          "// or mount's pivot, the gun's trunnion and muzzle (and the coaxial gun's), the exhausts and the hull's size.\n"
+          f"export const VEHICLE_MODELS = {json.dumps(data)};\n")
+    (BP / "scripts" / "vehicledata.js").write_text(js, encoding="utf-8")
+
+
+def seat_list(spec):
+    seats = []
+    for i, p in enumerate(spec["seats"]):
+        seat = {"position": [round(p[0] / 16, 3), round(p[1] / 16 - SEAT_DROP, 3), round(-p[2] / 16, 3)]}
+        facing = spec.get("facing", {}).get(i)
+        if facing is not None:
+            seat["rotate_rider_by"] = facing
+        seats.append(seat)
+    return seats
+
+
+def rideable(spec, seats):
+    return {"seat_count": seats, "family_types": ["player"], "interact_text": "action.interact.ride.horse",
+            "pull_in_entities": False, "crouching_skip_interact": True, "seats": seat_list(spec)}
+
+
 def vehicles():
-    for name, spec in VEHICLES.items():
-        LANG.append(f"entity.{nid(name)}.name={spec['name']}")
-        LANG.append(f"item.spawn_egg.entity.{nid(name)}.name=Spawn {spec['name']}")
-        build = M.build_jeep if name == "jeep" else M.build_tank
-        nato, red = build("nato"), build("redfang")
-        nato.pack()
-        red.pack()
-        assert same_layout(nato, red), name
-        save_model(nato, "entity", f"vehicles/{name}_nato")
-        path = RP / "textures" / "models" / "vehicles" / f"{name}_redfang.png"
-        red.hd().save(path)
-        tank = name == "tank"
-        seats = ([{"position": [0.0, 1.25, -0.1]}, {"position": [-0.5, 1.05, 0.95]}] if tank else
-                 [{"position": [0.34, 0.5, 0.36]}, {"position": [-0.34, 0.5, 0.36]},
-                  {"position": [0.36, 0.55, -0.72]}, {"position": [-0.36, 0.55, -0.72]}])
+    variants = vehicle_variants()
+    vehicle_data(variants)
+    geos = {}  # kind -> side -> geometry id
+    for (kind, side), (model, spec) in variants.items():
+        LANG.append(f"entity.{nid(kind)}.name={VEHICLES[kind]['name']}")
+        if model.name not in [g for k in geos.values() for g in k.values()] or kind != "apc":
+            save_model(model, "entity")
+        path = RP / "textures" / "models" / "vehicles" / f"{kind}_{side}.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        model.hd().save(path)
+        # wrecks are soot and rust: half the resolution is plenty (the game maps UVs proportionally)
+        hd = model.hd()
+        burnt(hd.resize((hd.width // 2, hd.height // 2), Image.BOX), zlib.crc32(f"{kind}{side}".encode())).save(
+            RP / "textures" / "models" / "vehicles" / f"wreck_{kind}_{side}.png")
+        geos.setdefault(kind, {})[side] = f"geometry.{NS}.{model.name}"
+    if variants[("apc", "nato")][0].geometry() != variants[("apc", "redfang")][0].geometry():
+        raise AssertionError("the APC's two paints must share one geometry")
+
+    for kind, spec in VEHICLES.items():
+        LANG.append(f"item.spawn_egg.entity.{nid(kind)}.name=Spawn {spec['name']}")
+        nato_spec = variants[(kind, "nato")][1]
+        red_spec = variants[(kind, "redfang")][1]
+        width = spec["collision"][0]
         comps = {
-            "minecraft:type_family": {"family": ["frontline_vehicle", name, "inanimate"]},
+            "minecraft:type_family": {"family": ["frontline_vehicle", kind, "inanimate"]},
             "minecraft:health": {"value": spec["hp"], "max": spec["hp"]},
-            "minecraft:collision_box": {"width": 2.6 if tank else 1.9, "height": 1.7 if tank else 1.5},
+            "minecraft:collision_box": {"width": width, "height": spec["collision"][1]},
             "minecraft:movement": {"value": spec["speed"]},
             "minecraft:movement.basic": {},
             "minecraft:input_ground_controlled": {},
-            "minecraft:rideable": {"seat_count": spec["seats"], "family_types": ["player"],
-                                   "interact_text": "action.interact.ride.horse", "pull_in_entities": False,
-                                   "crouching_skip_interact": True, "seats": seats},
+            "minecraft:rideable": rideable(nato_spec, spec["seats"]),
             "minecraft:variable_max_auto_step": {"base_value": 1.0625, "controlled_value": 1.0625,
                                                  "jump_prevented_value": 1.0625},
             "minecraft:physics": {},
@@ -675,71 +886,150 @@ def vehicles():
             "minecraft:persistent": {},
             "minecraft:nameable": {},
             "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_water": True},
+            # small arms barely scratch armour; rockets, cannon and heavy machine guns do the work
             "minecraft:damage_sensor": {"triggers": [
                 {"cause": "fall", "deals_damage": False},
                 {"cause": "suffocation", "deals_damage": False},
-                {"cause": "projectile", "damage_multiplier": 0.04 if tank else 0.15},
-                {"cause": "entity_attack", "damage_multiplier": 0.05 if tank else 0.2},
-                {"cause": "fire", "damage_multiplier": 0.1 if tank else 0.5},
-                {"cause": "fire_tick", "damage_multiplier": 0.1 if tank else 0.5},
+                {"cause": "projectile", "damage_multiplier": spec["resist"][0]},
+                {"cause": "entity_attack", "damage_multiplier": spec["resist"][1]},
+                {"cause": "fire", "damage_multiplier": spec["resist"][2]},
+                {"cause": "fire_tick", "damage_multiplier": spec["resist"][2]},
             ]},
             "minecraft:is_hidden_when_invisible": {},
         }
-        if tank:
+        if kind == "tank":
             comps["minecraft:fire_immune"] = {}
-        description = {"identifier": nid(name), "is_spawnable": True, "is_summonable": True, "is_experimental": False,
-                       "properties": {f"{NS}:team": {"type": "int", "range": [0, 1], "default": 0, "client_sync": True}}}
-        if tank:
-            description["properties"][f"{NS}:turret"] = {"type": "float", "range": [-180.0, 180.0], "default": 0.0,
-                                                         "client_sync": True}
-            description["properties"][f"{NS}:pitch"] = {"type": "float", "range": [-25.0, 25.0], "default": 0.0,
-                                                        "client_sync": True}
-        write(BP / "entities" / f"{name}.json", {
+        yaw_prop, pitch_prop = ("mg_yaw", "mg_pitch") if kind == "jeep" else ("turret", "pitch")
+        description = {"identifier": nid(kind), "is_spawnable": True, "is_summonable": True, "is_experimental": False,
+                       "properties": {
+                           f"{NS}:team": {"type": "int", "range": [0, 1], "default": 0, "client_sync": True},
+                           f"{NS}:{yaw_prop}": {"type": "float", "range": [-180.0, 180.0], "default": 0.0, "client_sync": True},
+                           f"{NS}:{pitch_prop}": {"type": "float", "range": [-45.0, 30.0], "default": 0.0, "client_sync": True}}}
+        # each side's model seats its crew in its own places
+        groups = {f"{NS}:seats_nato": {"minecraft:rideable": rideable(nato_spec, spec["seats"])},
+                  f"{NS}:seats_redfang": {"minecraft:rideable": rideable(red_spec, spec["seats"])}}
+        # An AI crew drives on the nearest flag its side does not hold (the script works the guns).
+        for side in SIDES:
+            groups[f"{NS}:ai_crew_{side}"] = {
+                "minecraft:navigation.walk": {"can_path_over_water": False, "avoid_water": True, "can_walk": True,
+                                              "can_pass_doors": False, "can_open_doors": False, "avoid_damage_blocks": True},
+                "minecraft:behavior.move_to_block": {
+                    "priority": 3, "tick_interval": 40, "search_range": 64, "search_height": 10, "goal_radius": 7,
+                    "stay_duration": 200, "speed_multiplier": 0.9, "start_chance": 1.0, "target_selection_method": "nearest",
+                    "target_blocks": [nid("flag_neutral"), nid(f"flag_{other(side)}")]},
+            }
+        write(BP / "entities" / f"{kind}.json", {
             "format_version": "1.21.0",
-            "minecraft:entity": {"description": description, "component_groups": {}, "components": comps,
+            "minecraft:entity": {"description": description, "component_groups": groups, "components": comps,
                                  "events": {
-                                     f"{NS}:paint_nato": {"set_property": {f"{NS}:team": 0}},
-                                     f"{NS}:paint_redfang": {"set_property": {f"{NS}:team": 1}},
+                                     f"{NS}:paint_nato": {"set_property": {f"{NS}:team": 0},
+                                                          "remove": {"component_groups": [f"{NS}:seats_redfang"]},
+                                                          "add": {"component_groups": [f"{NS}:seats_nato"]}},
+                                     f"{NS}:paint_redfang": {"set_property": {f"{NS}:team": 1},
+                                                             "remove": {"component_groups": [f"{NS}:seats_nato"]},
+                                                             "add": {"component_groups": [f"{NS}:seats_redfang"]}},
+                                     **{f"{NS}:ai_crew_{side}": {"add": {"component_groups": [f"{NS}:ai_crew_{side}"]}}
+                                        for side in SIDES},
+                                     f"{NS}:ai_crew_off": {"remove": {"component_groups": [f"{NS}:ai_crew_{side}" for side in SIDES]}},
                                  }},
         })
-        anims = {"wheels": f"animation.{NS}.{name}.wheels"} if not tank else {"turret": f"animation.{NS}.tank.turret"}
-        write(RP / "entity" / f"{name}.entity.json", {
+        anims = {"wheels": f"animation.{NS}.{kind}.wheels", "gun": f"animation.{NS}.{kind}.gun"}
+        write(RP / "entity" / f"{kind}.entity.json", {
             "format_version": "1.10.0",
             "minecraft:client_entity": {"description": {
-                "identifier": nid(name),
+                "identifier": nid(kind),
                 "materials": {"default": "entity_alphatest"},
-                "textures": {"nato": f"textures/models/vehicles/{name}_nato",
-                             "redfang": f"textures/models/vehicles/{name}_redfang"},
-                "geometry": {"default": f"geometry.{NS}.vehicle_{name}"},
+                "textures": {side: f"textures/models/vehicles/{kind}_{side}" for side in SIDES},
+                "geometry": {side: geos[kind][side] for side in SIDES},
                 "animations": anims,
                 "scripts": {"animate": list(anims)},
-                "render_controllers": [f"controller.render.{NS}.{name}"],
+                "render_controllers": [f"controller.render.{NS}.vehicle"],
                 "spawn_egg": {"base_color": spec["egg"][0], "overlay_color": spec["egg"][1]},
             }},
         })
-        controller = {
-            "arrays": {"textures": {"Array.paint": ["Texture.nato", "Texture.redfang"]}},
-            "geometry": "Geometry.default",
-            "materials": [{"*": "Material.default"}],
-            "textures": [f"Array.paint[query.property('{NS}:team')]"],
-        }
-        if not tank:
-            controller["part_visibility"] = [{"*": True},
-                                             {"mounted_gun": f"query.property('{NS}:team') == 1"},
-                                             {"antenna": f"query.property('{NS}:team') == 0"}]
-        RENDER_CONTROLLERS[f"controller.render.{NS}.{name}"] = controller
-        SOUND_ENTITIES[nid(name)] = {"volume": 1.0, "pitch": [0.9, 1.0],
+        SOUND_ENTITIES[nid(kind)] = {"volume": 1.0, "pitch": [0.9, 1.0],
                                      "events": {"hurt": "random.anvil_land", "death": "random.explode",
                                                 "step": {"sound": f"{NS}.engine", "volume": 0.5, "pitch": 1.0}}}
-    spin = "query.modified_distance_moved * 150.0"
-    ANIMATIONS[f"animation.{NS}.jeep.wheels"] = {"loop": True, "bones": {
-        **{w: {"rotation": [spin, 0, 0]} for w in ("wheel_rl", "wheel_rr")},
-        **{w: {"rotation": [spin, "math.clamp(query.target_y_rotation, -30, 30) * 0.5", 0]} for w in ("wheel_fl", "wheel_fr")},
-    }}
-    ANIMATIONS[f"animation.{NS}.tank.turret"] = {"loop": True, "bones": {
-        "turret": {"rotation": [0, f"query.property('{NS}:turret')", 0]},
-        "barrel": {"rotation": [f"query.property('{NS}:pitch')", 0, 0]},
-    }}
+        # wheels and road wheels turn with the distance driven (degrees a block for each radius), the front ones steer
+        bones = sorted({bn.name for side in SIDES for bn in variants[(kind, side)][0].bones})
+        radius = variants[(kind, "nato")][1]["wheel_radius"] / 16
+        spin = f"query.modified_distance_moved * {round(360 / (2 * math.pi * radius), 1)}"
+        steer = "math.clamp(query.target_y_rotation, -30, 30) * 0.5"
+        steering = {"wheel_fl", "wheel_fr", "wheel_l0", "wheel_r0", "wheel_l1", "wheel_r1"}
+        wheel_bones = {}
+        for b in bones:
+            if b.startswith("wheel_") or b.startswith("rw_"):
+                wheel_bones[b] = {"rotation": [spin, steer if b in steering else 0, 0]}
+        ANIMATIONS[f"animation.{NS}.{kind}.wheels"] = {"loop": True, "bones": wheel_bones}
+        yaw_bone, pitch_bone = ("gun_yaw", "gun_pitch") if kind == "jeep" else ("turret", "barrel")
+        ANIMATIONS[f"animation.{NS}.{kind}.gun"] = {"loop": True, "bones": {
+            yaw_bone: {"rotation": [0, f"query.property('{NS}:{yaw_prop}')", 0]},
+            pitch_bone: {"rotation": [f"query.property('{NS}:{pitch_prop}')", 0, 0]},
+        }}
+    RENDER_CONTROLLERS[f"controller.render.{NS}.vehicle"] = {
+        "arrays": {"textures": {"Array.paint": ["Texture.nato", "Texture.redfang"]},
+                   "geometries": {"Array.model": ["Geometry.nato", "Geometry.redfang"]}},
+        "geometry": f"Array.model[query.property('{NS}:team')]",
+        "materials": [{"*": "Material.default"}],
+        "textures": [f"Array.paint[query.property('{NS}:team')]"],
+    }
+    wreck(geos)
+
+
+# The wreck kinds, in the order of the frontline:kind property (vehicles.js WRECK).
+WRECKS = [("jeep", "nato"), ("jeep", "redfang"), ("tank", "nato"), ("tank", "redfang"), ("apc", "nato"), ("apc", "redfang")]
+
+
+def wreck(geos):
+    """A destroyed vehicle's burnt-out hull: cover to hide behind, gone after a few minutes."""
+    LANG.append(f"entity.{nid('wreck')}.name=Wreck")
+    write(BP / "entities" / "wreck.json", {
+        "format_version": "1.21.0",
+        "minecraft:entity": {
+            "description": {"identifier": nid("wreck"), "is_spawnable": False, "is_summonable": True, "is_experimental": False,
+                            "properties": {
+                                f"{NS}:kind": {"type": "int", "range": [0, len(WRECKS) - 1], "default": 0, "client_sync": True},
+                                f"{NS}:turret": {"type": "float", "range": [-180.0, 180.0], "default": 0.0, "client_sync": True},
+                                f"{NS}:pitch": {"type": "float", "range": [-45.0, 30.0], "default": 0.0, "client_sync": True}}},
+            "component_groups": {f"{NS}:gone": {"minecraft:instant_despawn": {}}},
+            "components": {
+                "minecraft:type_family": {"family": ["frontline_wreck", "inanimate"]},
+                "minecraft:health": {"value": 1000, "max": 1000},
+                "minecraft:collision_box": {"width": 2.2, "height": 1.5},
+                "minecraft:physics": {},
+                "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
+                "minecraft:knockback_resistance": {"value": 1.0},
+                "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": False}]},
+                "minecraft:fire_immune": {},
+                "minecraft:timer": {"looping": False, "time": 360, "time_down_event": {"event": f"{NS}:despawn"}},
+            },
+            "events": {f"{NS}:despawn": {"add": {"component_groups": [f"{NS}:gone"]}}},
+        },
+    })
+    keys = [f"{k}_{s}" for k, s in WRECKS]
+    write(RP / "entity" / "wreck.entity.json", {
+        "format_version": "1.10.0",
+        "minecraft:client_entity": {"description": {
+            "identifier": nid("wreck"),
+            "materials": {"default": "entity_alphatest"},
+            "textures": {k: f"textures/models/vehicles/wreck_{k}" for k in keys},
+            "geometry": {f"{k}_{s}": geos[k][s] for k, s in WRECKS},
+            "animations": {"pose": f"animation.{NS}.wreck.pose"},
+            "scripts": {"animate": ["pose"]},
+            "render_controllers": [f"controller.render.{NS}.wreck"],
+        }},
+    })
+    ANIMATIONS[f"animation.{NS}.wreck.pose"] = {"loop": True, "bones": {
+        b: {"rotation": rot} for b, rot in (
+            ("turret", [0, f"query.property('{NS}:turret')", 0]), ("gun_yaw", [0, f"query.property('{NS}:turret')", 0]),
+            ("barrel", [f"query.property('{NS}:pitch')", 0, 0]), ("gun_pitch", [f"query.property('{NS}:pitch')", 0, 0]))}}
+    RENDER_CONTROLLERS[f"controller.render.{NS}.wreck"] = {
+        "arrays": {"textures": {"Array.burnt": [f"Texture.{k}" for k in keys]},
+                   "geometries": {"Array.hull": [f"Geometry.{k}" for k in keys]}},
+        "geometry": f"Array.hull[query.property('{NS}:kind')]",
+        "materials": [{"*": "Material.default"}],
+        "textures": [f"Array.burnt[query.property('{NS}:kind')]"],
+    }
 
 
 # ====================================================================== the capture flag
@@ -880,23 +1170,29 @@ def recipes():
     shaped("m1911", ["II", " W"], {"I": I, "W": W}, "m1911")
     shaped("mp5", ["III", " PI"], {"I": I, "P": P}, "mp5")
     shaped("ump45", ["III", "PPI"], {"I": I, "P": P}, "ump45")
-    shaped("m4a1", ["IIII", " PI ", "  C "], {"I": I, "P": P, "C": C}, "m4a1")
-    shaped("ak47", ["IIII", "WPI ", "  C "], {"I": I, "P": P, "C": C, "W": W}, "ak47")
-    shaped("m249", ["IIII", "BPI ", "B C "], {"I": I, "P": P, "C": C, "B": B}, "m249")
+    shaped("m4a1", ["III", "CPI", " C "], {"I": I, "P": P, "C": C}, "m4a1")
+    shaped("ak47", ["III", "WPI", " C "], {"I": I, "P": P, "C": C, "W": W}, "ak47")
+    shaped("m249", ["III", "BPI", "BC "], {"I": I, "P": P, "C": C, "B": B}, "m249")
     shaped("rem870", ["III", "WPI"], {"I": I, "P": P, "W": W}, "rem870")
-    shaped("awm", ["GIII", " PI ", " P  "], {"I": I, "P": P, "G": "minecraft:spyglass"}, "awm")
-    shaped("svd", ["GIII", " PI ", " W  "], {"I": I, "P": P, "G": "minecraft:spyglass", "W": W}, "svd")
+    shaped("awm", ["GII", "IPI", " P "], {"I": I, "P": P, "G": "minecraft:spyglass"}, "awm")
+    shaped("svd", ["GII", "IPI", " W "], {"I": I, "P": P, "G": "minecraft:spyglass", "W": W}, "svd")
     shaped("carl_gustaf", ["III", "TPT", "CCC"], {"I": I, "P": P, "T": "minecraft:tnt", "C": C}, "carl_gustaf")
     shaped("rpg7", ["III", "TPT", "WWW"], {"I": I, "P": P, "T": "minecraft:tnt", "W": W}, "rpg7")
     shaped("deagle", ["IIC", " P"], {"I": I, "P": P, "C": C}, "deagle")
     shaped("p90", ["PPP", "IPI"], {"I": I, "P": P}, "p90")
-    shaped("scar_h", ["IIII", "CPI ", "  C "], {"I": I, "P": P, "C": C}, "scar_h")
-    shaped("barrett", ["GIII", "BPI ", " P  "], {"I": I, "P": P, "B": B, "G": "minecraft:spyglass"}, "barrett")
-    shaped("pkm", ["IIII", "BPI ", "W C "], {"I": I, "P": P, "C": C, "B": B, "W": W}, "pkm")
+    shaped("scar_h", ["III", "CPC", " C "], {"I": I, "P": P, "C": C}, "scar_h")
+    shaped("barrett", ["GII", "BPB", " P "], {"I": I, "P": P, "B": B, "G": "minecraft:spyglass"}, "barrett")
+    shaped("pkm", ["III", "BPI", "WC "], {"I": I, "P": P, "C": C, "B": B, "W": W}, "pkm")
     shapeless("ammo_50ae", [G, G, C, N, N], "ammo_50ae", 7)
     shapeless("ammo_57", [G, C, C, N], "ammo_57", 50)
     shapeless("ammo_762x51", [G, G, C, C, I], "ammo_762x51", 20)
     shapeless("ammo_50bmg", [G, G, G, C, C, I], "ammo_50bmg", 5)
+    shaped("ak74", ["III", "CPW", " C "], {"I": I, "P": P, "C": C, "W": W}, "ak74")
+    shaped("hk416", ["III", "IPC", " C "], {"I": I, "P": P, "C": C}, "hk416")
+    shaped("vector", ["III", "PPC"], {"I": I, "P": P, "C": C}, "vector")
+    shaped("m24", ["GII", "IPI", " C "], {"I": I, "P": P, "C": C, "G": "minecraft:spyglass"}, "m24")
+    shaped("saiga12", ["III", "WPW"], {"I": I, "P": P, "W": W}, "saiga12")
+    shapeless("ammo_545", [G, G, N, N], "ammo_545", 30)
     shapeless("ammo_9mm", [G, C, N], "ammo_9mm", 17)
     shapeless("ammo_45acp", [G, C, N, N], "ammo_45acp", 14)
     shapeless("ammo_556", [G, G, C, N], "ammo_556", 30)
@@ -911,6 +1207,11 @@ def recipes():
         shaped(att_id, pattern, key, att_id, count)
     shaped("frag_grenade", [" N ", "NGN", " N "], {"N": I, "G": G}, "frag_grenade", 2)
     shaped("smoke_grenade", [" N ", "NCN", " N "], {"N": I, "C": "minecraft:coal"}, "smoke_grenade", 2)
+    shaped("flashbang", [" N ", "NGN", " S "], {"N": I, "G": G, "S": "minecraft:glowstone_dust"}, "flashbang", 2)
+    shapeless("c4", ["minecraft:tnt", "minecraft:slime_ball", "minecraft:paper"], "c4", 2)
+    shaped("detonator", [" R ", "ICI"], {"R": R, "I": I, "C": C}, "detonator")
+    shapeless("molotov", ["minecraft:glass_bottle", "minecraft:string", "minecraft:coal"], "molotov", 2)
+    shapeless("ied", ["minecraft:tnt", "minecraft:gravel", "minecraft:redstone"], "ied", 2)
     shaped("combat_knife", ["I", "S"], {"I": I, "S": "minecraft:stick"}, "combat_knife")
     shapeless("medkit", ["minecraft:paper", "minecraft:string", "minecraft:glistering_melon_slice", "minecraft:red_dye"], "medkit", 2)
     shapeless("ammo_box", ["minecraft:chest", G, I], "ammo_box", 2)
@@ -926,12 +1227,14 @@ def recipes():
                                               "O": "minecraft:coal_block"}, "jeep_kit")
     shaped("tank_kit", ["BTB", "BRB", "OOO"], {"B": "minecraft:iron_block", "T": "minecraft:tnt",
                                               "R": "minecraft:redstone_block", "O": "minecraft:obsidian"}, "tank_kit")
+    shaped("apc_kit", ["BRB", "BCB", "OOO"], {"B": "minecraft:iron_block", "R": "minecraft:redstone_block",
+                                              "C": "minecraft:chest", "O": "minecraft:coal_block"}, "apc_kit")
 
 
-def particle(name, comps, material="particles_alpha"):
+def particle(name, comps, material="particles_alpha", texture="textures/particle/particles"):
     write(RP / "particles" / f"{name}.json", {"format_version": "1.10.0", "particle_effect": {
         "description": {"identifier": nid(name),
-                        "basic_render_parameters": {"material": material, "texture": "textures/particle/particles"}},
+                        "basic_render_parameters": {"material": material, "texture": texture}},
         "components": comps}})
 
 
@@ -994,6 +1297,35 @@ def particles():
                       **dot(0.35, [1.0, 0.2, 0.15, 1.0])}, "particles_add")
     particle("capture_nato", burst(14, 1.5, 1.0, -2, 0.12, [0.3, 0.55, 1.0, 1.0], radius=1.0), "particles_add")
     particle("capture_redfang", burst(14, 1.5, 1.0, -2, 0.12, [1.0, 0.3, 0.25, 1.0], radius=1.0), "particles_add")
+    particle("flash", {"minecraft:emitter_rate_instant": {"num_particles": 1},
+                       "minecraft:emitter_lifetime_once": {"active_time": 0.05}, "minecraft:emitter_shape_point": {},
+                       "minecraft:particle_lifetime_expression": {"max_lifetime": 0.25},
+                       "minecraft:particle_appearance_billboard": {
+                           "size": ["3.5 - variable.particle_age * 8", "3.5 - variable.particle_age * 8"],
+                           "facing_camera_mode": "rotate_xyz",
+                           "uv": {"texture_width": 128, "texture_height": 128, "uv": [0, 0], "uv_size": [8, 8]}},
+                       "minecraft:particle_appearance_tinting": {"color": [1.0, 1.0, 0.95, 1.0]}}, "particles_add")
+    # Spent casings: thrown out of the port (direction and speed from the script), spinning, falling, bouncing.
+    for kind, size, colour in (("pistol", (0.035, 0.05), [0.86, 0.68, 0.25, 1.0]), ("brass", (0.035, 0.085), [0.88, 0.7, 0.27, 1.0]),
+                               ("steel", (0.035, 0.08), [0.42, 0.44, 0.33, 1.0]), ("shell", (0.06, 0.12), [0.75, 0.13, 0.11, 1.0]),
+                               ("big", (0.05, 0.14), [0.86, 0.66, 0.22, 1.0])):
+        particle(f"casing_{kind}", {
+            "minecraft:emitter_rate_instant": {"num_particles": 1},
+            "minecraft:emitter_lifetime_once": {"active_time": 0.05},
+            "minecraft:emitter_shape_point": {"direction": ["variable.eject.x", "variable.eject.y", "variable.eject.z"]},
+            "minecraft:particle_lifetime_expression": {"max_lifetime": 1.6},
+            "minecraft:particle_initial_speed": "variable.speed",
+            "minecraft:particle_initial_spin": {"rotation": "variable.particle_random_1 * 360", "rotation_rate": 900},
+            "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, -16, 0], "linear_drag_coefficient": 0.4,
+                                                  "rotation_drag_coefficient": 1.2},
+            "minecraft:particle_motion_collision": {"collision_radius": 0.03, "coefficient_of_restitution": 0.35,
+                                                    "collision_drag": 4},
+            "minecraft:particle_appearance_billboard": {
+                "size": list(size), "facing_camera_mode": "rotate_xyz",
+                "uv": {"texture_width": 128, "texture_height": 128, "uv": [0, 0], "uv_size": [8, 8]}},
+            "minecraft:particle_appearance_tinting": {"color": colour},
+            "minecraft:particle_appearance_lighting": {},
+        })
     particle("laser_dot", {"minecraft:emitter_rate_instant": {"num_particles": 1},
                            "minecraft:emitter_lifetime_once": {"active_time": 0.05}, "minecraft:emitter_shape_point": {},
                            "minecraft:particle_lifetime_expression": {"max_lifetime": 0.11},
@@ -1007,6 +1339,39 @@ def particles():
                               "minecraft:particle_lifetime_expression": {"max_lifetime": 0.12},
                               **dot(0.045, [1.0, 0.9, 0.55, 0.9])}, "particles_add")
     particle("wreck_fire", smoke(4, 1.5, 2.5, 0.4, 1.6, [0.25, 0.22, 0.2, 0.9], radius=0.8))
+    # Stealth: the "?" of a suspicious soldier and the "!" of one that has spotted you (shown only to you).
+    for name, u in (("alert_suspicious", 0), ("alert_spotted", 16)):
+        particle(name, {"minecraft:emitter_rate_instant": {"num_particles": 1},
+                        "minecraft:emitter_lifetime_once": {"active_time": 0.05}, "minecraft:emitter_shape_point": {},
+                        "minecraft:particle_lifetime_expression": {"max_lifetime": 0.56},
+                        "minecraft:particle_appearance_billboard": {
+                            "size": [0.3, 0.3], "facing_camera_mode": "rotate_xyz",
+                            "uv": {"texture_width": 32, "texture_height": 16, "uv": [u, 0], "uv_size": [16, 16]}}},
+                 texture=f"textures/particle/{NS}_alerts")
+    # Vehicles: exhaust, dust thrown up by the wheels and tracks, a damaged engine smoking and burning, the cannon.
+    particle("exhaust", smoke(2, 0.6, 1.1, 0.1, 0.45, [0.22, 0.22, 0.22, 0.55], radius=0.05, speed=0.4))
+    particle("dust", smoke(3, 0.25, 1.4, 0.3, 1.1, [0.62, 0.55, 0.42, 0.55], radius=0.4, speed=0.7))
+    particle("damage_smoke", smoke(3, 1.4, 2.4, 0.3, 1.5, [0.1, 0.1, 0.1, 0.85], radius=0.3, speed=0.3))
+    particle("damage_fire", {"minecraft:emitter_rate_instant": {"num_particles": 5},
+                             "minecraft:emitter_lifetime_once": {"active_time": 0.1},
+                             "minecraft:emitter_shape_sphere": {"radius": 0.4, "direction": "outwards"},
+                             "minecraft:particle_lifetime_expression": {"max_lifetime": "0.35 + variable.particle_random_1 * 0.3"},
+                             "minecraft:particle_initial_speed": 0.3,
+                             "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, 3.0, 0], "linear_drag_coefficient": 1.0},
+                             "minecraft:particle_appearance_billboard": {
+                                 "size": ["0.28 - variable.particle_age * 0.3", "0.28 - variable.particle_age * 0.3"],
+                                 "facing_camera_mode": "rotate_xyz",
+                                 "uv": {"texture_width": 128, "texture_height": 128, "uv": [0, 0], "uv_size": [8, 8]}},
+                             "minecraft:particle_appearance_tinting": {"color": {
+                                 "gradient": {"0.0": [1.0, 0.85, 0.35, 1.0], "0.6": [1.0, 0.45, 0.1, 1.0], "1.0": [0.5, 0.1, 0.05, 0.6]},
+                                 "interpolant": "variable.particle_age / variable.particle_lifetime"}}}, "particles_add")
+    particle("cannon_blast", smoke(16, 0.3, 1.8, 0.4, 2.4, [0.78, 0.74, 0.68, 0.8], radius=0.4, speed=3.5))
+    particle("cannon_flash", {"minecraft:emitter_rate_instant": {"num_particles": 4},
+                              "minecraft:emitter_lifetime_once": {"active_time": 0.05},
+                              "minecraft:emitter_shape_sphere": {"radius": 0.2, "direction": "outwards"},
+                              "minecraft:particle_lifetime_expression": {"max_lifetime": 0.1},
+                              "minecraft:particle_initial_speed": 2.0,
+                              **dot(1.1, [1.0, 0.78, 0.38, 1.0])}, "particles_add")
 
 
 # ====================================================================== texts
@@ -1021,7 +1386,7 @@ def texts():
 
 
 GENERATED = [BP / d for d in ("entities", "items", "blocks", "recipes", "loot_tables", "spawn_rules", "texts")]
-GENERATED += [RP / d for d in ("entity", "models", "animations", "render_controllers", "particles", "texts",
+GENERATED += [RP / d for d in ("entity", "models", "animations", "animation_controllers", "render_controllers", "particles", "texts",
                                "attachables", "textures/models")]
 
 
@@ -1030,6 +1395,7 @@ def main():
         if folder.exists():
             shutil.rmtree(folder)
     manifests()
+    player_entity()
     items()
     attachables()
     blocks()
@@ -1037,13 +1403,20 @@ def main():
         soldier(name, spec)
     soldier_animations()
     corpse()
-    projectiles(M.projectile_models())
+    proj_models = M.projectile_models()
+    projectiles(proj_models)
+    save_model(proj_models["c4_charge"], "entity", "projectiles/c4_charge")
+    c4_charge()
+    save_model(proj_models["ied_charge"], "entity", "projectiles/ied_charge")
+    ied_charge()
     vehicles()
     capture_flag()
     loot_tables()
     recipes()
     particles()
     write(RP / "animations" / f"{NS}.animation.json", {"format_version": "1.10.0", "animations": ANIMATIONS})
+    write(RP / "animation_controllers" / f"{NS}.animation_controllers.json",
+          {"format_version": "1.10.0", "animation_controllers": ANIMATION_CONTROLLERS})
     write(RP / "render_controllers" / f"{NS}.render_controllers.json",
           {"format_version": "1.8.0", "render_controllers": RENDER_CONTROLLERS})
     write(RP / "sounds.json", {"entity_sounds": {"entities": SOUND_ENTITIES}})

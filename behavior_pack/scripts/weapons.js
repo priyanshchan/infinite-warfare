@@ -3,8 +3,9 @@
 // spread (hip, aimed, moving, bloom that grows with sustained fire), magazines and reloads, jams and malfunctions,
 // attachments (their effects, their models on the gun, scopes, night vision, lasers and flashlights), the
 // third-person aiming pose and the AI soldiers' shots.
-import { system, world } from "@minecraft/server";
+import { EasingType, EntitySwingSource, system, world } from "@minecraft/server";
 import {
+  particleWith,
   add, countItem, cue, getNumber, id, isCreative, isVehicle, normalize, NS, particle, players, safe, scale, settings,
   shake, sound, sub, takeItem, notify, onUse, heldItem, distance,
 } from "./core.js";
@@ -12,11 +13,13 @@ import { noteHit } from "./teams.js";
 import { attachment, fitted, modifiers } from "./attachments.js";
 import * as ballistics from "./ballistics.js";
 import { GUN_DATA } from "./gundata.js";
+import { crewWeapon } from "./vehicles.js";
+import { lit, noise } from "./stealth.js";
 
 /**
  * A gun's stats (from tools/gen/defs.py through gundata.js).
  * @typedef {object} Gun
- * @property {string} key        short name (animations, cooldown category)
+ * @property {string} key        short name (animations)
  * @property {string} name
  * @property {string} caliber
  * @property {string} ammo       reserve ammunition item
@@ -38,11 +41,15 @@ import { GUN_DATA } from "./gundata.js";
  * @property {"rifle" | "pistol" | "launcher"} pose
  * @property {string} [projectile]  fires this entity instead of a bullet
  * @property {number} [power]       its launch speed
- * @property {Record<Action | "fire", number>} timing  ticks of each animated action
+ * @property {number} [scope]       the magnification of its factory scope
+ * @property {Record<string, Array<[number, string]>>} cues  sounds (and "eject") per action, at ticks into it
+ * @property {string} casing        the spent casing it throws: pistol, brass, steel, shell, big or none
+ * @property {Record<Action | "fire" | "draw" | "inspect" | "mode" | "reload_empty", number>} timing  ticks of each animated action
  * @property {string[]} slots
  * @property {number} reload     ticks (timing.reload)
  */
-/** @typedef {"reload" | "jam" | "malfunction"} Action */
+/** @typedef {"reload" | "reload_empty" | "jam" | "malfunction"} Action */
+/** @typedef {"auto" | "burst" | "semi"} FireMode */
 
 /** @type {Record<string, Gun>} */
 export const GUNS = {};
@@ -56,14 +63,137 @@ const ZERO = { pistol: 25, rifle: 100, launcher: 50 };
 /** Ticks the trigger counts as held after a use (holding the button repeats the use every few ticks). */
 const TRIGGER_WINDOW = 5;
 
+// ------------------------------------------------------------------ telling the gun's model what to play
+
+const ACTIONS = /** @type {Record<string, number>} */ (GUN_DATA.actions);
+const SHOT_STATES = Number(GUN_DATA.shotStates);
+/** Per player: the action shown and the tick it ends (it is then set back to none). @type {Map<string, {act: number, until: number}>} */
+const shownAction = new Map();
+/** Per player: the shot counter the model watches. @type {Map<string, number>} */
+const shotCount = new Map();
+
+/** Sets a player property the gun's model reads (player properties reach every client). @param {import("@minecraft/server").Player} player @param {string} name @param {number} value */
+function prop(player, name, value) {
+  safe(() => player.setProperty(`${NS}:${name}`, value));
+}
+
 /**
- * Tells the gun's 3D model which animation to play: a cooldown of the action's length on the gun's own
- * category (the model reads q.cooldown_time). Also the hotbar shows the action's progress.
- * @param {import("@minecraft/server").Player} player @param {string} gunId @param {Action | "fire"} action
+ * Tells the gun's model which animation to play (frontline:act for the action's length; the fire animation through
+ * the frontline:shot counter, so every shot restarts it).
+ * @param {import("@minecraft/server").Player} player @param {string} gunId @param {Action | "fire" | "draw" | "inspect" | "mode"} action @param {number} [ticks]
  */
-export function animate(player, gunId, action) {
+export function animate(player, gunId, action, ticks) {
   const g = GUNS[gunId];
-  safe(() => player.startItemCooldown(`${NS}_${g.key}`, g.timing[action]));
+  if (action === "fire") {
+    const n = ((shotCount.get(player.id) ?? 0) + 1) % SHOT_STATES;
+    shotCount.set(player.id, n);
+    prop(player, "shot", n);
+    return;
+  }
+  const act = ACTIONS[action] ?? 0;
+  shownAction.set(player.id, { act, until: system.currentTick + (ticks ?? g.timing[action]) });
+  prop(player, "act", act);
+  playCues(player, gunId, action, act);
+}
+
+/** Plays an action's sounds in step with its animation (magazine out and in, bolts, slides, pumps, shells) and
+ * throws out casings where the action ejects them. Stops if the gun leaves the hand or another action starts.
+ * @param {import("@minecraft/server").Player} player @param {string} gunId @param {string} action @param {number} act */
+function playCues(player, gunId, action, act) {
+  const g = GUNS[gunId];
+  for (const [tick, name] of g.cues?.[action] ?? []) {
+    const run = () => {
+      if (!safe(() => player.isValid) || heldItem(player)?.typeId !== gunId) return;
+      if (act && shownAction.get(player.id)?.act !== act) return;
+      if (name === "eject") ejectCasing(player, g);
+      else sound(player.dimension, `${NS}.${name}`, player.location, 0.9, 0.95 + Math.random() * 0.1);
+    };
+    if (tick <= 0) run();
+    else system.runTimeout(run, tick);
+  }
+}
+
+/** Per player: the tick of the last casing landing sound (automatic fire throws many; a few are heard). */
+const lastTinkle = new Map();
+
+/** A spent casing out of the ejection port, to the right and up, spinning; it lands with a tinkle (a hull with a
+ * tock). @param {import("@minecraft/server").Player} player @param {Gun} g */
+function ejectCasing(player, g) {
+  if (!g.casing || g.casing === "none") return;
+  const eye = player.getHeadLocation();
+  const look = player.getViewDirection();
+  const right = normalize({ x: -look.z, y: 0, z: look.x });
+  const port = add(eye, add(scale(look, g.pose === "pistol" ? 0.45 : 0.55), add(scale(right, 0.28), { x: 0, y: -0.2, z: 0 })));
+  const kick = normalize(add(add(scale(right, 1.0), { x: 0, y: 0.8 + Math.random() * 0.4, z: 0 }), scale(look, -0.25 + Math.random() * 0.2)));
+  particleWith(player.dimension, `${NS}:casing_${g.casing}`, port, { "variable.eject": kick, "variable.speed": 2.6 + Math.random() * 1.2 });
+  const now = system.currentTick;
+  if (now - (lastTinkle.get(player.id) ?? -100) < 4) return;
+  lastTinkle.set(player.id, now);
+  const feet = add(player.location, scale(right, 0.8));
+  system.runTimeout(() => sound(player.dimension, `${NS}.${g.casing === "shell" ? "casing_shell" : "casing"}`, feet, 0.6, 0.9 + Math.random() * 0.25), 12 + Math.floor(Math.random() * 6));
+}
+
+/** Per listener: the tick of the last distant report they heard. */
+const lastDistant = new Map();
+
+/** The report of a shot as heard far away: muffled, and late by the time sound takes to cover the distance (343 m/s,
+ * 1 block = 1 m). @param {import("@minecraft/server").Player} shooter @param {Gun} g */
+function distantReport(shooter, g) {
+  const at = shooter.location;
+  const kind = g.damage >= 13 || (g.pellets ?? 1) > 1 || g.projectile ? "heavy" : g.velocity < 500 ? "light" : "rifle";
+  for (const p of players()) {
+    if (p === shooter || p.dimension.id !== shooter.dimension.id) continue;
+    const d = distance(p.location, at);
+    if (d < 40 || d > 420) continue;
+    const now = system.currentTick;
+    if (now - (lastDistant.get(p.id) ?? -100) < 3) continue;
+    lastDistant.set(p.id, now);
+    const volume = Math.max(0.12, Math.min(0.9, 30 / d));
+    system.runTimeout(() => safe(() => p.playSound(`${NS}.distant_${kind}`, { volume, pitch: 0.9 + Math.random() * 0.15 })), Math.max(1, Math.round(d / 17.15)));
+  }
+}
+
+/** Ends actions whose time is up (back to none, so the same action can play again). */
+function endActions() {
+  const now = system.currentTick;
+  for (const p of players()) {
+    const a = shownAction.get(p.id);
+    if (a && a.until <= now) {
+      shownAction.delete(p.id);
+      prop(p, "act", 0);
+    }
+  }
+}
+
+/** The action a player's gun is showing (draw, inspect...), if any. @param {import("@minecraft/server").Player} player */
+export function busyWith(player) {
+  const a = shownAction.get(player.id);
+  if (!a || a.until <= system.currentTick) return undefined;
+  return Object.keys(ACTIONS).find((k) => ACTIONS[k] === a.act);
+}
+
+/** The fire modes a gun offers, TaCZ-style: automatics switch between auto, 3-round burst and semi. @param {Gun} g @returns {FireMode[]} */
+export function modesOf(g) {
+  return g.mode === "auto" ? ["auto", "burst", "semi"] : ["semi"];
+}
+
+/** The fire mode a player has chosen for a gun. @param {import("@minecraft/server").Player} player @param {string} gunId @returns {FireMode} */
+export function fireMode(player, gunId) {
+  const modes = modesOf(GUNS[gunId]);
+  const v = safe(() => player.getDynamicProperty(`fl:mode:${gunId}`));
+  return typeof v === "string" && modes.includes(/** @type {FireMode} */ (v)) ? /** @type {FireMode} */ (v) : modes[0];
+}
+
+/** Switches to the gun's next fire mode (using the gun while sprinting). @param {import("@minecraft/server").Player} player @param {string} gunId */
+export function switchMode(player, gunId) {
+  const g = GUNS[gunId];
+  const modes = modesOf(g);
+  if (modes.length < 2) return;
+  const next = modes[(modes.indexOf(fireMode(player, gunId)) + 1) % modes.length];
+  safe(() => player.setDynamicProperty(`fl:mode:${gunId}`, next));
+  animate(player, gunId, "mode");
+  cue(player, `${NS}.click`, 0.9, 1.4);
+  notify(player, `§f${g.name} §e${next.toUpperCase()}`, 30);
 }
 
 /** @type {Record<string, string[]>} */
@@ -86,6 +216,12 @@ for (const [key, g] of Object.entries(GUNS)) POSE_IDS[g.pose].push(key);
  * @property {number} attRefresh
  * @property {boolean} nv        night vision given by a scope
  * @property {number} warned     tick of the last "stopped" warning
+ * @property {number} burst      rounds left in a burst
+ * @property {string} held       the gun in hand last tick (to play the draw)
+ * @property {number} modeAt     tick of the last fire-mode switch
+ * @property {boolean} ads       aiming down the sights
+ * @property {number} zoom       the magnification in use while aiming
+ * @property {number} lastUse    tick of the last right click (a held button repeats it)
  */
 /** @type {Map<string, State>} */
 const states = new Map();
@@ -93,7 +229,7 @@ const states = new Map();
 function stateOf(player) {
   let s = states.get(player.id);
   if (!s) {
-    s = { next: 0, trigger: 0, firing: false, acc: 0, bloom: 0, owed: 0, lastShot: -100, attKey: "", attShown: [], attRefresh: 0, nv: false, warned: -100 };
+    s = { next: 0, trigger: 0, firing: false, acc: 0, bloom: 0, owed: 0, lastShot: -100, attKey: "", attShown: [], attRefresh: 0, nv: false, warned: -100, burst: 0, held: "", modeAt: -100, ads: false, zoom: 1, lastUse: -100 };
     states.set(player.id, s);
   }
   return s;
@@ -156,9 +292,12 @@ export function startReload(player, gun) {
     return;
   }
   stateOf(player).firing = false;
-  const ticks = Math.max(8, Math.round(g.reload * modifiers(heldItem(player)).reload));
-  reloading.set(player.id, { gun, done: system.currentTick + ticks, kind: "reload" });
-  animate(player, gun, "reload");
+  setAds(player, false);
+  // TaCZ-style: a tactical reload while rounds remain; an empty reload (longer: the bolt or slide is released) when dry
+  const kind = magOf(player, gun) > 0 ? "reload" : "reload_empty";
+  const ticks = Math.max(8, Math.round(g.timing[kind] * modifiers(heldItem(player)).reload));
+  reloading.set(player.id, { gun, done: system.currentTick + ticks, kind });
+  animate(player, gun, kind, ticks);
   playerMotion(player, "reload");
   sound(player.dimension, `${NS}.reload`, player.location, 0.9, 30 / g.reload + 0.4);
 }
@@ -227,8 +366,46 @@ export function cone(dir, degrees) {
   return normalize(add(dir, add(scale(side, Math.cos(a) * r), scale(up, Math.sin(a) * r))));
 }
 
-/** Whether the player is aiming (crouched with a gun). @param {import("@minecraft/server").Player} player */
-const aiming = (player) => safe(() => player.isSneaking) ?? false;
+/** Whether the player is aiming down the sights (right click toggles it; sprinting drops it). @param {import("@minecraft/server").Player} player */
+const aiming = (player) => stateOf(player).ads && !(safe(() => player.isSprinting) ?? false);
+
+/** How much the sights in use magnify: the fitted optic, the gun's factory scope, or a slight zoom over iron
+ * sights and 1x optics (TaCZ-style). @param {Gun} g @param {import("./attachments.js").Mods} mods */
+export function zoomOf(g, mods) {
+  if (mods.zoom > 1) return mods.zoom;
+  if (mods.zoom === 1 && mods.ads < 1) return 1.25; // a 1x red dot, reflex or holo
+  return g.scope ?? 1.15;
+}
+
+/** The field of view, in degrees, that gives a magnification (a 70 degree view divided down). @param {number} zoom */
+export const fovFor = (zoom) => (2 * Math.atan(Math.tan((35 * Math.PI) / 180) / zoom) * 180) / Math.PI;
+
+/** Into or out of the sights: the gun comes up to the eye (the model reads frontline:ads), the view zooms to the
+ * optic's magnification and a magnified optic shows its scope view.
+ * @param {import("@minecraft/server").Player} player @param {boolean} on */
+export function setAds(player, on) {
+  const st = stateOf(player);
+  if (st.ads === on) return;
+  st.ads = on;
+  prop(player, "ads", on ? 1 : 0);
+  const item = heldItem(player);
+  const g = item ? GUNS[item.typeId] : undefined;
+  const ease = { easeTime: 0.15, easeType: EasingType.OutQuad };
+  if (on && g) {
+    const zoom = zoomOf(g, modifiers(item));
+    st.zoom = zoom;
+    safe(() => player.camera.setFov({ fov: fovFor(zoom), easeOptions: ease }));
+    sound(player.dimension, `${NS}.ads`, player.location, 0.6, 1.0 + Math.random() * 0.1);
+  } else {
+    st.zoom = 1;
+    // back to the player's own field of view
+    const cleared = safe(() => {
+      player.runCommand("camera @s fov_clear 0.15 out_quad");
+      return true;
+    });
+    if (!cleared) safe(() => player.camera.setFov({ easeOptions: ease }));
+  }
+}
 
 /** The spread of the next shot in degrees: hip or aimed, how the player moves, and bloom from sustained fire.
  * @param {import("@minecraft/server").Player} player @param {Gun} g @param {import("./attachments.js").Mods} mods @param {State} st */
@@ -283,7 +460,11 @@ function fireRound(player, gunId, g) {
   particle(dim, `${NS}:gun_smoke`, muzzle);
   const quiet = mods.noise < 0.5;
   sound(dim, quiet ? `${NS}.suppressed` : g.sound, eye, quiet ? 0.9 : Math.min(1.2, Math.max(0.2, mods.noise)), (quiet ? 1.1 : 0.95) + Math.random() * 0.1);
+  if (!quiet) distantReport(player, g);
+  // the enemy hears it: suppressors carry only a short way
+  noise(player, eye, Math.max(6, (g.projectile ? 64 : g.pose === "pistol" ? 40 : g.damage >= 13 ? 80 : 56) * mods.noise));
   animate(player, gunId, "fire");
+  playCues(player, gunId, "fire", 0);
 
   if (g.projectile) {
     const proj = safe(() => dim.spawnEntity(g.projectile ?? "", add(eye, scale(look, 1.4))));
@@ -357,6 +538,13 @@ export function pullTrigger(player, gunId) {
   const now = system.currentTick;
   const st = stateOf(player);
   if (reloading.has(player.id)) return;
+  if (safe(() => player.isSprinting)) return; // TaCZ: no firing while sprinting (the gun is lowered)
+  const busy = busyWith(player);
+  if (busy === "draw" || busy === "mode") return;
+  if (busy === "inspect") {  // firing cuts an inspection short
+    shownAction.delete(player.id);
+    prop(player, "act", 0);
+  }
   const stuck = stoppage(player, gunId);
   if (stuck) {
     if (now - st.warned > 6) {
@@ -366,12 +554,15 @@ export function pullTrigger(player, gunId) {
     }
     return;
   }
-  if (g.mode === "auto") {
+  const mode = fireMode(player, gunId);
+  if (g.mode === "auto" && mode !== "semi") {
     st.trigger = now + TRIGGER_WINDOW;
     if (!st.firing && st.next <= now) {
       st.firing = true;
       st.acc = 0;
+      st.burst = mode === "burst" ? 3 : 0;
       if (!shoot(player, gunId)) st.firing = false;
+      else if (st.burst) st.burst--;
       st.next = now + 1;
     }
     return;
@@ -393,14 +584,24 @@ function autoFire() {
     if (st.firing) {
       const gunId = heldItem(p)?.typeId;
       const g = gunId ? GUNS[gunId] : undefined;
-      if (!g || !gunId || g.mode !== "auto" || now > st.trigger) {
+      const bursting = st.burst > 0;
+      if (!g || !gunId || g.mode !== "auto" || (now > st.trigger && !bursting) || safe(() => p.isSprinting)) {
         st.firing = false;
+        st.burst = 0;
       } else {
         st.acc += 1;
         const interval = 1200 / g.rpm;
         while (st.firing && st.acc >= interval) {
           st.acc -= interval;
           if (!shoot(p, gunId)) st.firing = false;
+          else if (bursting && --st.burst <= 0) {  // the burst is over: a pause before the next
+            st.firing = false;
+            st.next = now + Math.ceil(interval * 3);
+          }
+        }
+        if (fireMode(p, gunId) === "burst" && !bursting && st.firing) {
+          st.firing = false;  // a burst finished on the trigger window
+          st.next = now + Math.ceil(interval * 3);
         }
       }
     }
@@ -444,6 +645,8 @@ function setLight(player, at) {
     });
     if (placed) lights.set(player.id, next);
   }
+  if (lights.has(player.id)) lit.add(player.id);
+  else lit.delete(player.id);
   saveLights();
 }
 
@@ -459,25 +662,22 @@ function aimPoint(player, max) {
   return { eye, look, d, hit: Boolean(hit || first) };
 }
 
-/** Keeps the gun in hand showing its fitted attachments: their cooldown categories run while it is held. Also the
- * scope's zoom and night vision while aiming. @param {import("@minecraft/server").Player} player @param {import("@minecraft/server").ItemStack | undefined} item @param {State} st */
+const SLOT_NAMES = /** @type {string[]} */ (GUN_DATA.slots);
+
+/** Keeps the gun in hand showing its fitted attachments: one player property per slot holds the fitted attachment's
+ * index in its slot (0 = none), which the gun's model reads; everyone sees them.
+ * @param {import("@minecraft/server").Player} player @param {import("@minecraft/server").ItemStack | undefined} item @param {State} st */
 function syncAttachments(player, item, st) {
   const gun = item && GUNS[item.typeId] ? item : undefined;
-  const ids = gun ? Object.values(fitted(gun)).filter((a) => a && attachment(a)).map(String).sort() : [];
-  const now = system.currentTick;
-  const key = `${gun?.typeId ?? ""}|${ids.join(",")}`;
-  if (key !== st.attKey) {
-    for (const old of st.attShown) {
-      if (!ids.includes(old)) safe(() => player.startItemCooldown(attachment(old)?.category ?? "", 1));
-    }
-    st.attKey = key;
-    st.attShown = ids;
-    st.attRefresh = 0;
-  }
-  if (ids.length && now >= st.attRefresh) {
-    for (const a of ids) safe(() => player.startItemCooldown(attachment(a)?.category ?? "", 60));
-    st.attRefresh = now + 40;
-  }
+  const on = gun ? fitted(gun) : {};
+  const values = SLOT_NAMES.map((slot) => {
+    const attId = /** @type {Record<string, string | undefined>} */ (on)[slot];
+    return attId ? attachment(attId)?.index ?? 0 : 0;
+  });
+  const key = values.join(",");
+  if (key === st.attKey && system.currentTick % 100 !== 0) return;
+  st.attKey = key;
+  SLOT_NAMES.forEach((slot, i) => prop(player, `a_${slot}`, values[i]));
 }
 
 /** Scopes, night vision, lasers and flashlights for one player. @param {import("@minecraft/server").Player} player @param {State} st @param {number} n */
@@ -488,11 +688,7 @@ function gunExtras(player, st, n) {
   const mods = g ? modifiers(item) : undefined;
   const aim = g && aiming(player);
   if (n % 5 === 0) {
-    if (mods && aim && mods.zoom >= 2) {
-      // magnification: slowness narrows the field of view (with "FOV changes" on in Video settings)
-      const amp = mods.zoom >= 12 ? 4 : mods.zoom >= 8 ? 3 : mods.zoom >= 6 ? 2 : mods.zoom >= 3 ? 1 : 0;
-      safe(() => player.addEffect("slowness", 12, { amplifier: amp, showParticles: false }));
-    }
+    if (st.ads && (!g || safe(() => player.isSprinting))) setAds(player, false); // sprinting or a new item drops the sights
     if (mods && aim && mods.nv) {
       safe(() => player.addEffect("night_vision", 400, { amplifier: 0, showParticles: false }));
       st.nv = true;
@@ -547,6 +743,26 @@ export function tickPlayer(player, held) {
   checkReload(player, held);
 }
 
+/** Every tick: the draw when a gun comes to hand, and inspecting it (jump while crouched). @param {import("@minecraft/server").Player} player */
+function handling(player) {
+  const st = stateOf(player);
+  const held = heldItem(player)?.typeId ?? "";
+  if (held !== st.held) {
+    st.held = held;
+    st.firing = false;
+    if (st.ads) setAds(player, false);
+    if (GUNS[held]) animate(player, held, "draw");
+    else if (shownAction.has(player.id)) {
+      shownAction.delete(player.id);
+      prop(player, "act", 0);
+    }
+  }
+  if (!GUNS[held] || reloading.has(player.id) || busyWith(player)) return;
+  if (safe(() => player.isSneaking) && safe(() => player.isJumping) && system.currentTick - st.lastShot > 10) {
+    animate(player, held, "inspect");
+  }
+}
+
 const MODE_LABEL = { auto: "AUTO", semi: "SEMI", pump: "PUMP", bolt: "BOLT", launcher: "" };
 
 /** The ammo readout for the HUD. @param {import("@minecraft/server").Player} player @param {string} held */
@@ -555,10 +771,10 @@ export function ammoText(player, held) {
   if (!g) return "";
   const r = reloading.get(player.id);
   if (r) {
-    const total = r.kind === "reload" ? Math.max(8, Math.round(g.reload * modifiers(heldItem(player)).reload)) : g.timing[r.kind];
+    const total = r.kind === "reload" || r.kind === "reload_empty" ? Math.max(8, Math.round(g.timing[r.kind] * modifiers(heldItem(player)).reload)) : g.timing[r.kind];
     const pct = 1 - (r.done - system.currentTick) / total;
     const bars = Math.round(Math.max(0, Math.min(1, pct)) * 10);
-    const what = r.kind === "reload" ? "RELOADING" : r.kind === "jam" ? "CLEARING JAM" : "CLEARING MALFUNCTION";
+    const what = r.kind === "reload" || r.kind === "reload_empty" ? "RELOADING" : r.kind === "jam" ? "CLEARING JAM" : "CLEARING MALFUNCTION";
     return `§f${g.name} §6${what} §a${"|".repeat(bars)}§8${"|".repeat(10 - bars)}`;
   }
   const stuck = stoppage(player, held);
@@ -567,17 +783,22 @@ export function ammoText(player, held) {
   const size = magSize(player, held);
   const reserve = reserveOf(player, held);
   const magColor = mag === 0 ? "§c" : mag <= size / 4 ? "§6" : "§f";
-  const mode = MODE_LABEL[g.mode];
-  return `§f${g.name} §8${g.caliber}${mode ? ` ${mode}` : ""} ${magColor}${mag}§7/${size} §8| §7${isCreative(player) ? "∞" : reserve}`;
+  const mode = g.mode === "auto" || g.mode === "semi" ? fireMode(player, held).toUpperCase() : MODE_LABEL[g.mode];
+  const st = stateOf(player);
+  const sights = st.ads ? ` §b[${st.zoom >= 2 ? `${Math.round(st.zoom * 10) / 10}x` : "ADS"}]` : "";
+  return `§f${g.name} §8${g.caliber}${mode ? ` §e${mode}` : ""}${sights} ${magColor}${mag}§7/${size} §8| §7${isCreative(player) ? "∞" : reserve}`;
 }
 
 // ------------------------------------------------------------------ AI soldiers' shots
 
 /** The gun each kind of soldier carries: its sound and its name in the kill feed. */
 const BOT_GUNS = {
-  [id("nato_rifleman")]: ["assault_rifle", "Colt M4A1"], [id("nato_marksman")]: ["sniper", "AI AWM"],
-  [id("nato_heavy")]: ["rocket_launch", "Carl Gustaf M4"], [id("redfang_fighter")]: ["ak47", "AKM"],
-  [id("redfang_sniper")]: ["dmr", "SVD Dragunov"], [id("redfang_rpg")]: ["rocket_launch", "RPG-7"],
+  [id("nato_rifleman")]: ["fire_m4a1", "Colt M4A1"], [id("nato_marksman")]: ["fire_awm", "AI AWM"],
+  [id("nato_heavy")]: ["rocket_launch", "Carl Gustaf M4"], [id("redfang_fighter")]: ["fire_ak47", "AKM"],
+  [id("redfang_sniper")]: ["fire_svd", "SVD Dragunov"], [id("redfang_rpg")]: ["rocket_launch", "RPG-7"],
+  [id("redfang_gunner")]: ["fire_pkm", "PKM"], [id("redfang_shotgunner")]: ["fire_saiga12", "Saiga-12K"],
+  [id("nato_gunner")]: ["fire_m249", "M249 SAW"], [id("nato_breacher")]: ["fire_rem870", "Remington 870"],
+  [id("nato_medic")]: ["fire_hk416", "HK416"], [id("redfang_demolition")]: ["fire_ak74", "AK-74"],
 };
 const lastBotSound = new Map();
 /** The soldier who fired each AI projectile still in the air (for the kill feed). @type {Map<string, string>} */
@@ -592,14 +813,40 @@ export function init() {
     world.setDynamicProperty("fl:lights", undefined);
   });
 
-  onUse((player, item) => {
+  // Right click: into or out of the sights. Shift + right click: the next fire mode. (Holding the button repeats
+  // the use every few ticks: those repeats are ignored.)
+  onUse((player, item, repeat) => {
     if (!GUNS[item.typeId]) return false;
-    pullTrigger(player, item.typeId);
+    const st = stateOf(player);
+    const now = system.currentTick;
+    const held = now - st.lastUse < 8 || repeat;
+    st.lastUse = now;
+    if (held) return true;
+    if (safe(() => player.isSneaking)) switchMode(player, item.typeId);
+    else if (!reloading.has(player.id) && !(safe(() => player.isSprinting) ?? false)) setAds(player, !st.ads);
     return true;
   });
 
+  // Left click fires: every swing of the arm with a gun in hand pulls the trigger (holding the button keeps
+  // swinging, so automatic guns keep firing).
+  world.afterEvents.playerSwingStart.subscribe((e) => {
+    const item = e.heldItemStack;
+    if (!item || !GUNS[item.typeId]) return;
+    if (e.swingSource !== EntitySwingSource.Attack && e.swingSource !== EntitySwingSource.Mine) return;
+    if (crewWeapon(e.player)) return; // on a technical's gun, left click fires that
+    pullTrigger(e.player, item.typeId);
+  });
+  // A gun is not a pickaxe: left click on a block fires instead of breaking it.
+  world.beforeEvents.playerBreakBlock.subscribe((e) => {
+    if (e.itemStack && GUNS[e.itemStack.typeId]) e.cancel = true;
+  });
+  world.afterEvents.playerSpawn.subscribe(({ player }) => {
+    stateOf(player).ads = true;
+    system.run(() => setAds(player, false)); // a fresh life starts with the normal view
+  });
+
   world.afterEvents.entitySpawn.subscribe(({ entity }) => {
-    if (entity.typeId !== id("bullet") && entity.typeId !== id("sniper_bullet") && entity.typeId !== id("rocket")) return;
+    if (![id("bullet"), id("sniper_bullet"), id("rocket"), id("buckshot")].includes(entity.typeId)) return;
     const owner = safe(() => entity.getComponent("minecraft:projectile")?.owner);
     if (!owner || owner.typeId === "minecraft:player") return;
     const loc = safe(() => entity.location);
@@ -617,7 +864,7 @@ export function init() {
   // Hits by the soldiers' bullets: blood or sparks, a hit to the kill feed, and the damage setting.
   world.afterEvents.projectileHitEntity.subscribe((e) => {
     const type = e.projectile?.typeId;
-    if (type !== id("bullet") && type !== id("sniper_bullet")) return;
+    if (type !== id("bullet") && type !== id("sniper_bullet") && type !== id("buckshot")) return;
     const target = safe(() => e.getEntityHit().entity);
     if (!target) return;
     particle(e.dimension, isVehicle(target) ? `${NS}:sparks` : `${NS}:blood`, e.location);
@@ -628,18 +875,22 @@ export function init() {
       system.run(() => safe(() => {
         const hp = target.getComponent("minecraft:health");
         if (!hp || hp.currentValue <= 0) return;
-        const base = type === id("bullet") ? 4 : 13;
+        const base = type === id("bullet") ? 4 : type === id("buckshot") ? 9 : 13;
         hp.setCurrentValue(Math.max(1, Math.min(hp.effectiveMax, hp.currentValue + base * (1 - f))));
       }));
     }
   });
   world.afterEvents.projectileHitBlock.subscribe((e) => {
     const type = e.projectile?.typeId;
-    if (type === id("bullet") || type === id("sniper_bullet")) particle(e.dimension, `${NS}:impact_dust`, e.location);
+    if (type === id("bullet") || type === id("sniper_bullet") || type === id("buckshot")) particle(e.dimension, `${NS}:impact_dust`, e.location);
   });
 
   system.runInterval(finishReloads, 1);
   system.runInterval(autoFire, 1);
+  system.runInterval(endActions, 1);
+  system.runInterval(() => {
+    for (const p of players()) safe(() => handling(p));
+  }, 1);
   let n = 0;
   system.runInterval(() => {
     n++;

@@ -49,6 +49,54 @@
           }
         }
       },
+      "frontline:nato_gunner": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "hurt": "game.player.hurt",
+          "death": "game.player.die",
+          "step": {
+            "sound": "step.gravel",
+            "volume": 0.2,
+            "pitch": 1.0
+          }
+        }
+      },
+      "frontline:nato_breacher": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "hurt": "game.player.hurt",
+          "death": "game.player.die",
+          "step": {
+            "sound": "step.gravel",
+            "volume": 0.2,
+            "pitch": 1.0
+          }
+        }
+      },
+      "frontline:nato_medic": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "hurt": "game.player.hurt",
+          "death": "game.player.die",
+          "step": {
+            "sound": "step.gravel",
+            "volume": 0.2,
+            "pitch": 1.0
+          }
+        }
+      },
       "frontline:redfang_fighter": {
         "volume": 1.0,
         "pitch": [
@@ -81,7 +129,7 @@
           }
         }
       },
-      "frontline:redfang_rpg": {
+      "frontline:redfang_gunner": {
         "volume": 1.0,
         "pitch": [
           0.9,
@@ -97,9 +145,53 @@
           }
         }
       },
-      "frontline:corpse": {
-        "volume": 0.0,
-        "events": {}
+      "frontline:redfang_shotgunner": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "hurt": "game.player.hurt",
+          "death": "game.player.die",
+          "step": {
+            "sound": "step.gravel",
+            "volume": 0.2,
+            "pitch": 1.0
+          }
+        }
+      },
+      "frontline:redfang_demolition": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "hurt": "game.player.hurt",
+          "death": "game.player.die",
+          "step": {
+            "sound": "step.gravel",
+            "volume": 0.2,
+            "pitch": 1.0
+          }
+        }
+      },
+      "frontline:redfang_rpg": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "hurt": "game.player.hurt",
+          "death": "game.player.die",
+          "step": {
+            "sound": "step.gravel",
+            "volume": 0.2,
+            "pitch": 1.0
+          }
+        }
       },
       "frontline:jeep": {
         "volume": 1.0,
@@ -118,6 +210,22 @@
         }
       },
       "frontline:tank": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.0
+        ],
+        "events": {
+          "hurt": "random.anvil_land",
+          "death": "random.explode",
+          "step": {
+            "sound": "frontline.engine",
+            "volume": 0.5,
+            "pitch": 1.0
+          }
+        }
+      },
+      "frontline:apc": {
         "volume": 1.0,
         "pitch": [
           0.9,

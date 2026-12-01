@@ -14,8 +14,8 @@ RP = ROOT / "resource_pack"
 
 NS = "frontline"
 TITLE = "Frontline: NATO vs Red Fang"
-VERSION = [1, 3, 0]
-MIN_ENGINE = [1, 21, 90]
+VERSION = [1, 8, 0]
+MIN_ENGINE = [1, 26, 30]
 DESCRIPTION = (
     "Large-scale battles between NATO and the Red Fang terror cell: capture flags, drain tickets, "
     "pick a class, drive jeeps and tanks and fight beside AI soldiers."
@@ -54,6 +54,11 @@ GUNS = [
     ("scar_h", "FN SCAR-H", "rare"),
     ("barrett", "Barrett M82A1", "epic"),
     ("pkm", "PKM", "rare"),
+    ("ak74", "AK-74M", "uncommon"),
+    ("hk416", "H&K HK416", "rare"),
+    ("vector", "KRISS Vector", "rare"),
+    ("m24", "M24 SWS", "rare"),
+    ("saiga12", "Saiga-12K", "rare"),
 ]
 
 # Cartridges: id, name, stack, muzzle velocity m/s (in the guns that fire them), drag per block, bullet mass g.
@@ -72,6 +77,7 @@ AMMO = [
     ("ammo_57", "5.7x28mm", 64),
     ("ammo_762x51", "7.62x51mm NATO", 64),
     ("ammo_50bmg", ".50 BMG", 16),
+    ("ammo_545", "5.45x39mm", 64),
 ]
 CALIBER = {a[0]: a[1] for a in AMMO}
 
@@ -83,47 +89,59 @@ CALIBER = {a[0]: a[1] for a in AMMO}
 #   (chance per round of a stoppage), pose (third-person hold).
 GUN_STATS = {
     "glock17": dict(ammo="ammo_9mm", mag=17, mode="semi", rpm=500, damage=5.5, velocity=375, drag=0.0024, headshot=1.8,
-                    hip=2.0, ads=0.9, vrec=1.5, hrec=0.6, bloom=0.5, sound="pistol", jam=0.0015, pose="pistol"),
+                    hip=2.0, ads=0.9, vrec=1.5, hrec=0.6, bloom=0.5, sound="fire_glock17", jam=0.0015, pose="pistol"),
     "m1911": dict(ammo="ammo_45acp", mag=7, mode="semi", rpm=420, damage=7.5, velocity=253, drag=0.0021, headshot=1.8,
-                  hip=2.2, ads=1.0, vrec=2.6, hrec=0.8, bloom=0.7, sound="heavy_pistol", jam=0.0025, pose="pistol"),
+                  hip=2.2, ads=1.0, vrec=2.6, hrec=0.8, bloom=0.7, sound="fire_m1911", jam=0.0025, pose="pistol"),
     "mp5": dict(ammo="ammo_9mm", mag=30, mode="auto", rpm=800, damage=4.5, velocity=400, drag=0.0024, headshot=1.6,
-                hip=2.4, ads=0.9, vrec=0.65, hrec=0.45, bloom=0.22, sound="smg", jam=0.002, pose="rifle"),
+                hip=2.4, ads=0.9, vrec=0.65, hrec=0.45, bloom=0.22, sound="fire_mp5", jam=0.002, pose="rifle"),
     "ump45": dict(ammo="ammo_45acp", mag=25, mode="auto", rpm=600, damage=6.0, velocity=285, drag=0.0021, headshot=1.6,
-                  hip=2.6, ads=1.0, vrec=0.95, hrec=0.55, bloom=0.28, sound="smg", jam=0.0025, pose="rifle"),
+                  hip=2.6, ads=1.0, vrec=0.95, hrec=0.55, bloom=0.28, sound="fire_ump45", jam=0.0025, pose="rifle"),
     "m4a1": dict(ammo="ammo_556", mag=30, mode="auto", rpm=800, damage=6.0, velocity=910, drag=0.0012, headshot=1.9,
-                 hip=2.4, ads=0.45, vrec=0.85, hrec=0.45, bloom=0.22, sound="assault_rifle", jam=0.003, pose="rifle"),
+                 hip=2.4, ads=0.45, vrec=0.85, hrec=0.45, bloom=0.22, sound="fire_m4a1", jam=0.003, pose="rifle"),
     "ak47": dict(ammo="ammo_762x39", mag=30, mode="auto", rpm=600, damage=7.0, velocity=715, drag=0.0011, headshot=1.9,
-                 hip=2.8, ads=0.6, vrec=1.35, hrec=0.8, bloom=0.3, sound="ak47", jam=0.0015, pose="rifle"),
+                 hip=2.8, ads=0.6, vrec=1.35, hrec=0.8, bloom=0.3, sound="fire_ak47", jam=0.0015, pose="rifle"),
     "m249": dict(ammo="ammo_556", mag=200, mode="auto", rpm=800, damage=5.5, velocity=915, drag=0.0012, headshot=1.7,
-                 hip=3.6, ads=1.0, vrec=0.8, hrec=0.65, bloom=0.2, sound="lmg", jam=0.004, pose="rifle"),
+                 hip=3.6, ads=1.0, vrec=0.8, hrec=0.65, bloom=0.2, sound="fire_m249", jam=0.004, pose="rifle"),
     "rem870": dict(ammo="ammo_12g", mag=4, mode="pump", rpm=70, damage=3.2, pellets=9, velocity=400, drag=0.006,
-                   headshot=1.3, hip=5.5, ads=4.2, vrec=4.5, hrec=1.2, bloom=0.0, sound="shotgun", jam=0.004, pose="rifle"),
-    "awm": dict(ammo="ammo_338", mag=5, mode="bolt", rpm=40, damage=26.0, velocity=914, drag=0.0005, headshot=2.5,
-                hip=4.5, ads=0.05, vrec=5.5, hrec=1.0, bloom=0.0, sound="sniper", jam=0.001, pose="rifle"),
-    "svd": dict(ammo="ammo_762x54r", mag=10, mode="semi", rpm=240, damage=13.0, velocity=830, drag=0.0008, headshot=2.2,
-                hip=3.2, ads=0.18, vrec=3.0, hrec=0.8, bloom=0.6, sound="dmr", jam=0.002, pose="rifle"),
-    "carl_gustaf": dict(ammo="ammo_84mm", mag=1, mode="launcher", rpm=20, damage=0, velocity=120, drag=0.0, headshot=1.0,
+                   headshot=1.3, hip=5.5, ads=4.2, vrec=4.5, hrec=1.2, bloom=0.0, sound="fire_rem870", jam=0.004, pose="rifle"),
+    "awm": dict(scope=10, ammo="ammo_338", mag=5, mode="bolt", rpm=40, damage=26.0, velocity=914, drag=0.0005, headshot=2.5,
+                hip=4.5, ads=0.05, vrec=5.5, hrec=1.0, bloom=0.0, sound="fire_awm", jam=0.001, pose="rifle"),
+    "svd": dict(scope=4, ammo="ammo_762x54r", mag=10, mode="semi", rpm=240, damage=13.0, velocity=830, drag=0.0008, headshot=2.2,
+                hip=3.2, ads=0.18, vrec=3.0, hrec=0.8, bloom=0.6, sound="fire_svd", jam=0.002, pose="rifle"),
+    "carl_gustaf": dict(scope=3, ammo="ammo_84mm", mag=1, mode="launcher", rpm=20, damage=0, velocity=120, drag=0.0, headshot=1.0,
                         hip=1.2, ads=0.4, vrec=6.0, hrec=1.0, bloom=0.0, sound="rocket_launch", jam=0.006, pose="launcher",
                         projectile="rocket", power=4.2),
-    "rpg7": dict(ammo="ammo_pg7v", mag=1, mode="launcher", rpm=20, damage=0, velocity=115, drag=0.0, headshot=1.0,
+    "rpg7": dict(scope=2.7, ammo="ammo_pg7v", mag=1, mode="launcher", rpm=20, damage=0, velocity=115, drag=0.0, headshot=1.0,
                  hip=1.6, ads=0.6, vrec=5.0, hrec=1.2, bloom=0.0, sound="rocket_launch", jam=0.01, pose="launcher",
                  projectile="rocket", power=3.4),
     "deagle": dict(ammo="ammo_50ae", mag=7, mode="semi", rpm=300, damage=11.0, velocity=470, drag=0.0020, headshot=1.9,
-                   hip=2.6, ads=1.1, vrec=5.0, hrec=1.4, bloom=1.2, sound="heavy_pistol", jam=0.004, pose="pistol"),
+                   hip=2.6, ads=1.1, vrec=5.0, hrec=1.4, bloom=1.2, sound="fire_deagle", jam=0.004, pose="pistol"),
     "p90": dict(ammo="ammo_57", mag=50, mode="auto", rpm=900, damage=4.6, velocity=715, drag=0.0019, headshot=1.7,
-                hip=2.2, ads=0.8, vrec=0.5, hrec=0.4, bloom=0.18, sound="smg", jam=0.002, pose="rifle"),
+                hip=2.2, ads=0.8, vrec=0.5, hrec=0.4, bloom=0.18, sound="fire_p90", jam=0.002, pose="rifle"),
     "scar_h": dict(ammo="ammo_762x51", mag=20, mode="auto", rpm=600, damage=9.0, velocity=790, drag=0.0009, headshot=2.0,
-                   hip=2.8, ads=0.4, vrec=1.6, hrec=0.75, bloom=0.35, sound="dmr", jam=0.002, pose="rifle"),
+                   hip=2.8, ads=0.4, vrec=1.6, hrec=0.75, bloom=0.35, sound="fire_scar_h", jam=0.002, pose="rifle"),
     "barrett": dict(ammo="ammo_50bmg", mag=10, mode="semi", rpm=120, damage=40.0, velocity=853, drag=0.0004, headshot=2.0,
-                    hip=6.0, ads=0.06, vrec=7.5, hrec=1.5, bloom=1.0, sound="sniper", jam=0.002, pose="rifle"),
+                    hip=6.0, ads=0.06, vrec=7.5, hrec=1.5, bloom=1.0, sound="fire_barrett", jam=0.002, pose="rifle"),
+    "ak74": dict(ammo="ammo_545", mag=30, mode="auto", rpm=650, damage=6.2, velocity=900, drag=0.0013, headshot=1.9,
+                 hip=2.6, ads=0.5, vrec=0.9, hrec=0.5, bloom=0.22, sound="fire_ak74", jam=0.0015, pose="rifle"),
+    "hk416": dict(ammo="ammo_556", mag=30, mode="auto", rpm=850, damage=6.0, velocity=880, drag=0.0012, headshot=1.9,
+                  hip=2.3, ads=0.42, vrec=0.8, hrec=0.4, bloom=0.2, sound="fire_hk416", jam=0.0012, pose="rifle"),
+    "vector": dict(ammo="ammo_45acp", mag=25, mode="auto", rpm=1200, damage=5.6, velocity=290, drag=0.0021, headshot=1.6,
+                   hip=2.4, ads=0.9, vrec=0.45, hrec=0.35, bloom=0.15, sound="fire_vector", jam=0.003, pose="rifle"),
+    "m24": dict(scope=10, ammo="ammo_762x51", mag=5, mode="bolt", rpm=40, damage=20.0, velocity=790, drag=0.0007, headshot=2.4,
+                hip=4.2, ads=0.06, vrec=4.5, hrec=0.9, bloom=0.0, sound="fire_m24", jam=0.001, pose="rifle"),
+    "saiga12": dict(ammo="ammo_12g", mag=8, mode="semi", rpm=180, damage=3.0, pellets=9, velocity=400, drag=0.006,
+                    headshot=1.3, hip=5.0, ads=3.8, vrec=4.0, hrec=1.4, bloom=0.8, sound="fire_saiga12", jam=0.006, pose="rifle"),
     "pkm": dict(ammo="ammo_762x54r", mag=100, mode="auto", rpm=650, damage=7.5, velocity=825, drag=0.0008, headshot=1.8,
-                hip=3.8, ads=1.1, vrec=1.1, hrec=0.8, bloom=0.25, sound="lmg", jam=0.003, pose="rifle"),
+                hip=3.8, ads=1.1, vrec=1.1, hrec=0.8, bloom=0.25, sound="fire_pkm", jam=0.003, pose="rifle"),
 }
 
 # Thrown items: id, name, projectile entity
 THROWABLES = [
     ("frag_grenade", "Frag Grenade", "frag_grenade"),
     ("smoke_grenade", "Smoke Grenade", "smoke_grenade"),
+    ("flashbang", "M84 Flashbang", "flashbang"),
+    ("molotov", "Molotov Cocktail", "molotov"),
 ]
 
 # Gear used with right-click / hold-tap: id, name, stack, rarity
@@ -133,6 +151,9 @@ GEAR = [
     ("repair_tool", "Repair Tool", 1, "uncommon"),
     ("binoculars", "Binoculars", 1, "common"),
     ("field_radio", "Field Radio", 1, "uncommon"),
+    ("c4", "C4 Charge", 4, "uncommon"),
+    ("detonator", "C4 Detonator", 1, "uncommon"),
+    ("ied", "IED", 4, "uncommon"),
 ]
 
 MELEE = [("combat_knife", "Combat Knife", 7, 400)]
@@ -141,8 +162,9 @@ FOOD = [("field_ration", "Field Ration", 8, 0.9)]
 
 # Items that place a vehicle: id, name, entity
 VEHICLE_KITS = [
-    ("jeep_kit", "Jeep Deployment Kit", "jeep"),
+    ("jeep_kit", "Light Vehicle Deployment Kit", "jeep"),
     ("tank_kit", "Tank Deployment Kit", "tank"),
+    ("apc_kit", "APC Deployment Kit", "apc"),
 ]
 
 # ------------------------------------------------------------------ blocks
@@ -166,10 +188,22 @@ SOLDIERS = {
                           skins=["nato_marksman"], egg=("#5f6e3c", "#9ccff0")),
     "nato_heavy": dict(gun="carl_gustaf", team="nato", name="NATO Anti-Tank Gunner", hp=36, speed=0.25, weapon="launcher", xp=10,
                        skins=["nato_heavy"], egg=("#3a4424", "#25507e")),
+    "nato_gunner": dict(gun="m249", team="nato", name="NATO Machine Gunner", hp=36, speed=0.24, weapon="lmg", xp=9,
+                        skins=["nato_gunner"], egg=("#4a5530", "#3f7fd0")),
+    "nato_breacher": dict(gun="rem870", team="nato", name="NATO Breacher", hp=32, speed=0.3, weapon="shotgun", xp=7,
+                          skins=["nato_breacher"], egg=("#8a8060", "#3f7fd0")),
+    "nato_medic": dict(gun="hk416", team="nato", name="NATO Combat Medic", hp=28, speed=0.29, weapon="rifle", xp=7,
+                       skins=["nato_medic"], egg=("#5b6a3c", "#e8e8e0")),
     "redfang_fighter": dict(gun="ak47", team="redfang", name="Red Fang Fighter", hp=28, speed=0.29, weapon="rifle", xp=6,
                             skins=["redfang_black", "redfang_olive", "redfang_hoodie"], egg=("#1e1e22", "#c8302c")),
     "redfang_sniper": dict(gun="svd", team="redfang", name="Red Fang Sniper", hp=22, speed=0.26, weapon="sniper", xp=8,
                            skins=["redfang_sniper"], egg=("#3a3a2e", "#e05a4a")),
+    "redfang_gunner": dict(gun="pkm", team="redfang", name="Red Fang Machine Gunner", hp=36, speed=0.23, weapon="lmg", xp=9,
+                           skins=["redfang_gunner"], egg=("#2a2620", "#c8302c")),
+    "redfang_shotgunner": dict(gun="saiga12", team="redfang", name="Red Fang Shotgunner", hp=30, speed=0.31, weapon="shotgun",
+                               xp=7, skins=["redfang_shotgunner"], egg=("#3a2a22", "#e07040")),
+    "redfang_demolition": dict(gun="ak74", team="redfang", name="Red Fang Demolitionist", hp=28, speed=0.27, weapon="molotov",
+                               xp=8, skins=["redfang_demolition"], egg=("#4a3a24", "#ff9030")),
     "redfang_rpg": dict(gun="rpg7", team="redfang", name="Red Fang RPG Gunner", hp=32, speed=0.25, weapon="launcher", xp=10,
                         skins=["redfang_rpg"], egg=("#2a2a2e", "#7e1a17")),
 }
@@ -179,6 +213,9 @@ AI_WEAPONS = {
     "rifle": dict(projectile="bullet", burst=3, interval=(1.4, 2.4), radius=28.0),
     "sniper": dict(projectile="sniper_bullet", burst=1, interval=(3.2, 4.5), radius=48.0),
     "launcher": dict(projectile="rocket", burst=1, interval=(5.5, 8.0), radius=34.0),
+    "lmg": dict(projectile="bullet", burst=7, interval=(1.2, 2.0), radius=34.0),
+    "shotgun": dict(projectile="buckshot", burst=1, interval=(1.0, 1.6), radius=12.0),
+    "molotov": dict(projectile="molotov", burst=1, interval=(4.0, 6.5), radius=14.0),
 }
 
 # Projectiles: id -> (power, gravity, impact damage or 0 when the script handles the hit)
@@ -189,11 +226,19 @@ PROJECTILES = {
     "tank_shell": (3.5, 0.01, 0),
     "frag_grenade": (0.0, 0.05, 0),
     "smoke_grenade": (0.0, 0.05, 0),
+    "flashbang": (0.0, 0.05, 0),
+    "molotov": (1.1, 0.05, 0),
+    "buckshot": (3.0, 0.02, 9),
 }
 
 VEHICLES = {
-    "jeep": dict(name="Jeep", hp=120, speed=0.36, seats=4, egg=("#5a6a3a", "#2c2f34"), skins=["jeep_nato", "jeep_redfang"]),
-    "tank": dict(name="Tank", hp=400, speed=0.17, seats=2, egg=("#4f5d34", "#1e1e22"), skins=["tank_nato", "tank_redfang"]),
+    # collision: width (a square footprint) and height in blocks; resist: damage taken from bullets, blows and fire
+    "jeep": dict(name="Light Vehicle", hp=140, speed=0.36, seats=4, collision=(2.0, 1.8), resist=(0.15, 0.2, 0.5),
+                 egg=("#5a6a3a", "#2c2f34")),
+    "tank": dict(name="Main Battle Tank", hp=400, speed=0.18, seats=2, collision=(3.2, 2.3), resist=(0.04, 0.05, 0.1),
+                 egg=("#4f5d34", "#1e1e22")),
+    "apc": dict(name="Armoured Personnel Carrier", hp=260, speed=0.27, seats=6, collision=(2.6, 2.3), resist=(0.08, 0.1, 0.25),
+                egg=("#56603c", "#2a2c2e")),
 }
 
 # ------------------------------------------------------------------ sounds (synthesised by audio.py)
@@ -202,9 +247,13 @@ SOUNDS = [
     "dry_fire", "reload", "grenade_pin", "hitmarker", "kill", "capture", "capture_lost", "alarm", "battle_start",
     "victory", "defeat", "radio", "heal", "resupply", "repair", "click", "engine",
     "heavy_pistol", "ak47", "dmr", "suppressed", "attach", "bullet_crack",
-]
+    "mag_out", "mag_in", "bolt_back", "bolt_forward", "slide_back", "slide_forward", "pump", "bolt_open", "bolt_close",
+    "shell_in", "draw", "ads", "cover", "rocket_load", "casing", "casing_shell", "distant_light", "distant_rifle",
+    "distant_heavy", "molotov", "fire_burn", "ied_beep", "autocannon",
+] + [f"fire_{k}" for k in ("glock17", "m1911", "deagle", "mp5", "ump45", "p90", "vector", "m4a1", "hk416", "ak47", "ak74",
+                            "scar_h", "m249", "pkm", "svd", "m24", "awm", "barrett", "rem870", "saiga12")]
 LOUD_SOUNDS = {"pistol", "heavy_pistol", "smg", "assault_rifle", "ak47", "lmg", "shotgun", "sniper", "dmr", "rocket_launch", "explosion",
-               "tank_fire", "alarm", "battle_start", "victory", "defeat"}
+               "tank_fire", "autocannon", "alarm", "battle_start", "victory", "defeat"}
 
 
 def attachment_items():
@@ -224,4 +273,4 @@ def block_ids():
 
 
 def entity_ids():
-    return list(SOLDIERS) + list(PROJECTILES) + list(VEHICLES) + ["corpse"]
+    return list(SOLDIERS) + list(PROJECTILES) + list(VEHICLES) + ["corpse", "c4_charge", "ied_charge", "wreck"]

@@ -19,11 +19,7 @@
       "minecraft:max_stack_size": 1,
       "minecraft:rarity": "rare",
       "minecraft:hand_equipped": true,
-      "minecraft:can_destroy_in_creative": false,
-      "minecraft:cooldown": {
-        "category": "frontline_carl_gustaf",
-        "duration": 0.05
-      }
+      "minecraft:can_destroy_in_creative": false
     }
   }
 }

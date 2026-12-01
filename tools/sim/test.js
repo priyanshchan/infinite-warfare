@@ -38,7 +38,16 @@ const weapons = await load("weapons.js");
 const battle = await load("battle.js");
 const patrols = await load("patrols.js");
 const vehicles = await load("vehicles.js");
+const stealth = await load("stealth.js");
+const econ = await load("economy.js");
+const tactics = await load("tactics.js");
+// grenades are tested on their own (a soldier lobbing one mid-test would upset the others)
+const GRENADIERS = { ...tactics.GRENADIERS };
+for (const k of Object.keys(tactics.GRENADIERS)) delete tactics.GRENADIERS[k];
 
+// left click: a swing of the arm with the gun in hand; right click: using it
+const shoot = (item) => world.afterEvents.playerSwingStart.fire({ player: alice, heldItemStack: item, swingSource: "Attack" });
+const rightClick = (item) => world.afterEvents.itemUse.fire({ source: alice, itemStack: item });
 let passed = 0;
 const check = (cond, msg) => {
   assert.ok(cond, msg);
@@ -65,9 +74,9 @@ const body = { x: 0, y: -0.07, z: 1 };
 const bl = Math.hypot(body.x, body.y, body.z);
 alice.view = { x: body.x / bl, y: body.y / bl, z: body.z / bl }; // aim at the chest
 const foe = world.getDimension("minecraft:overworld").spawnEntity("frontline:redfang_fighter", { x: 0.5, y: 64, z: 10.5 });
-await advance(5);
+await advance(25); // the gun is drawn first (TaCZ-style): no firing until it is up
 const pitch0 = alice.rotation.x;
-world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+shoot(rifle);
 await advance(10);
 const afterBurst = weapons.magOf(alice, AR);
 check(afterBurst >= 25 && afterBurst <= 27, "a press of the trigger fires a short automatic burst at the gun's rate");
@@ -83,14 +92,16 @@ await advance(60);
 check(weapons.magOf(alice, AR) === 30, "double-tapping crouch reloads to a full magazine");
 check(core.countItem(alice, "frontline:ammo_556") === 60 - (30 - afterBurst), "the reload takes the rounds from the reserve");
 check(alice.bar.includes("Colt M4A1") && alice.bar.includes("5.56x45mm"), "the HUD shows the gun, its caliber and its ammo");
-check(alice.cooldowns.some((c) => c.category === "frontline_m4a1" && c.ticks === 3), "each shot starts the gun's fire animation (a 3-tick cooldown)");
-check(alice.cooldowns.some((c) => c.category === "frontline_m4a1" && c.ticks === 46), "a reload starts the gun's reload animation (46 ticks)");
+const acted = (v) => alice.propLog.some(([k, x]) => k === "frontline:act" && x === v);
+check(alice.propLog.filter(([k]) => k === "frontline:shot").length >= 4, "each shot bumps the shot counter the gun's model plays the fire animation from");
+check(acted(1), "taking the gun in hand plays its draw (frontline:act = 1)");
+check(acted(2) || acted(3), "a reload plays the gun's reload animation (frontline:act = 2 tactical, 3 empty)");
 check(alice.anims.some((a) => a.n === "animation.frontline.player.reload"), "others see the reload arm motion");
 
 // recoil: firing kicks the view upwards (pitch goes negative), then it settles part of the way back
 alice.rotation = { x: 0, y: 0 };
 alice.view = { x: 0, y: 0.5, z: -0.866 }; // into the sky, away from everyone
-world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+shoot(rifle);
 await advance(1);
 check(alice.rotation.x < 0, "recoil kicks the view up");
 await advance(5);
@@ -108,12 +119,12 @@ const buddy = world.getDimension("minecraft:overworld").spawnEntity("frontline:n
 const foeBefore = foe.health.currentValue;
 alice.view = { x: body.x / bl, y: body.y / bl, z: body.z / bl };
 await advance(20);
-world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+shoot(rifle);
 await advance(10);
 check(buddy.health.currentValue === 30, "friendly soldiers are not hit");
 check(foe.health.currentValue < foeBefore, "shots pass a teammate and hit the enemy behind");
 if (foe.isValid) {
-  world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+  shoot(rifle);
   await advance(10);
 }
 
@@ -124,11 +135,16 @@ check(alice.messages.some((m) => m.includes("Colt M4A1")), "the kill feed names 
 buddy.remove();
 const foe2 = world.getDimension("minecraft:overworld").spawnEntity("frontline:redfang_fighter", { x: 0.5, y: 64, z: 12.5 });
 alice.view = { x: 0, y: 0, z: 1 };
-alice.isSneaking = true; // crouching aims: a much tighter spread
-await advance(20);
-world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
 await advance(10);
-alice.isSneaking = false;
+rightClick(rifle); // right click: aim down the sights, a much tighter spread
+await advance(2);
+check(alice.props.get("frontline:ads") === 1 && alice.fov !== undefined && alice.fov < 70, "right click raises the sights and zooms the view");
+await advance(20);
+shoot(rifle);
+await advance(10);
+rightClick(rifle);
+await advance(2);
+check(alice.props.get("frontline:ads") === 0 && alice.fov === undefined, "a second right click lowers them and restores the view");
 check(!foe2.isValid, "one aimed burst to the head kills");
 check(alice.messages.some((m) => m.includes("HEADSHOT")), "the kill feed marks the headshot");
 for (const down of [true, false, true, false]) {
@@ -165,13 +181,13 @@ const pistol = new ItemStack("frontline:glock17", 1);
 alice.inventory.slots[0] = pistol;
 alice.inventory.slots[3] = new ItemStack("frontline:ammo_9mm", 34);
 alice.view = { x: 0, y: 0.3, z: -0.95 };
-await advance(10);
-world.afterEvents.itemUse.fire({ source: alice, itemStack: pistol });
-world.afterEvents.itemUse.fire({ source: alice, itemStack: pistol });
+await advance(25);
+shoot(pistol);
+shoot(pistol);
 await advance(1);
 check(weapons.magOf(alice, "frontline:glock17") === 16, "a semi-automatic fires once per press, however fast you press");
 alice.inventory.slots[0] = rifle;
-await advance(20);
+await advance(30);
 
 // ---- stoppages: a jam is cleared by double-tapping crouch, a malfunction strips and reloads
 alice.inventory.slots[0] = rifle;
@@ -179,12 +195,12 @@ alice.selectedSlotIndex = 0;
 weapons.GUNS[AR].jam = 1; // every round jams
 await advance(20);
 const beforeJam = weapons.magOf(alice, AR);
-world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+shoot(rifle);
 await advance(10);
 const kind = weapons.stoppage(alice, AR);
 check(kind === "jam" || kind === "malfunction", "a round can jam the gun");
 check(weapons.magOf(alice, AR) === beforeJam - 1, "a stoppage stops automatic fire after the round that jammed");
-world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+shoot(rifle);
 await advance(10);
 check(weapons.magOf(alice, AR) === beforeJam - 1, "a stopped gun does not fire");
 check(alice.bar.includes("JAMMED") || alice.bar.includes("MALFUNCTION"), "the status bar says the gun is stopped");
@@ -193,7 +209,7 @@ for (const down of [true, false, true, false]) {
   alice.isSneaking = down;
   await advance(2);
 }
-check(alice.cooldowns.some((c) => c.category === "frontline_m4a1" && c.ticks === (kind === "jam" ? 28 : 64)), "clearing plays the gun's clearing animation");
+check(acted(kind === "jam" ? 5 : 6), "clearing plays the gun's clearing animation");
 await advance(70);
 check(!weapons.stoppage(alice, AR), "double-tapping crouch clears the stoppage");
 check(weapons.magOf(alice, AR) === (kind === "jam" ? beforeJam - 2 : 30), "a jam loses the stuck round; a malfunction strips and reloads");
@@ -207,7 +223,7 @@ for (let i = 0; i < 40 && !other; i++) {
     await advance(60);
   }
   await advance(20);
-  world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
+  shoot(rifle);
   await advance(4);
   const k = weapons.stoppage(alice, AR);
   if (k && k !== kind) other = k;
@@ -241,11 +257,11 @@ check(!alice.inventory.slots[4] || alice.inventory.slots[4].amount === 0 || core
 check(att.fitted(alice.inventory.slots[0]).optic === "frontline:red_dot", "the gun remembers what is fitted");
 alice.selectedSlotIndex = 0;
 await advance(3);
-check(alice.cooldowns.some((c) => c.category === "frontline_att_red_dot" && c.ticks > 1), "holding it shows the red dot on the model (its cooldown category runs)");
+check(alice.props.get("frontline:a_optic") === att.attachment("frontline:red_dot").index, "holding it shows the red dot on the model (the optic slot property holds its index)");
 smith.swapAttachment(alice, 0, "optic", undefined);
 check(core.countItem(alice, "frontline:red_dot") === 1, "removing it gives the attachment back");
 await advance(3);
-check(alice.cooldowns.some((c) => c.category === "frontline_att_red_dot" && c.ticks === 1), "and hides it on the model");
+check(alice.props.get("frontline:a_optic") === 0, "and hides it on the model");
 // the laser sight paints a dot where you aim; the flashlight lights it; the night-vision scope sees in the dark
 const rifle2 = alice.inventory.slots[0];
 att.fit(rifle2, "side", "frontline:laser_light");
@@ -253,13 +269,13 @@ att.fit(rifle2, "optic", "frontline:night_vision_4x");
 alice.inventory.slots[0] = rifle2;
 alice.view = { x: body.x / bl, y: body.y / bl, z: body.z / bl };
 mc.particles.length = 0;
-alice.isSneaking = true;
+rightClick(rifle2);
 await advance(10);
 check(mc.particles.some((p) => p.effect === "frontline:laser_dot"), "a laser puts a red dot where the gun points");
 check(mc.placed.some((p) => p.type === "minecraft:light_block_13"), "a flashlight lights up where the gun points");
 check(alice.effects.has("night_vision"), "aiming through the night-vision scope gives night vision");
-check(alice.effects.has("slowness"), "a magnified scope zooms in while aiming");
-alice.isSneaking = false;
+check(alice.fov !== undefined && Math.abs(alice.fov - weapons.fovFor(4)) < 0.01, "aiming through a 4x scope zooms the view to 4x");
+rightClick(rifle2);
 att.fit(rifle2, "side", undefined);
 att.fit(rifle2, "optic", undefined);
 alice.inventory.slots[0] = rifle2;
@@ -270,8 +286,8 @@ check(mc.placed.at(-1).type === "minecraft:air", "the flashlight's light goes ou
 // ---- the rocket launcher fires a rocket entity; a hit explodes
 const launcher = new ItemStack("frontline:rpg7", 1);
 alice.inventory.slots[0] = launcher;
-await advance(10);
-world.afterEvents.itemUse.fire({ source: alice, itemStack: launcher });
+await advance(30);
+shoot(launcher);
 await advance(2);
 const rocket = entities.find((e) => e.typeId === "frontline:rocket");
 check(rocket && rocket.projectile.owner === alice && rocket.projectile.shot, "the RPG-7 fires a rocket owned by the player");
@@ -290,26 +306,103 @@ check(alice.health.currentValue === 16, "a medkit heals 8");
 check(alice.inventory.slots[2].amount === 1, "the medkit is used up");
 alice.selectedSlotIndex = 0;
 
-// ---- a tank: the turret follows the commander, any item fires the cannon
+// ---- a tank: the turret traverses towards the gunner's view; hotbar 1-3 pick APFSDS, HE, coax; left click fires
 const dim = world.getDimension("minecraft:overworld");
+alice.location = { x: 20.5, y: 64, z: -4.5 };
 const tank = dim.spawnEntity("frontline:tank", { x: 20.5, y: 64, z: 0.5 });
 await advance(2);
+check(tank.hasTag("fl_team_nato") && tank.props.get("frontline:team") !== 1, "a vehicle placed by a NATO player takes NATO colours");
 tank.riders = [alice];
 alice.ridingOn = tank;
 alice.rotation = { x: 10, y: 45 };
 tank.rotation = { x: 0, y: 0 };
 await advance(4);
-check(tank.props.get("frontline:turret") === 45, "the turret turns with the commander's view");
-check(tank.props.get("frontline:pitch") === 10, "the barrel follows the commander's pitch");
+const t4 = tank.props.get("frontline:turret");
+check(t4 > 0 && t4 < 45, "the turret traverses at its own speed, not in a snap");
+await advance(30);
+check(tank.props.get("frontline:turret") === 45, "and comes round to where the gunner looks");
+check(tank.props.get("frontline:pitch") === 9, "the gun depresses only as far as it can");
+check(vehicles.crewWeapon(alice) === tank, "alone in the tank, the driver works the guns");
+await advance(44); // past the last notice holding the status bar
+check(alice.bar.includes("APFSDS") && alice.bar.includes("READY"), "the gunner's status bar shows the weapons and the loaded cannon");
+alice.rotation = { x: 4, y: 0 }; // a little down: a level shot from the gun's height would pass over a light vehicle
+await advance(40);
 alice.inventory.slots[0] = rifle;
+alice.selectedSlotIndex = 0;
 const magInTank = weapons.magOf(alice, AR);
+const target = dim.spawnEntity("frontline:jeep", { x: 20.5, y: 64, z: 12.5 });
+await advance(2);
+target.removeTag("fl_team_nato");
+target.addTag("fl_team_redfang");
+target.props.set("frontline:team", 1);
+mc.sounds.length = 0;
+shoot(rifle);
+await advance(2);
+check(mc.sounds.some((x) => x.s === "frontline.tank_fire"), "left click fires the main gun");
+check(weapons.magOf(alice, AR) === magInTank, "the gun in hand does not fire from the gunner's seat");
+check(!target.isValid, "an APFSDS round destroys a light vehicle in one hit");
+await advance(2);
+const wreck = entities.find((e) => e.typeId === "frontline:wreck");
+check(wreck && wreck.props.get("frontline:kind") === 1, "a destroyed vehicle leaves its burnt-out wreck");
+check(JSON.parse(tank.getDynamicProperty("fl:ammo")).ap === 21, "the round came out of the tank's ammunition");
+alice.selectedSlotIndex = 1;
+mc.sounds.length = 0;
+shoot(rifle);
+await advance(2);
+check(!entities.some((e) => e.typeId === "frontline:tank_shell" && e.projectile.owner === alice), "the cannon must reload between rounds");
+await advance(125);
+shoot(rifle);
+await advance(2);
+check(entities.some((e) => e.typeId === "frontline:tank_shell" && e.projectile.owner === alice), "hotbar slot 2 loads and fires HE");
+alice.selectedSlotIndex = 2;
+mc.sounds.length = 0;
+shoot(rifle);
+await advance(4);
+check(mc.sounds.filter((x) => x.s === "frontline.fire_m249").length >= 2, "slot 3 fires the coaxial machine gun");
+const clouds = core.smokeClouds.length;
 world.afterEvents.itemUse.fire({ source: alice, itemStack: rifle });
 await advance(2);
-check(entities.some((e) => e.typeId === "frontline:tank_shell" && e.projectile.owner === alice), "using an item in the tank fires the cannon");
-check(weapons.magOf(alice, AR) === magInTank, "the gun does not fire from the tank");
+check(core.smokeClouds.length >= clouds + 4, "right click fires the smoke launchers");
+const gunner = makePlayer("Gus");
+tank.riders = [alice, gunner];
+gunner.ridingOn = tank;
+check(vehicles.operatorOf(tank) === gunner && !vehicles.crewWeapon(alice), "with a gunner aboard, he works the guns and the driver drives");
+tank.health.currentValue = 80;
+await advance(40);
+check(mc.particles.some((x) => x.effect === "frontline:damage_fire") && tank.health.currentValue < 80, "a badly damaged vehicle catches fire and burns");
 tank.riders = [];
 alice.ridingOn = undefined;
+gunner.ridingOn = undefined;
+gunner.remove();
 tank.remove();
+wreck.remove();
+alice.selectedSlotIndex = 0;
+
+// ---- an APC: a mobile spawn point with a 30 mm autocannon
+alice.location = { x: 30.5, y: 64, z: -4.5 };
+const apc = dim.spawnEntity("frontline:apc", { x: 30.5, y: 64, z: 0.5 });
+await advance(2);
+check(vehicles.spawnVehicles("nato", dim.id).includes(apc), "a NATO APC with a free seat is a NATO spawn point");
+vehicles.board(alice, apc);
+check(apc.riders[0] === alice && alice.ridingOn === apc, "deploying on an APC puts you in a seat");
+mc.sounds.length = 0;
+shoot(rifle);
+await advance(8);
+check(mc.sounds.some((x) => x.s === "frontline.autocannon"), "the APC's gunner fires its 30 mm autocannon");
+const left = JSON.parse(apc.getDynamicProperty("fl:ammo")).ac_he;
+check(left < 180, "the autocannon uses its ammunition");
+apc.riders = [];
+alice.ridingOn = undefined;
+const box = new ItemStack("frontline:ammo_box", 1);
+alice.inventory.slots[3] = box;
+alice.selectedSlotIndex = 3;
+alice.location = { x: 30.5, y: 64, z: 3.5 };
+world.afterEvents.itemUse.fire({ source: alice, itemStack: box });
+await advance(2);
+check(JSON.parse(apc.getDynamicProperty("fl:ammo")).ac_he > left, "an Ammo Box rearms vehicles nearby");
+alice.selectedSlotIndex = 0;
+alice.location = { x: 0.5, y: 64, z: 0.5 };
+apc.remove();
 
 // ---- conquest
 alice.location = { x: 0.5, y: 64, z: 0.5 };
@@ -323,7 +416,7 @@ check(b.points.every((p) => p.built), "every flag is built");
 check(b.hq.nato.built && b.hq.redfang.built, "both headquarters are built");
 check(getBlockType({ x: b.points[0].x, y: b.points[0].y, z: b.points[0].z }) === "frontline:flag_neutral", "flag bases start neutral");
 check(dim.getEntities({ tags: ["fl_flag_A"] }).length === 1, "flag A has its flag");
-check(dim.getEntities({ tags: ["fl_veh_nato"] }).length === 3, "NATO gets two jeeps and a tank");
+check(dim.getEntities({ tags: ["fl_veh_nato"] }).length === 4, "NATO gets two light vehicles, an APC and a tank");
 await advance(100);
 check(dim.getEntities({ tags: ["fl_bot_nato"] }).length > 0 && dim.getEntities({ tags: ["fl_bot_redfang"] }).length > 0, "both sides send soldiers");
 
@@ -367,8 +460,292 @@ await advance(220);
 check(dim.getEntities({ tags: ["fl_battle"] }).length === 0, "the battle's soldiers, vehicles and flags are cleared away");
 check(mc.commands.some((c) => c.startsWith("tickingarea remove fl_battle")), "the ticking area is removed");
 
+// ---- TaCZ-style handling: sprinting lowers the gun (using it switches the fire mode), 3-round bursts
+alice.inventory.slots[0] = rifle;
+alice.inventory.slots[1] = new ItemStack("frontline:ammo_556", 60);
+alice.selectedSlotIndex = 0;
+alice.view = { x: 0, y: 0.5, z: -0.866 };
+await advance(30);
+weapons.startReload(alice, AR);
+await advance(70);
+const magBefore = weapons.magOf(alice, AR);
+const modeSwitch = async () => {
+  alice.isSneaking = true;
+  rightClick(rifle);
+  await advance(12);
+  alice.isSneaking = false;
+  await advance(12);
+};
+alice.isSprinting = true;
+shoot(rifle);
+await advance(6);
+alice.isSprinting = false;
+check(weapons.magOf(alice, AR) === magBefore, "a sprinting player cannot fire (the gun is lowered)");
+await modeSwitch();
+check(weapons.fireMode(alice, AR) === "burst" && weapons.magOf(alice, AR) === magBefore, "shift + right click switches the gun to burst");
+shoot(rifle);
+await advance(12);
+check(weapons.magOf(alice, AR) === magBefore - 3, "burst fires exactly three rounds");
+await modeSwitch();
+shoot(rifle);
+shoot(rifle);
+await advance(12);
+check(weapons.fireMode(alice, AR) === "semi" && weapons.magOf(alice, AR) === magBefore - 4, "semi fires one round per press");
+await modeSwitch();
+check(weapons.fireMode(alice, AR) === "auto", "and back to automatic");
+
+// ---- C4: stick a charge, fire it with the detonator; a gun does not break blocks
+const c4 = new ItemStack("frontline:c4", 2);
+alice.inventory.slots[5] = c4;
+alice.selectedSlotIndex = 5;
+alice.view = { x: 0, y: -0.6, z: 0.8 };
+const boomsBefore = explosions.length;
+world.afterEvents.itemUse.fire({ source: alice, itemStack: c4 });
+await advance(2);
+check(entities.some((e) => e.typeId === "frontline:c4_charge" && e.dyn.get("fl:owner") === alice.id), "using C4 sticks a charge where you look");
+const det = new ItemStack("frontline:detonator", 1);
+alice.inventory.slots[6] = det;
+alice.selectedSlotIndex = 6;
+world.afterEvents.itemUse.fire({ source: alice, itemStack: det });
+await advance(10);
+check(explosions.length === boomsBefore + 1 && !entities.some((e) => e.typeId === "frontline:c4_charge"), "the detonator fires the charge");
+alice.selectedSlotIndex = 0;
+const brk = { itemStack: rifle, cancel: false };
+world.beforeEvents.playerBreakBlock.fire(brk);
+check(brk.cancel, "left clicking a block with a gun fires instead of breaking the block");
+
+// ---- sound and casings: shots throw casings, reloads play their parts, far players hear a late, muffled report
+mc.particles.length = 0;
+mc.sounds.length = 0;
+const bob = makePlayer("Bob");
+bob.location = { x: 0.5, y: 64, z: 200.5 };
+alice.inventory.slots[0] = rifle;
+alice.selectedSlotIndex = 0;
+alice.view = { x: 0, y: 0.5, z: -0.866 };
+await advance(30);
+shoot(rifle);
+await advance(2);
+check(mc.particles.some((p) => p.effect === "frontline:casing_brass" && p.vars && p.vars.vars["variable.eject"]), "each shot throws a spent brass casing out of the port");
+check(mc.sounds.some((x) => x.s === "frontline.fire_m4a1"), "the M4A1 fires with its own report");
+check(!bob.heard.includes("frontline.distant_rifle"), "the report has not yet reached a player 200 blocks away");
+await advance(14);
+check(bob.heard.includes("frontline.distant_rifle"), "and arrives about 12 ticks later, muffled (sound at 343 m/s)");
+check(mc.sounds.some((x) => x.s === "frontline.casing"), "casings tinkle as they land");
+bob.remove();
+mc.sounds.length = 0;
+weapons.startReload(alice, AR);
+await advance(70);
+check(mc.sounds.some((x) => x.s === "frontline.mag_out") && mc.sounds.some((x) => x.s === "frontline.mag_in"), "a reload plays the magazine coming out and going in, in step with the animation");
+
+// ---- Red Fang: soldiers, the IED, the Molotov, the technical's machine gun
+const teamsMod = await load("teams.js");
+const picks = new Set(Array.from({ length: 300 }, () => teamsMod.pickSoldier("redfang")));
+check(["frontline:redfang_gunner", "frontline:redfang_shotgunner", "frontline:redfang_demolition"].every((t) => picks.has(t)), "Red Fang sends machine gunners, shotgunners and demolitionists");
+const iedItem = new ItemStack("frontline:ied", 2);
+alice.inventory.slots[7] = iedItem;
+alice.selectedSlotIndex = 7;
+alice.view = { x: 0, y: -0.7, z: 0.7 };
+world.afterEvents.itemUse.fire({ source: alice, itemStack: iedItem });
+await advance(2);
+const ied = entities.find((e) => e.typeId === "frontline:ied_charge");
+check(ied, "using an IED plants it on the ground");
+const booms = explosions.length;
+const walker = dim.spawnEntity("frontline:redfang_fighter", { x: ied.location.x + 5, y: 64, z: ied.location.z });
+await advance(70);
+check(explosions.length === booms, "an IED does not go off with nobody near");
+walker.location = { ...ied.location };
+await advance(20);
+check(explosions.length === booms + 1, "an armed IED blows when an enemy steps near it");
+const molo = dim.spawnEntity("frontline:molotov", { x: 3.5, y: 64, z: 3.5 });
+const burning = dim.spawnEntity("frontline:redfang_fighter", { x: 3.5, y: 64, z: 4.0 });
+world.afterEvents.projectileHitBlock.fire({ projectile: molo, dimension: dim, location: { x: 3.5, y: 64, z: 3.5 }, source: alice });
+await advance(12);
+check(burning.onFire > 0, "a Molotov leaves burning fuel that sets anyone in it alight");
+burning.remove();
+const tech = dim.spawnEntity("frontline:jeep", { x: 30.5, y: 64, z: 0.5 });
+await advance(2);
+tech.props.set("frontline:team", 1);
+const driver = makePlayer("Dan");
+tech.riders = [driver, makePlayer("Pat"), alice];
+alice.ridingOn = tech;
+alice.selectedSlotIndex = 2;
+alice.view = { x: 0, y: 0.2, z: 1 };
+mc.sounds.length = 0;
+world.afterEvents.playerSwingStart.fire({ player: alice, heldItemStack: undefined, swingSource: "Attack" });
+await advance(4);
+check(mc.sounds.filter((x) => x.s === "frontline.fire_pkm").length >= 2, "left click in a technical's back seat fires its mounted PKM");
+await advance(44); // past any kill notice holding the status bar
+check(alice.bar.includes("PKM"), "the gunner's status bar shows the gun and its heat");
+tech.riders = [];
+alice.ridingOn = undefined;
+tech.remove();
+
+// ---- stealth: soldiers must spot a player before their side targets him
+const ballistics = await load("ballistics.js");
+for (const e of [...entities]) if (/nato_|redfang_/.test(e.typeId)) e.remove();
+alice.location = { x: 200.5, y: 64, z: 0.5 };
+alice.view = { x: 0, y: 0, z: -1 };
+alice.inventory.slots[alice.selectedSlotIndex] = undefined;
+alice.isSneaking = false;
+await advance(200); // whatever the Red Fang knew of her has gone stale
+check(!alice.hasTag("fl_seen_redfang"), "a side forgets a player it has not seen for a while");
+const sentry = dim.spawnEntity("frontline:redfang_fighter", { x: 200.5, y: 64, z: -19.5 });
+sentry.view = { x: 0, y: 0, z: -1 }; // looking away from her
+await advance(60);
+check(!alice.hasTag("fl_seen_redfang") && stealth.awarenessOf(sentry, alice) === 0, "a soldier looking the other way does not notice a player");
+check(stealth.stealthText(alice).includes("HIDDEN"), "the status bar says HIDDEN while enemies are near but unaware");
+sentry.view = { x: 0, y: 0, z: 1 }; // turns round: she stands in the open in daylight, 20 blocks off
+alice.seen.length = 0;
+await advance(30);
+check(stealth.awarenessOf(sentry, alice) > 10 && !alice.hasTag("fl_seen_redfang"), "spotting takes a moment: awareness builds up first");
+check(alice.seen.some((x) => x.effect === "frontline:alert_suspicious"), "a suspicious soldier shows a yellow ? to the player it is noticing");
+await advance(40);
+check(alice.hasTag("fl_seen_redfang"), "a soldier that has seen a player long enough spots him and his side can target him");
+check(alice.seen.some((x) => x.effect === "frontline:alert_spotted"), "the soldier shows a red ! when it spots the player");
+check(stealth.stealthText(alice).includes("DETECTED"), "the status bar says DETECTED");
+const mate = dim.spawnEntity("frontline:redfang_fighter", { x: 230.5, y: 64, z: -19.5 });
+mate.view = { x: 1, y: 0, z: 0 };
+sentry.view = { x: 0, y: 0, z: -1 };
+await advance(200);
+check(!alice.hasTag("fl_seen_redfang"), "out of sight for 8 seconds, the player is lost again");
+// at night, crouched, the same soldier takes much longer
+mc.env.light = 0;
+mc.env.time = 18000;
+alice.isSneaking = true;
+sentry.view = { x: 0, y: 0, z: 1 };
+for (const e of [mate]) e.remove();
+await advance(60);
+const nightAware = stealth.awarenessOf(sentry, alice);
+check(nightAware > 0 && nightAware < 100 && !alice.hasTag("fl_seen_redfang"), "crouching in the dark slows spotting right down");
+check(stealth.stealthText(alice).includes("SUSPICIOUS"), "the status bar says SUSPICIOUS while a soldier is noticing her");
+mc.env.light = 15;
+mc.env.time = 6000;
+alice.isSneaking = false;
+// a wall hides her completely
+dim.fillBlocks(new mc.BlockVolume({ x: 196, y: 64, z: -10 }, { x: 205, y: 68, z: -10 }), "minecraft:stone");
+sentry.view = { x: 0, y: 0, z: -1 };
+await advance(200);
+sentry.view = { x: 0, y: 0, z: 1 };
+const behindWall = stealth.awarenessOf(sentry, alice);
+await advance(60);
+check(stealth.awarenessOf(sentry, alice) <= behindWall && !alice.hasTag("fl_seen_redfang"), "a soldier cannot see through a wall");
+// gunfire is heard: a suppressed shot only close by, a loud one far around
+sentry.view = { x: 0, y: 0, z: -1 };
+await advance(200);
+const looks = sentry.looked ?? 0;
+stealth.noise(alice, alice.location, 10);
+check(stealth.awarenessOf(sentry, alice) < 30, "a suppressed shot is not heard 20 blocks away");
+stealth.noise(alice, alice.location, 56);
+check(stealth.awarenessOf(sentry, alice) >= 45 && (sentry.looked ?? 0) > looks, "a loud shot is heard and the soldier turns to look");
+dim.fillBlocks(new mc.BlockVolume({ x: 196, y: 64, z: -10 }, { x: 205, y: 68, z: -10 }), "minecraft:air");
+sentry.remove();
+await advance(200);
+// a silent takedown from behind with the knife
+const knife = new ItemStack("frontline:combat_knife", 1);
+alice.inventory.slots[alice.selectedSlotIndex] = knife;
+alice.isSneaking = true; // creeping up: walking up behind him, he would hear her
+const guard = dim.spawnEntity("frontline:redfang_fighter", { x: 200.5, y: 64, z: -1.0 });
+guard.view = { x: 0, y: 0, z: -1 }; // facing away from her
+await advance(1);
+const cashK = econ.money(alice);
+check(stealth.canTakeDown(guard, alice), "an unaware soldier with his back turned can be taken down");
+world.afterEvents.entityHitEntity.fire({ damagingEntity: alice, hitEntity: guard });
+await advance(2);
+check(!guard.isValid && econ.money(alice) >= cashK + 100, "the knife from behind kills him silently, with a takedown bonus");
+const wary = dim.spawnEntity("frontline:redfang_fighter", { x: 200.5, y: 64, z: -1.0 });
+wary.view = { x: 0, y: 0, z: 1 }; // facing her
+await advance(1);
+check(!stealth.canTakeDown(wary, alice), "a soldier facing you cannot be taken down");
+alice.isSneaking = false;
+world.afterEvents.entityHitEntity.fire({ damagingEntity: alice, hitEntity: wary });
+await advance(2);
+check(alice.hasTag("fl_seen_redfang"), "a failed knife attack gives you away");
+wary.remove();
+alice.inventory.slots[alice.selectedSlotIndex] = undefined;
+// with stealth off, soldiers see everyone at once
+core.updateSettings({ stealth: false });
+await advance(8);
+check(alice.hasTag("fl_seen_redfang"), "with stealth off, every enemy player is fair game");
+core.updateSettings({ stealth: true });
+
+// ---- combat tactics: pinned down by near misses, falling back, grenades
+const pinned = dim.spawnEntity("frontline:redfang_fighter", { x: 200.5, y: 64, z: 15.5 });
+pinned.view = { x: 0, y: 0, z: -1 };
+await advance(1);
+const eyeA = alice.getHeadLocation();
+const past = { x: 1.6, y: 0, z: 15 };
+const pl = Math.hypot(past.x, past.y, past.z);
+for (let i = 0; i < 4; i++) {
+  ballistics.launch(alice, eyeA, { x: past.x / pl, y: 0, z: past.z / pl }, { speed: 45, drag: 0.001, damage: 8, headshot: 2, weapon: "test" });
+  await advance(1);
+}
+check(tactics.suppressionOf(pinned) >= 50 && pinned.effects.has("slowness"), "bullets cracking past a soldier pin him down (slower)");
+check(stealth.awarenessOf(pinned, alice) >= 80, "a near miss puts the soldier on alert");
+const wild = dim.spawnEntity("frontline:bullet", { x: 200.5, y: 65.5, z: 14.5 });
+wild.projectile.owner = pinned;
+wild.vel = { x: 0, y: 0, z: -4 };
+await advance(3);
+check(!wild.isValid || Math.abs(wild.vel.x) + Math.abs(wild.vel.y) > 0.001, "a pinned-down soldier's shots go wild or never leave cover");
+pinned.health.currentValue = 8;
+await advance(22);
+check(pinned.events.includes("frontline:retreat") && pinned.effects.has("regeneration"), "a badly hurt soldier falls back and patches himself up");
+await advance(170);
+check(pinned.events.includes("frontline:regroup"), "and returns to the fight a while later");
+pinned.remove();
+Object.assign(tactics.GRENADIERS, GRENADIERS);
+const thrower = dim.spawnEntity("frontline:redfang_fighter", { x: 200.5, y: 64, z: 16.5 });
+dim.fillBlocks(new mc.BlockVolume({ x: 196, y: 64, z: 8 }, { x: 205, y: 68, z: 8 }), "minecraft:stone");
+stealth.reveal(alice, "redfang", 400);
+/** @type {any[]} */
+const thrown = [];
+world.afterEvents.entitySpawn.subscribe(({ entity }) => { if (entity.typeId === "frontline:frag_grenade") thrown.push(entity); });
+await advance(240);
+const nade = thrown.find((e) => e.projectile?.owner === thrower);
+check(nade && nade.projectile.shot && nade.projectile.shot.z < 0, "a soldier lobs a grenade at a known enemy hiding behind cover");
+dim.fillBlocks(new mc.BlockVolume({ x: 196, y: 64, z: 8 }, { x: 205, y: 68, z: 8 }), "minecraft:air");
+thrower.remove();
+for (const k of Object.keys(tactics.GRENADIERS)) delete tactics.GRENADIERS[k];
+await advance(80);
+alice.location = { x: 0.5, y: 64, z: 0.5 };
+
+// ---- an AI crew fights on its own; a medic patches up the wounded
+const aiTank = dim.spawnEntity("frontline:tank", { x: 60.5, y: 64, z: 0.5 });
+await advance(2);
+aiTank.removeTag("fl_team_nato");
+vehicles.paint(aiTank, "redfang");
+aiTank.rotation = { x: 0, y: 0 };
+vehicles.crewWithAI(aiTank);
+const shellsBefore = entities.filter((e) => e.typeId === "frontline:tank_shell").length;
+const prey = dim.spawnEntity("frontline:nato_rifleman", { x: 60.5, y: 64, z: 24.5 });
+mc.sounds.length = 0;
+await advance(60);
+check(aiTank.events.includes("frontline:ai_crew_redfang"), "an AI crew drives its tank on the flags its side does not hold");
+check(entities.filter((e) => e.typeId === "frontline:tank_shell").length > shellsBefore || mc.sounds.some((x) => x.s === "frontline.tank_fire"),
+  "its turret finds an enemy and fires on its own");
+const hijacker = makePlayer("Hal");
+hijacker.addTag("fl_team_nato");
+aiTank.riders = [hijacker];
+hijacker.ridingOn = aiTank;
+await advance(2);
+check(aiTank.riders.length === 0, "an enemy player cannot climb into an AI-crewed vehicle");
+const friend = makePlayer("Fay");
+friend.addTag("fl_team_redfang");
+aiTank.riders = [friend];
+friend.ridingOn = aiTank;
+await advance(2);
+check(!vehicles.hasAICrew(aiTank) && aiTank.events.includes("frontline:ai_crew_off"), "a player of its side takes over from the AI crew");
+aiTank.riders = [];
+friend.ridingOn = undefined;
+for (const e of [aiTank, prey, hijacker, friend]) e.remove();
+const medic = dim.spawnEntity("frontline:nato_medic", { x: 50.5, y: 64, z: 0.5 });
+const wounded = dim.spawnEntity("frontline:nato_rifleman", { x: 52.5, y: 64, z: 0.5 });
+wounded.health.currentValue = 10;
+await advance(42);
+check(wounded.health.currentValue > 10, "a combat medic patches up a wounded soldier of his side");
+medic.remove();
+wounded.remove();
+
 // ---- money: funding on a timer, bounties for kills, the Armory
-const econ = await load("economy.js");
 const shop = await load("shop.js");
 check(econ.money(alice) >= 1000, "players start with money");
 const cash0 = econ.money(alice);

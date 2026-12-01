@@ -1,0 +1,392 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "frontline:apc",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "is_experimental": false,
+      "properties": {
+        "frontline:team": {
+          "type": "int",
+          "range": [
+            0,
+            1
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "frontline:turret": {
+          "type": "float",
+          "range": [
+            -180.0,
+            180.0
+          ],
+          "default": 0.0,
+          "client_sync": true
+        },
+        "frontline:pitch": {
+          "type": "float",
+          "range": [
+            -45.0,
+            30.0
+          ],
+          "default": 0.0,
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {
+      "frontline:seats_nato": {
+        "minecraft:rideable": {
+          "seat_count": 6,
+          "family_types": [
+            "player"
+          ],
+          "interact_text": "action.interact.ride.horse",
+          "pull_in_entities": false,
+          "crouching_skip_interact": true,
+          "seats": [
+            {
+              "position": [
+                0.719,
+                1.381,
+                1.375
+              ]
+            },
+            {
+              "position": [
+                0.0,
+                2.006,
+                0.25
+              ]
+            },
+            {
+              "position": [
+                0.312,
+                1.381,
+                -1.375
+              ],
+              "rotate_rider_by": -90
+            },
+            {
+              "position": [
+                -0.312,
+                1.381,
+                -1.375
+              ],
+              "rotate_rider_by": 90
+            },
+            {
+              "position": [
+                0.312,
+                1.381,
+                -2.5
+              ],
+              "rotate_rider_by": -90
+            },
+            {
+              "position": [
+                -0.312,
+                1.381,
+                -2.5
+              ],
+              "rotate_rider_by": 90
+            }
+          ]
+        }
+      },
+      "frontline:seats_redfang": {
+        "minecraft:rideable": {
+          "seat_count": 6,
+          "family_types": [
+            "player"
+          ],
+          "interact_text": "action.interact.ride.horse",
+          "pull_in_entities": false,
+          "crouching_skip_interact": true,
+          "seats": [
+            {
+              "position": [
+                0.719,
+                1.381,
+                1.375
+              ]
+            },
+            {
+              "position": [
+                0.0,
+                2.006,
+                0.25
+              ]
+            },
+            {
+              "position": [
+                0.312,
+                1.381,
+                -1.375
+              ],
+              "rotate_rider_by": -90
+            },
+            {
+              "position": [
+                -0.312,
+                1.381,
+                -1.375
+              ],
+              "rotate_rider_by": 90
+            },
+            {
+              "position": [
+                0.312,
+                1.381,
+                -2.5
+              ],
+              "rotate_rider_by": -90
+            },
+            {
+              "position": [
+                -0.312,
+                1.381,
+                -2.5
+              ],
+              "rotate_rider_by": 90
+            }
+          ]
+        }
+      },
+      "frontline:ai_crew_nato": {
+        "minecraft:navigation.walk": {
+          "can_path_over_water": false,
+          "avoid_water": true,
+          "can_walk": true,
+          "can_pass_doors": false,
+          "can_open_doors": false,
+          "avoid_damage_blocks": true
+        },
+        "minecraft:behavior.move_to_block": {
+          "priority": 3,
+          "tick_interval": 40,
+          "search_range": 64,
+          "search_height": 10,
+          "goal_radius": 7,
+          "stay_duration": 200,
+          "speed_multiplier": 0.9,
+          "start_chance": 1.0,
+          "target_selection_method": "nearest",
+          "target_blocks": [
+            "frontline:flag_neutral",
+            "frontline:flag_redfang"
+          ]
+        }
+      },
+      "frontline:ai_crew_redfang": {
+        "minecraft:navigation.walk": {
+          "can_path_over_water": false,
+          "avoid_water": true,
+          "can_walk": true,
+          "can_pass_doors": false,
+          "can_open_doors": false,
+          "avoid_damage_blocks": true
+        },
+        "minecraft:behavior.move_to_block": {
+          "priority": 3,
+          "tick_interval": 40,
+          "search_range": 64,
+          "search_height": 10,
+          "goal_radius": 7,
+          "stay_duration": 200,
+          "speed_multiplier": 0.9,
+          "start_chance": 1.0,
+          "target_selection_method": "nearest",
+          "target_blocks": [
+            "frontline:flag_neutral",
+            "frontline:flag_nato"
+          ]
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "frontline_vehicle",
+          "apc",
+          "inanimate"
+        ]
+      },
+      "minecraft:health": {
+        "value": 260,
+        "max": 260
+      },
+      "minecraft:collision_box": {
+        "width": 2.6,
+        "height": 2.3
+      },
+      "minecraft:movement": {
+        "value": 0.27
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:input_ground_controlled": {},
+      "minecraft:rideable": {
+        "seat_count": 6,
+        "family_types": [
+          "player"
+        ],
+        "interact_text": "action.interact.ride.horse",
+        "pull_in_entities": false,
+        "crouching_skip_interact": true,
+        "seats": [
+          {
+            "position": [
+              0.719,
+              1.381,
+              1.375
+            ]
+          },
+          {
+            "position": [
+              0.0,
+              2.006,
+              0.25
+            ]
+          },
+          {
+            "position": [
+              0.312,
+              1.381,
+              -1.375
+            ],
+            "rotate_rider_by": -90
+          },
+          {
+            "position": [
+              -0.312,
+              1.381,
+              -1.375
+            ],
+            "rotate_rider_by": 90
+          },
+          {
+            "position": [
+              0.312,
+              1.381,
+              -2.5
+            ],
+            "rotate_rider_by": -90
+          },
+          {
+            "position": [
+              -0.312,
+              1.381,
+              -2.5
+            ],
+            "rotate_rider_by": 90
+          }
+        ]
+      },
+      "minecraft:variable_max_auto_step": {
+        "base_value": 1.0625,
+        "controlled_value": 1.0625,
+        "jump_prevented_value": 1.0625
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1.0
+      },
+      "minecraft:persistent": {},
+      "minecraft:nameable": {},
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0,
+        "breathes_water": true
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": false
+          },
+          {
+            "cause": "suffocation",
+            "deals_damage": false
+          },
+          {
+            "cause": "projectile",
+            "damage_multiplier": 0.08
+          },
+          {
+            "cause": "entity_attack",
+            "damage_multiplier": 0.1
+          },
+          {
+            "cause": "fire",
+            "damage_multiplier": 0.25
+          },
+          {
+            "cause": "fire_tick",
+            "damage_multiplier": 0.25
+          }
+        ]
+      },
+      "minecraft:is_hidden_when_invisible": {}
+    },
+    "events": {
+      "frontline:paint_nato": {
+        "set_property": {
+          "frontline:team": 0
+        },
+        "remove": {
+          "component_groups": [
+            "frontline:seats_redfang"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "frontline:seats_nato"
+          ]
+        }
+      },
+      "frontline:paint_redfang": {
+        "set_property": {
+          "frontline:team": 1
+        },
+        "remove": {
+          "component_groups": [
+            "frontline:seats_nato"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "frontline:seats_redfang"
+          ]
+        }
+      },
+      "frontline:ai_crew_nato": {
+        "add": {
+          "component_groups": [
+            "frontline:ai_crew_nato"
+          ]
+        }
+      },
+      "frontline:ai_crew_redfang": {
+        "add": {
+          "component_groups": [
+            "frontline:ai_crew_redfang"
+          ]
+        }
+      },
+      "frontline:ai_crew_off": {
+        "remove": {
+          "component_groups": [
+            "frontline:ai_crew_nato",
+            "frontline:ai_crew_redfang"
+          ]
+        }
+      }
+    }
+  }
+}

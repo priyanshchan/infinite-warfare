@@ -1,5 +1,5 @@
 """The 3D models of everything that is not held in the hand: the AI soldiers (with their gear and their
-guns), the jeep and the tank, the projectiles, the capture flag and the blocks with shapes of their own.
+guns), the vehicle palettes, the projectiles, the capture flag and the blocks with shapes of their own.
 
 Everything is built with modelkit: boxes in Bedrock model space (Y up, the model faces -Z, its right side
 on -X), each face painted texel by texel. Models painted at res 2 carry two texels per pixel.
@@ -129,6 +129,12 @@ OUTFITS = {
                           vest="#4b5534", helmet="#56603a", gloves="#2a2a26", boots="#2e2a22", hair="#3a2a1a", ghillie=True),
     "nato_heavy": dict(team="nato", skin=1, uniform=("#5b6a3c", [("#3f4b29", 0.55), ("#6e5a3a", 0.62), ("#2a2d22", 0.72)]),
                        vest="#3f4a2c", helmet="#4f5934", gloves="#2a2a26", boots="#2e2a22", hair="#1a1410", heavy=True),
+    "nato_gunner": dict(team="nato", skin=2, uniform=("#5b6a3c", [("#3f4b29", 0.55), ("#6e5a3a", 0.62), ("#2a2d22", 0.72)]),
+                        vest="#3f4a2c", helmet="#56603a", gloves="#2a2a26", boots="#2e2a22", hair="#7a5a32", ammo=True),
+    "nato_breacher": dict(team="nato", skin=5, uniform=("#8a8060", [("#6e6a48", 0.5), ("#a89870", 0.62), ("#5a4a36", 0.74)]),
+                          vest="#4a4a3e", helmet="#5a5848", gloves="#2a2a26", boots="#3a3226", hair="#1a1410", goggles=True),
+    "nato_medic": dict(team="nato", skin=0, uniform=("#5b6a3c", [("#3f4b29", 0.55), ("#6e5a3a", 0.62), ("#2a2d22", 0.72)]),
+                       vest="#56603a", helmet="#56603a", gloves="#2a2a26", boots="#2e2a22", hair="#3a2a1a", medic=True),
     # Red Fang
     "redfang_black": dict(team="redfang", skin=5, uniform=("#26262a", []), vest="#3a3a32", mask="#18181b", gloves="#1a1a1c",
                           boots="#1e1c1a", pants="#202024", headgear="beanie", headgear_col="#202024"),
@@ -139,6 +145,12 @@ OUTFITS = {
     "redfang_sniper": dict(team="redfang", skin=4, uniform=("#5a5040", [("#4a4234", 0.55), ("#6a5e48", 0.65)]), vest="#3a3428",
                            mask="#18181b", gloves="#2a2620", boots="#2a2420", pants="#4a4234", headgear="hood",
                            headgear_col="#4a4234", ghillie=True),
+    "redfang_gunner": dict(team="redfang", skin=2, uniform=("#3a3226", []), vest="#26221c", mask="#18181b", gloves="#1a1a1c",
+                           boots="#1e1c1a", pants="#2c2a24", headgear="beanie", headgear_col="#2a2a26", heavy=True),
+    "redfang_shotgunner": dict(team="redfang", skin=5, uniform=("#4a3a2e", []), vest="#2a2622", mask="#7e1a17", gloves="#2a2620",
+                               boots="#2a2420", pants="#3a3a40", headgear="cap", headgear_col="#7e1a17"),
+    "redfang_demolition": dict(team="redfang", skin=1, uniform=("#5a4a32", []), vest="#3a2e20", mask="#18181b", gloves="#2a2620",
+                               boots="#2a2420", pants="#4a4234", headgear="hood", headgear_col="#5a4a32"),
     "redfang_rpg": dict(team="redfang", skin=3, uniform=("#33332e", []), vest="#26261f", mask="#7e1a17", gloves="#1a1a1c",
                         boots="#1e1c1a", pants="#2a2a26", headgear="beanie", headgear_col="#7e1a17", heavy=True),
 }
@@ -161,7 +173,7 @@ def soldier_gun(name):
 def gun_cubes(g):
     """Every box of a held model (all its bones below `item`), in model space: the parts carry no rotation of
     their own at rest, so the boxes can be gathered into one bone."""
-    skeleton = {b[0] for b in H.SKELETON} | {"item"}
+    skeleton = {b[0] for b in H.SKELETON} | {"item", "ads", "sway"}
     return [c for b in g.model.bones if b.name not in skeleton for c in b.cubes]
 
 
@@ -235,6 +247,11 @@ def soldier(key, outfit_key, res=2):
             face.hline(face.h - 2, "#2a2a26")  # goggle band
         nvg = head.cube((-1, 29, -5.6), (2, 2, 1))
         paint(nvg, "#26262a", noise=2)
+        if o.get("goggles"):  # ballistic goggles pushed up on the helmet
+            gog = head.cube((-4, 29.4, -4.9), (8, 2, 1))
+            paint(gog, "#1e1e20", noise=2)
+            gog.front.fill("#c98a2a", 1 * k, 1, 3 * k + 1, gog.front.h - 1)
+            gog.front.fill("#c98a2a", 5 * k - 1, 1, 7 * k, gog.front.h - 1)
         head.cube((-4.8, 28, -1), (1, 2, 2), inflate=0.1).fill("#3a3a36")  # rail mounts
         head.cube((3.8, 28, -1), (1, 2, 2), inflate=0.1).fill("#3a3a36")
         for face in (hd.right, hd.left):  # chin strap
@@ -301,6 +318,20 @@ def soldier(key, outfit_key, res=2):
         paint(radio, "#2a2a2a", noise=3)
         ant = body.cube((-3.2, 24, 3.2), (1, 9, 1), inflate=-0.35)
         paint(ant, "#1a1a1a", noise=1)
+        if o.get("ammo"):  # a 200-round pouch on the front and a spare can on the pack
+            pouch = body.cube((-3.8, 12.6, -4.2), (4, 3, 2))
+            paint(pouch, "#4a5530", noise=3, seed=seed + 72)
+            can = body.cube((-2.5, 19.5, 5.6), (5, 3, 2))
+            paint(can, "#55603a", noise=3, seed=seed + 73)
+            can.top.fill("#2a2a26", 1 * k, 0, 4 * k, can.top.h)
+        if o.get("medic"):  # the aid bag on the back, with its white band and green cross
+            bag = body.cube((-3.5, 13.5, 5.6), (7, 7, 3))
+            paint(bag, "#4b5534", noise=4, seed=seed + 74)
+            bf = bag.back
+            bf.fill("#e8e8e0", 0, 1 * k, bf.w, 2 * k)
+            cx, cy = bf.w // 2, bf.h // 2 + k
+            bf.fill("#2e6a3a", cx - k, cy - 2 * k, cx + k, cy + 2 * k)
+            bf.fill("#2e6a3a", cx - 2 * k, cy - k, cx + 2 * k, cy + k)
         if o.get("heavy"):
             for i, x in enumerate((-2.5, 0.5)):
                 r = body.cube((x, 20, 5.2), (2, 9, 2))
@@ -340,6 +371,9 @@ def soldier(key, outfit_key, res=2):
                     if rng.random() < 0.5:
                         face.px(rng.randrange(face.w), y, "#3d4529")
         outer = arm.right if side == "right" else arm.left
+        if o.get("medic"):  # white armbands
+            for face in arm.sides:
+                face.fill("#e8e8e0", 0, 6 * k, face.w, 8 * k)
         if team == "nato" and side == "left":
             emblem(outer, "nato", cy=3 * k, r=int(1.5 * k))
         if team == "redfang" and side == "left":  # red armband
@@ -379,7 +413,6 @@ def soldier(key, outfit_key, res=2):
         c.res = res
         c.bone = "gun"
         gun.cubes.append(c)
-    gun.locators = {"muzzle": [round(H.GRIP[0], 3), round(H.GRIP[1] + g.muzzle[0], 3), round(H.GRIP[2] - g.muzzle[1], 3)]}
     m.gun_scale = H.SCALE
     return m
 
@@ -409,205 +442,8 @@ def panel(c, pal, seed, lines=True, rivet=True, camo=True):
     return c
 
 
-def wheel(m, name, pivot, x0, size=12, width=4, res=1):
-    b = m.bone(name, pivot, "body")
-    px, py, pz = pivot
-    tire = b.cube((x0, py - size / 2, pz - size / 2), (width, size, size))
-    paint(tire, "#1e1f22", noise=3)
-    for f in tire.faces:
-        for i in range(0, max(f.w, f.h), 2):
-            if f is tire.top or f is tire.bottom or f is tire.front or f is tire.back:
-                f.hline(i % f.h, "#2c2d31")  # tread
-    for f in (tire.right, tire.left):
-        f.border("#141416")
-    tire2 = b.cube((x0, py - size / 2, pz - size / 2), (width, size, size), rotation=(45, 0, 0), pivot=pivot, inflate=-0.9)
-    paint(tire2, "#1e1f22", noise=3)
-    hub_x = x0 - 0.3 if x0 < 0 else x0 + width - 0.7
-    hub = b.cube((hub_x, py - 3, pz - 3), (1, 6, 6))
-    paint(hub, "#5a5e46", noise=2)
-    hub.right.fill("#8a8a80", 2, 2, 4, 4)
-    hub.left.fill("#8a8a80", 2, 2, 4, 4)
-    return b
-
-
-def jeep():
-    m = Model("vehicle_jeep", bounds=(5.0, 3.0, 1.0))
-    m.bone("root", (0, 0, 0))
-    m.bone("body", (0, 0, 0), "root")
-    mg = m.bone("mounted_gun", (0, 16, 14), "body")
-    m.bone("antenna", (12, 16, 22), "body")
-    return m
-
-
-def build_jeep(team):
-    pal = vehicle_palette(team)
-    m = jeep()
-    b = {bn.name: bn for bn in m.bones}
-    body = b["body"]
-    s = 7 if team == "nato" else 8
-    frame = body.cube((-12, 5, -30), (24, 3, 58))
-    paint(frame, "#26272a", noise=3)
-    tub = panel(body.cube((-14, 8, -14), (28, 9, 40)), pal, s)
-    hood = panel(body.cube((-13, 8, -31), (26, 9, 17)), pal, s + 1)
-    hood.front.fill(shade(pal["base"], 0.8))
-    emblem(hood.front, team, r=5)  # insignia on the hood
-    grille = body.cube((-9, 9, -32), (18, 7, 1))
-    paint(grille, "#1e1f22", noise=2)
-    for x in range(1, grille.front.w, 2):
-        grille.front.vline(x, "#3a3c40")
-    for x in (-12, 8):
-        lamp = body.cube((x, 13, -32.5), (4, 3, 1))
-        paint(lamp, "#f4ecc0", noise=1)
-        lamp.front.fill("#fff6d0")
-        lamp.front.border("#2a2a2a")
-    for z, n in ((-30, "f"), (17, "r")):
-        fender = panel(body.cube((-16, 12, z), (32, 2, 13)), pal, s + 2, rivet=False)
-    bumper_f = body.cube((-15, 5, -34), (30, 3, 2))
-    paint(bumper_f, "#26272a", noise=2)
-    bumper_r = body.cube((-15, 5, 26), (30, 3, 2))
-    paint(bumper_r, "#26272a", noise=2)
-    for x in (-13, 10):
-        tl = body.cube((x, 13, 26), (3, 2, 1))
-        paint(tl, "#c8302c", noise=1)
-    spare = body.cube((-5, 9, 26.5), (10, 10, 3))
-    paint(spare, "#1e1f22", noise=2)
-    spare.back.fill("#5a5e46", 3, 3, 7, 7)
-    jerry = panel(body.cube((8, 17, 20), (5, 6, 3)), dict(pal, spots=None), s + 3, camo=False)
-    # cabin
-    dash = body.cube((-13, 17, -14), (26, 4, 3))
-    paint(dash, "#2a2b2e", noise=2)
-    dash.back.fill("#7fd08a", 4, 1, 8, 3)  # gauges
-    dash.back.fill("#d9c040", 10, 1, 12, 3)
-    for x in (-13, 12):
-        post = body.cube((x, 17, -14), (1, 11, 1))
-        paint(post, pal["trim"], noise=2)
-    top = body.cube((-13, 28, -14), (26, 1, 1))
-    paint(top, pal["trim"], noise=2)
-    glass = body.cube((-12, 18, -13.6), (24, 10, 0))
-    for f in glass.faces:
-        f.fill("#8fb8cc")
-        for i in range(0, f.w, 7):
-            for j in range(min(f.h, 4)):
-                f.px(i + j, j, "#d8eef6")
-    for x in (-11, 3):
-        seat = body.cube((x, 17, -10), (8, 3, 8))
-        paint(seat, pal["seat"], noise=3)
-        back = body.cube((x, 20, -3), (8, 8, 2))
-        paint(back, pal["seat"], noise=3)
-    bench = body.cube((-12, 17, 8), (24, 3, 8))
-    paint(bench, pal["seat"], noise=3)
-    bback = body.cube((-12, 20, 15), (24, 7, 2))
-    paint(bback, pal["seat"], noise=3)
-    col = body.cube((-8.5, 18, -12), (1, 6, 1), rotation=(-35, 0, 0), pivot=(-8, 18, -12))
-    paint(col, "#1a1a1a", noise=1)
-    wheel_ = body.cube((-11, 22, -10), (6, 6, 1), rotation=(-35, 0, 0), pivot=(-8, 25, -10))
-    paint(wheel_, "#1a1a1a", noise=1)
-    wheel_.front.fill("#3a3a3a", 2, 2, 4, 4)
-    for x in (-14, 13):  # roll bar
-        post = body.cube((x, 17, 4), (1, 14, 1))
-        paint(post, "#2a2b2e", noise=2)
-    rb = body.cube((-14, 31, 4), (28, 1, 1))
-    paint(rb, "#2a2b2e", noise=2)
-    for i, (x, z) in enumerate(((-15.5, -21), (13.5, -21), (-15.5, 17), (13.5, 17))):
-        wheel(m, ["wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr"][i], (x + 2, 6, z + 6), x, 12, 4)
-    # Red Fang technicals carry a pintle-mounted machine gun; NATO jeeps a long radio whip.
-    mg = b["mounted_gun"]
-    post = mg.cube((-1, 16, 13), (2, 10, 2))
-    paint(post, "#2a2b2e", noise=2)
-    gun = mg.cube((-1.5, 26, 4), (3, 3, 14))
-    paint(gun, "#2c2f34", noise=2)
-    barrel = mg.cube((-0.5, 27, -8), (1, 1, 12))
-    paint(barrel, "#1a1b1e", noise=1)
-    shield = mg.cube((-5, 25, 6), (10, 6, 1))
-    paint(shield, pal["base"], pal["spots"], s + 5, noise=3)
-    ammo = mg.cube((1.5, 24, 9), (3, 3, 4))
-    paint(ammo, "#4f5a34", noise=2)
-    ant = b["antenna"].cube((12, 17, 22), (1, 24, 1), inflate=-0.3)
-    paint(ant, "#1a1a1a", noise=1)
-    return m
-
-
-def build_tank(team):
-    pal = vehicle_palette(team)
-    m = Model("vehicle_tank", bounds=(7.0, 4.0, 1.5))
-    m.bone("root", (0, 0, 0))
-    body = m.bone("body", (0, 0, 0), "root")
-    turret = m.bone("turret", (0, 17, 2), "body")
-    barrel = m.bone("barrel", (0, 21, -14), "turret")
-    s = 30 if team == "nato" else 31
-    for x0 in (-24, 16):  # tracks with road wheels and sprockets
-        track = body.cube((x0, 0, -38), (8, 10, 76))
-        paint(track, "#26272a", noise=3)
-        for f in (track.top, track.bottom, track.front, track.back):
-            for row in range(0, f.h, 3):
-                f.hline(row, "#3a3b3f")
-        outer = track.right if x0 < 0 else track.left
-        outer.fill("#1c1d20", 0, 2, outer.w, outer.h - 2)
-        for i in range(7):
-            z = -33 + i * 10
-            wx = x0 - 0.6 if x0 < 0 else x0 + 7.6
-            w = body.cube((wx, 1, z), (1, 7, 7))
-            paint(w, "#3e4228", noise=2)
-            (w.right if x0 < 0 else w.left).fill("#6a6e50", 2, 2, 5, 5)
-    lower = panel(body.cube((-16, 3, -36), (32, 9, 72)), pal, s)
-    deck = panel(body.cube((-24, 12, -34), (48, 5, 70)), pal, s + 1)
-    emblem(deck.right, team, r=4)
-    emblem(deck.left, team, r=4)
-    glacis = panel(body.cube((-16, 5, -44), (32, 8, 9), rotation=(-28, 0, 0), pivot=(0, 12, -36)), pal, s + 2)
-    for x in (-14, 10):
-        lamp = body.cube((x, 13, -35), (4, 3, 1))
-        paint(lamp, "#f4ecc0", noise=1)
-    grille = body.cube((-12, 17, 22), (24, 1, 10))
-    paint(grille, "#1e1f22", noise=2)
-    for y in range(0, grille.top.h, 2):
-        grille.top.hline(y, "#3a3c40")
-    for x in (-10, 6):
-        ex = body.cube((x, 13, 35), (4, 3, 2))
-        paint(ex, "#3a3330", noise=3)
-        ex.back.fill("#121212", 1, 1, 3, 2)
-    for i, z in enumerate((-30, 28)):
-        box = panel(body.cube((-22, 17, z - 3), (6, 3, 6)), pal, s + 10 + i, rivet=False)
-        box2 = panel(body.cube((16, 17, z - 3), (6, 3, 6)), pal, s + 12 + i, rivet=False)
-    # turret
-    tb = panel(turret.cube((-14, 17, -12), (28, 9, 28)), pal, s + 3)
-    emblem(tb.right, team, r=4)
-    emblem(tb.left, team, r=4)
-    for side, sx in ((-1, -14), (1, 8)):
-        cheek = panel(turret.cube((sx, 17, -18), (6, 8, 8), rotation=(0, side * 20, 0), pivot=(sx + 3, 21, -12)), pal, s + 4)
-    bustle = panel(turret.cube((-12, 18, 16), (24, 7, 8)), pal, s + 5)
-    rack = turret.cube((-13, 25, 17), (26, 2, 8))
-    paint(rack, "#2a2b2e", noise=2)
-    for i in range(3):
-        crate = turret.cube((-10 + i * 7, 27, 18), (6, 3, 5))
-        paint(crate, "#5a6a3a" if i % 2 == 0 else "#6a5030", noise=4, seed=s + i)
-    cup = panel(turret.cube((2, 26, -2), (8, 3, 8)), pal, s + 6, rivet=False)
-    hatch = turret.cube((-9, 26, 2), (7, 1, 7))
-    paint(hatch, shade(pal["base"], 0.85), noise=3)
-    hmg = turret.cube((5, 29, -6), (2, 2, 8))
-    paint(hmg, "#2c2f34", noise=2)
-    hb = turret.cube((5.5, 29.5, -14), (1, 1, 8))
-    paint(hb, "#1a1b1e", noise=1)
-    for side_x in (-16, 13):
-        for j in range(3):
-            sm = turret.cube((side_x, 22 + (j % 2), -8 + j * 3), (3, 2, 2))
-            paint(sm, "#3a3d30", noise=2)
-    for x, h in ((-11, 26), (10, 20)):
-        ant = turret.cube((x, 26, 20), (1, h, 1), inflate=-0.35)
-        paint(ant, "#1a1a1a", noise=1)
-    # barrel
-    mant = panel(barrel.cube((-6, 17, -17), (12, 9, 5)), pal, s + 7, rivet=False)
-    sleeve = barrel.cube((-2.5, 19, -34), (5, 5, 17))
-    paint(sleeve, pal["base"], pal["spots"], s + 8, cell=5, noise=3)
-    tube = barrel.cube((-1.5, 20, -62), (3, 3, 28))
-    paint(tube, shade(pal["base"], 0.9), noise=3)
-    evac = barrel.cube((-2, 19.5, -48), (4, 4, 5))
-    paint(evac, shade(pal["base"], 0.8), noise=2)
-    brake = barrel.cube((-2.5, 19, -67), (5, 5, 5))
-    paint(brake, "#2a2b2e", noise=2)
-    brake.front.fill("#0a0a0a", 3, 3, 7, 7)
-    for f in (brake.right, brake.left):
-        f.fill("#0a0a0a", 2, 2, f.w - 2, 4)
-    return m
+# The vehicles themselves are built in veh_light.py (HMMWV, technical), veh_tanks.py (M1A2, T-72B) and veh_apc.py
+# (8x8 APC), with the palette and panel painting above.
 
 
 # =========================================================================== projectiles
@@ -640,6 +476,13 @@ def projectile_models():
     for f in flame.faces:
         f.fill("#ffb040")
     out["rocket"] = m
+    m = Model("projectile_buckshot", bounds=(1, 1, 0))
+    b = m.bone("root", (0, 0, 0))
+    for dx, dz in ((-1, 0), (1, 0), (0, 1)):  # a few pellets in a loose cloud
+        c = b.cube((dx - 0.5, -0.5, dz - 0.5), (1, 1, 1))
+        for f in c.faces:
+            f.fill("#d8d8d0")
+    out["buckshot"] = m
 
     m = Model("projectile_tank_shell", bounds=(1.5, 1.5, 0))
     b = m.bone("root", (0, 0, 0))
@@ -651,7 +494,9 @@ def projectile_models():
         f.fill("#ff9030")
     out["tank_shell"] = m
 
-    for key, builder in (("frag_grenade", H.frag_grenade), ("smoke_grenade", H.smoke_grenade)):
+    for key, builder in (("frag_grenade", H.frag_grenade), ("smoke_grenade", H.smoke_grenade),
+                         ("flashbang", H.flashbang), ("c4_charge", H.c4), ("molotov", H.molotov),
+                         ("ied_charge", H.ied)):
         g = builder()
         m = Model(f"projectile_{key}", bounds=(1, 1, 0))
         bone = m.bone("root", (0, 0, 0))
@@ -855,6 +700,10 @@ def _ammo_50bmg(g):
     _rounds(g, 3, 36, 2.4, 12, 5.6)
 
 
+def _ammo_545(g):
+    _rounds(g, 5, 18, 1.0, 7, 2.8, case="#7a7f56")
+
+
 def _ammo_762x39(g):
     _rounds(g, 4, 18, 1.4, 6, 3.4, case="#9a8a5a")
 
@@ -900,7 +749,7 @@ def _field_ration(g):
 PROPS = {"ammo_9mm": _ammo_9mm, "ammo_45acp": _ammo_45acp, "ammo_556": _ammo_556, "ammo_762x39": _ammo_762x39,
          "ammo_762x54r": _ammo_762x54r, "ammo_338": _ammo_338, "ammo_12g": _ammo_12g, "ammo_84mm": _ammo_84mm,
          "ammo_pg7v": _ammo_pg7v, "ammo_50ae": _ammo_50ae, "ammo_57": _ammo_57, "ammo_762x51": _ammo_762x51,
-         "ammo_50bmg": _ammo_50bmg, "field_ration": _field_ration}
+         "ammo_50bmg": _ammo_50bmg, "ammo_545": _ammo_545, "field_ration": _field_ration}
 
 
 def props():

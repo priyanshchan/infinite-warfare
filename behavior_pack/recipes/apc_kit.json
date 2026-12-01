@@ -1,0 +1,37 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "frontline:apc_kit"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "BRB",
+      "BCB",
+      "OOO"
+    ],
+    "key": {
+      "B": {
+        "item": "minecraft:iron_block"
+      },
+      "R": {
+        "item": "minecraft:redstone_block"
+      },
+      "C": {
+        "item": "minecraft:chest"
+      },
+      "O": {
+        "item": "minecraft:coal_block"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "frontline:apc_kit",
+      "count": 1
+    }
+  }
+}

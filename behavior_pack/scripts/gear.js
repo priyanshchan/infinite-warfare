@@ -6,6 +6,7 @@ import {
 } from "./core.js";
 import { GUNS } from "./weapons.js";
 import { award, displayName } from "./teams.js";
+import { rearmNear } from "./vehicles.js";
 
 /** Teammates of a player within `radius` (including the player). @param {import("@minecraft/server").Player} player @param {number} radius */
 function squadAround(player, radius) {
@@ -89,7 +90,9 @@ export function init() {
           }
         }
       }
-      if (given === 0) {
+      const vehicles = rearmNear(player, 6);
+      if (vehicles) notify(player, `§aRearmed ${vehicles} vehicle${vehicles > 1 ? "s" : ""}`);
+      if (given === 0 && vehicles === 0) {
         notify(player, "§7Nobody here carries a gun");
         return true;
       }

@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "frontline:flashbang",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/models/projectiles/flashbang"
+      },
+      "geometry": {
+        "default": "geometry.frontline.projectile_flashbang"
+      },
+      "animations": {
+        "scale": "animation.frontline.projectile.small"
+      },
+      "scripts": {
+        "animate": [
+          "scale"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.frontline.single"
+      ]
+    }
+  }
+}

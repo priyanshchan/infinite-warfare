@@ -5,6 +5,9 @@
     "frontline_ak47": {
       "textures": "textures/items/frontline/ak47"
     },
+    "frontline_ak74": {
+      "textures": "textures/items/frontline/ak74"
+    },
     "frontline_ammo_12g": {
       "textures": "textures/items/frontline/ammo_12g"
     },
@@ -19,6 +22,9 @@
     },
     "frontline_ammo_50bmg": {
       "textures": "textures/items/frontline/ammo_50bmg"
+    },
+    "frontline_ammo_545": {
+      "textures": "textures/items/frontline/ammo_545"
     },
     "frontline_ammo_556": {
       "textures": "textures/items/frontline/ammo_556"
@@ -50,6 +56,9 @@
     "frontline_angled_grip": {
       "textures": "textures/items/frontline/angled_grip"
     },
+    "frontline_apc_kit": {
+      "textures": "textures/items/frontline/apc_kit"
+    },
     "frontline_awm": {
       "textures": "textures/items/frontline/awm"
     },
@@ -65,6 +74,9 @@
     "frontline_bipod": {
       "textures": "textures/items/frontline/bipod"
     },
+    "frontline_c4": {
+      "textures": "textures/items/frontline/c4"
+    },
     "frontline_carl_gustaf": {
       "textures": "textures/items/frontline/carl_gustaf"
     },
@@ -74,6 +86,9 @@
     "frontline_combat_knife": {
       "textures": "textures/items/frontline/combat_knife"
     },
+    "frontline_compact_suppressor": {
+      "textures": "textures/items/frontline/compact_suppressor"
+    },
     "frontline_compensator": {
       "textures": "textures/items/frontline/compensator"
     },
@@ -82,6 +97,9 @@
     },
     "frontline_deagle": {
       "textures": "textures/items/frontline/deagle"
+    },
+    "frontline_detonator": {
+      "textures": "textures/items/frontline/detonator"
     },
     "frontline_drum_mag": {
       "textures": "textures/items/frontline/drum_mag"
@@ -101,6 +119,9 @@
     "frontline_flash_hider": {
       "textures": "textures/items/frontline/flash_hider"
     },
+    "frontline_flashbang": {
+      "textures": "textures/items/frontline/flashbang"
+    },
     "frontline_flashlight": {
       "textures": "textures/items/frontline/flashlight"
     },
@@ -119,11 +140,17 @@
     "frontline_heavy_stock": {
       "textures": "textures/items/frontline/heavy_stock"
     },
+    "frontline_hk416": {
+      "textures": "textures/items/frontline/hk416"
+    },
     "frontline_holo_magnifier": {
       "textures": "textures/items/frontline/holo_magnifier"
     },
     "frontline_holo_sight": {
       "textures": "textures/items/frontline/holo_sight"
+    },
+    "frontline_ied": {
+      "textures": "textures/items/frontline/ied"
     },
     "frontline_jeep_kit": {
       "textures": "textures/items/frontline/jeep_kit"
@@ -140,6 +167,9 @@
     "frontline_m1911": {
       "textures": "textures/items/frontline/m1911"
     },
+    "frontline_m24": {
+      "textures": "textures/items/frontline/m24"
+    },
     "frontline_m249": {
       "textures": "textures/items/frontline/m249"
     },
@@ -151,6 +181,9 @@
     },
     "frontline_medkit": {
       "textures": "textures/items/frontline/medkit"
+    },
+    "frontline_molotov": {
+      "textures": "textures/items/frontline/molotov"
     },
     "frontline_mp5": {
       "textures": "textures/items/frontline/mp5"
@@ -197,14 +230,23 @@
     "frontline_rpg7": {
       "textures": "textures/items/frontline/rpg7"
     },
+    "frontline_saiga12": {
+      "textures": "textures/items/frontline/saiga12"
+    },
     "frontline_scar_h": {
       "textures": "textures/items/frontline/scar_h"
+    },
+    "frontline_skeleton_stock": {
+      "textures": "textures/items/frontline/skeleton_stock"
     },
     "frontline_smoke_grenade": {
       "textures": "textures/items/frontline/smoke_grenade"
     },
     "frontline_sniper_12x": {
       "textures": "textures/items/frontline/sniper_12x"
+    },
+    "frontline_sniper_16x": {
+      "textures": "textures/items/frontline/sniper_16x"
     },
     "frontline_stubby_grip": {
       "textures": "textures/items/frontline/stubby_grip"
@@ -220,6 +262,9 @@
     },
     "frontline_variable_6x": {
       "textures": "textures/items/frontline/variable_6x"
+    },
+    "frontline_vector": {
+      "textures": "textures/items/frontline/vector"
     },
     "frontline_vertical_grip": {
       "textures": "textures/items/frontline/vertical_grip"

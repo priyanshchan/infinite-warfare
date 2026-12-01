@@ -147,6 +147,7 @@ class Cube:
         self.top = Face(self.img, d, 0, w, d)
         self.bottom = Face(self.img, d + w, 0, w, d)
         self.uv = None
+        self.flat = None  # a flat colour: all faces map to one texel of the model's palette (no texture space)
 
     @property
     def faces(self):
@@ -183,6 +184,15 @@ class Bone:
 
     def cube(self, origin, size, inflate=0.0, rotation=None, pivot=None):
         c = Cube(origin, size, inflate, rotation, pivot, self.res)
+        c.bone = self.name
+        self.cubes.append(c)
+        return c
+
+    def flat_cube(self, origin, size, color, inflate=0.0, rotation=None, pivot=None):
+        """A cube of one flat colour that takes no texture space (its faces share a palette texel)."""
+        c = Cube(origin, (1, 1, 1), inflate, rotation, pivot, self.res)
+        c.size = tuple(int(v) for v in size)
+        c.flat = color
         c.bone = self.name
         self.cubes.append(c)
         return c
@@ -384,8 +394,17 @@ class Model:
 
     # ---------------------------------------------------------------- packing
     def pack(self):
-        cubes = [c for b in self.bones for c in b.cubes]
+        cubes = [c for b in self.bones for c in b.cubes if c.flat is None]
+        flats = [c for b in self.bones for c in b.cubes if c.flat is not None]
         r = self.res
+        palette_colors = sorted({c.flat for c in flats})
+        palette = None
+        if palette_colors:  # one texel per flat colour, packed like a cube
+            palette = Cube((0, 0, 0), (1, 1, 1), res=r)
+            palette.img = Image.new("RGBA", (len(palette_colors) * r, r), TRANSPARENT)
+            for i, col in enumerate(palette_colors):
+                palette.img.paste(Image.new("RGBA", (r, r), rgba(col)), (i * r, 0))
+            cubes = cubes + [palette]
         order = sorted(cubes, key=lambda c: (-c.img.height, -c.img.width))
         for tw, th in self.SIZES:
             x = y = shelf = 0
@@ -409,6 +428,9 @@ class Model:
                 for c, px, py in placed:
                     c.uv = (px, py)
                     tex.paste(c.img, (px * r, py * r))
+                if palette is not None:
+                    for c in flats:
+                        c.uv = (palette.uv[0] + palette_colors.index(c.flat), palette.uv[1])
                 self.texture = tex
                 self.units = (tw, th)
                 return tex
@@ -433,6 +455,8 @@ class Model:
         rng = np.random.default_rng(zlib.crc32(self.name.encode()))
         for b in self.bones:
             for c in b.cubes:
+                if c.flat is not None:
+                    continue
                 for face in c.faces:
                     x0, y0 = c.uv[0] + face.x, c.uv[1] + face.y
                     _enhance(out[y0 * k:(y0 + face.h) * k, x0 * k:(x0 + face.w) * k],
@@ -446,18 +470,27 @@ class Model:
             self.pack()
         num = lambda v: int(v) if float(v).is_integer() else round(float(v), 4)
         bones = []
+        skip = getattr(self, "export_skip", set())  # helper bones kept for previews, not written
+        bound = False
         for b in self.bones:
+            if b.name in skip:
+                continue
             jb = {"name": b.name}
-            if b.parent:
+            if b.parent and b.parent not in skip:
                 jb["parent"] = b.parent
+            if getattr(b, "binding", None):
+                jb["binding"] = b.binding
+                bound = True
             jb["pivot"] = [num(v) for v in b.pivot]
             if b.rotation:
                 jb["rotation"] = [num(v) for v in b.rotation]
             if b.cubes:
                 jb["cubes"] = []
                 for c in b.cubes:
-                    jc = {"origin": [num(v) for v in c.origin], "size": list(c.size),
-                          "uv": list(c.uv)}
+                    jc = {"origin": [num(v) for v in c.origin], "size": list(c.size), "uv": list(c.uv)}
+                    if c.flat is not None:  # every face samples the one palette texel
+                        jc["uv"] = {f: {"uv": list(c.uv), "uv_size": [1, 1]}
+                                    for f in ("north", "south", "east", "west", "up", "down")}
                     if c.inflate:
                         jc["inflate"] = num(c.inflate)
                     if c.rotation:
@@ -468,7 +501,7 @@ class Model:
                 jb["locators"] = {k: [num(v) for v in p] for k, p in b.locators.items()}
             bones.append(jb)
         return {
-            "format_version": "1.12.0",
+            "format_version": "1.16.0" if bound else "1.12.0",
             "minecraft:geometry": [{
                 "description": {
                     "identifier": f"geometry.{NAMESPACE}.{self.name}",

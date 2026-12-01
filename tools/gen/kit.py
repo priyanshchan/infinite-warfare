@@ -14,8 +14,10 @@ with the middle of the hand on the grip at the origin.
 
 Bones (the same names on every gun, so animations and future attachments line up)
 -------------------------------------------------------------------------------
-    item                      hold transform (rotation, position, scale) per view
+    item                      hold transform (rotation, position, scale) per view; bound to the hand in game
+     ads > sway               first-person view layers (aim-down-sights / sprint pose; sway, bob, draw)
       gun                     the whole weapon; reload/jam animations tilt it
+        hand_r, hand_l        first-person arms (gloves and sleeves; held.build_gun adds them)
         frame                 the static parts (not "body": that name is the player's torso)
         mag > def_mag         the magazine (drops out on reloads); extended mags will sit beside def_mag
         bolt, charging_handle, slide, pump, cover, rocket, shell   moving parts (where the gun has them)
@@ -78,8 +80,16 @@ class Held:
         self.bones = {}
         item = self.model.bone("item", GRIP, "rightItem")
         item.scale = SCALE
+        # In the game the item bone is bound to the hand holding it; the player skeleton above it is only for the
+        # previews (viewer.py, holds.py) and is not written out.
+        item.binding = "q.item_slot_to_bone_name(c.item_slot)"
+        self.model.export_skip = {name for name, _p, _v in SKELETON}
         self.bones["item"] = item
-        self.bones["gun"] = self.model.bone("gun", GRIP, "item")
+        # View layers between the hold and the gun (first person, see viewmodel.py): `ads` carries the aim-down-sights
+        # and sprint poses, `sway` the breathing, walk bob and draw; actions animate `gun` and the parts below it.
+        self.bones["ads"] = self.model.bone("ads", GRIP, "item")
+        self.bones["sway"] = self.model.bone("sway", GRIP, "ads")
+        self.bones["gun"] = self.model.bone("gun", GRIP, "sway")
         self.part("frame", 0, 0)
         self.cur = self.bones["frame"]
         self.muzzle = (0.0, 0.0)
@@ -107,7 +117,6 @@ class Held:
         moving part such as a pistol's slide), with an optional def_<slot> child for the factory part.
         `bore` is the barrel radius at a muzzle mount; `length` the usable rail length."""
         att = self.part(f"att_{slot}", f, u, s, parent=parent)
-        att.locators = {slot: [round(v, 3) for v in self.at(f, u, s)]}
         self.mounts[slot] = {"f": f, "u": u, "s": s, "length": length, "bore": bore, "parent": parent}
         if default:
             self.part(f"def_{slot}", f, u, s, parent=f"att_{slot}")
@@ -129,6 +138,21 @@ class Held:
         c = target.cube(origin, size, inflate, rotation, piv)
         c.ext = (f0, f0 + size[1], u0, u0 + size[2], s0, s0 + size[0])
         paint(c, color, noise, self.seed + len(target.cubes) * 7)
+        return c
+
+    def flat(self, f0, f1, u0, u1, s0, s1, color, inflate=0.0, roll=0.0, pivot=None, bone=None):
+        """A box of one flat colour that takes no texture space (scope housings, reticles)."""
+        size = (max(1, round(s1 - s0)), max(1, round(f1 - f0)), max(1, round(u1 - u0)))
+        origin = (GRIP[0] + s0, GRIP[1] + f0, GRIP[2] - (u0 + size[2]))
+        rotation = piv = None
+        if roll:
+            pf, pu = pivot[:2] if pivot else ((f0 + f1) / 2, (u0 + u1) / 2)
+            ps = pivot[2] if pivot and len(pivot) > 2 else (s0 + s1) / 2
+            piv = self.at(pf, pu, ps)
+            rotation = (0, roll, 0)
+        target = self.bones[bone] if bone else self.cur
+        c = target.flat_cube(origin, size, color, inflate, rotation, piv)
+        c.ext = (f0, f0 + size[1], u0, u0 + size[2], s0, s0 + size[0])
         return c
 
     def rod(self, f0, f1, cu, cs, r, color, noise=2, bone=None, facets=None):
@@ -280,7 +304,8 @@ class Held:
     def finish(self):
         self.model.pack()
         f, u = self.muzzle
-        self.bones["gun"].locators = {"muzzle": [round(v, 3) for v in self.at(f, u)]}
+        # No locators: the game rejects a model whose locator names repeat, and the scripts place muzzle effects
+        # themselves.
         return self
 
 

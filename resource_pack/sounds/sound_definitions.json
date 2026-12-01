@@ -384,6 +384,772 @@
           "load_on_low_memory": true
         }
       ]
+    },
+    "frontline.mag_out": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/mag_out",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.mag_in": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/mag_in",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.bolt_back": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/bolt_back",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.bolt_forward": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/bolt_forward",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.slide_back": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 12.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/slide_back",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.slide_forward": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 12.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/slide_forward",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.pump": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 20.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/pump",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.bolt_open": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/bolt_open",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.bolt_close": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/bolt_close",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.shell_in": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 12.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/shell_in",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.draw": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 10.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/draw",
+          "volume": 0.6,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.ads": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 6.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/ads",
+          "volume": 0.5,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.cover": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/cover",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.rocket_load": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/rocket_load",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.casing": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 10.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/casing_1",
+          "volume": 0.5,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/casing_2",
+          "volume": 0.5,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/casing_3",
+          "volume": 0.5,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.casing_shell": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 10.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/casing_shell_1",
+          "volume": 0.5,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/casing_shell_2",
+          "volume": 0.5,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/casing_shell_3",
+          "volume": 0.5,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.distant_light": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/distant_light_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/distant_light_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/distant_light_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.distant_rifle": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/distant_rifle_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/distant_rifle_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/distant_rifle_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.distant_heavy": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/distant_heavy_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/distant_heavy_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/distant_heavy_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.molotov": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 40.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/molotov",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_burn": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_burn",
+          "volume": 0.7,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.ied_beep": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 12.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/ied_beep",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.autocannon": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 140.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/autocannon",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_glock17": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 96.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_glock17_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_glock17_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_glock17_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_m1911": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 96.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_m1911_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_m1911_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_m1911_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_deagle": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 128.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_deagle_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_deagle_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_deagle_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_mp5": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 96.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_mp5_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_mp5_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_mp5_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_ump45": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 96.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_ump45_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_ump45_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_ump45_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_p90": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 96.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_p90_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_p90_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_p90_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_vector": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 96.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_vector_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_vector_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_vector_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_m4a1": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 128.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_m4a1_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_m4a1_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_m4a1_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_hk416": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 128.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_hk416_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_hk416_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_hk416_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_ak47": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 128.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_ak47_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_ak47_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_ak47_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_ak74": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 128.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_ak74_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_ak74_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_ak74_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_scar_h": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 128.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_scar_h_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_scar_h_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_scar_h_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_m249": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 128.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_m249_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_m249_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_m249_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_pkm": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 128.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_pkm_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_pkm_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_pkm_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_svd": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 160.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_svd_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_svd_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_svd_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_m24": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 160.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_m24_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_m24_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_m24_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_awm": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 160.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_awm_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_awm_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_awm_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_barrett": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 160.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_barrett_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_barrett_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_barrett_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_rem870": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 128.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_rem870_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_rem870_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_rem870_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_saiga12": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 128.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_saiga12_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_saiga12_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_saiga12_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
     }
   }
 }

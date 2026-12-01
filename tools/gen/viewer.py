@@ -134,8 +134,9 @@ def draw(canvas, project, model: Model, anim, show=("body", "head", "rightArm", 
     for b in model.bones:
         for c in b.cubes:
             u, v = c.uv
+            flat = getattr(c, "flat", None)
             for tl, tr, bl, (du, dv, tw, th), light in faces(c.origin, c.size, c.inflate):
-                if tw == 0 or th == 0:
+                if (tw == 0 or th == 0) and flat is None:
                     continue
                 pts = np.array([tl, tr, bl], float)
                 if c.rotation:
@@ -144,6 +145,11 @@ def draw(canvas, project, model: Model, anim, show=("body", "head", "rightArm", 
                 pts = transform(pts, b.name, bones, anim)
                 scr, z = project(pts)
                 if scr is None:
+                    continue
+
+                if flat is not None:
+                    col = np.array([int(flat.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)], np.float32)
+                    canvas.quad(scr, z, lambda s, t, col=col: (np.broadcast_to(col, s.shape + (3,)), np.ones(s.shape, bool)), light)
                     continue
 
                 def sample(s, t, u=u + du, v=v + dv, tw=tw, th=th):
@@ -194,7 +200,7 @@ def first_person(model, hold, size=(480, 300), fov=70.0, extra=None):
     anim = dict(FIRST_PERSON_ARM)
     anim.update(hold_anim(hold, "first"))
     anim.update(extra or {})
-    draw(canvas, project, model, anim, show=("rightArm",))
+    draw(canvas, project, model, anim, show=())  # the game hides the arm while an item is held
     img = canvas.image()
     d = ImageDraw.Draw(img)
     d.line([(size[0] / 2 - 6, size[1] / 2), (size[0] / 2 + 6, size[1] / 2)], fill=(255, 255, 255))
@@ -286,8 +292,11 @@ def sample(anim, t):
 def frames(key, action, times, view="first"):
     """Renders a held gun at several moments of one of its animations (first or third person)."""
     import gunanims
-    from held import ALL
-    g = ALL[key]().finish()
+    from held import build_gun
+    g = build_gun(key)
+    for b in g.model.bones:  # attachments stay hidden until fitted
+        if b.name.startswith("a_"):
+            b.cubes = []
     a = gunanims.build(key)[action].json()
     imgs = []
     for t in times:

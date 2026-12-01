@@ -17,10 +17,6 @@
         "value": "item.frontline.big_box.name"
       },
       "minecraft:max_stack_size": 16,
-      "minecraft:cooldown": {
-        "category": "frontline_att_big_box",
-        "duration": 0.05
-      },
       "minecraft:can_destroy_in_creative": false
     }
   }

@@ -16,6 +16,13 @@ import held as H
 import models as M
 from defs import BP, NS, ROOT, RP, item_ids
 from viewer import icon_render
+import veh_apc
+import veh_light
+import veh_tanks
+
+# The deployment kits' icons: the vehicle they deploy (NATO's).
+VEHICLE_ICONS = {"jeep_kit": veh_light.build_humvee, "tank_kit": veh_tanks.build_tank_nato,
+                 "apc_kit": lambda: veh_apc.build_apc("nato")}
 
 OUTLINE = (24, 22, 20, 255)
 
@@ -50,7 +57,7 @@ def icon_for(key, g):
 
 
 def vehicle_icon(model):
-    return outline(brighten(icon_render(model, {}, yaw=140.0, pitch=25.0, size=32, margin=1)))
+    return outline(brighten(icon_render(model, {}, yaw=-35.0, pitch=25.0, size=32, margin=1)))
 
 
 def brighten(img, f=1.22):
@@ -69,10 +76,8 @@ def items():
     for key in item_ids():
         if key in built:
             img = icon_for(key, built[key])
-        elif key == "jeep_kit":
-            img = vehicle_icon(M.build_jeep("nato"))
-        elif key == "tank_kit":
-            img = vehicle_icon(M.build_tank("nato"))
+        elif key in VEHICLE_ICONS:
+            img = vehicle_icon(VEHICLE_ICONS[key]())
         else:
             raise KeyError(f"no icon for {key}")
         img.save(out / f"{key}.png")
@@ -108,7 +113,7 @@ def pack_icon():
     top, bottom = np.array([200, 120, 60]), np.array([30, 28, 30])
     bg = (top[None, None, :] * (1 - d[..., None]) + bottom[None, None, :] * d[..., None]).astype(np.uint8)
     img = Image.fromarray(np.dstack([bg, np.full((size, size), 255, np.uint8)]), "RGBA")
-    tank = M.build_tank("nato")
+    tank = veh_tanks.build_tank_nato()
     img.alpha_composite(icon_render(tank, {}, yaw=145.0, pitch=18.0, size=200, margin=4), (50, 60))
     soldier = M.soldier("nato_rifleman", "nato_woodland")
     pose = {"rightArm": ((-90.0, -8.0, 0.0), (0, 0, 0), 1.0), "leftArm": ((-86.0, 38.0, 0.0), (0, 0, 0), 1.0),
@@ -117,6 +122,52 @@ def pack_icon():
     for path in (BP / "pack_icon.png", RP / "pack_icon.png"):
         img.save(path)
     return img
+
+
+QUESTION = [
+    "....####....",
+    "...######...",
+    "..###..###..",
+    "..##....##..",
+    "........##..",
+    ".......###..",
+    "......###...",
+    ".....###....",
+    ".....##.....",
+    ".....##.....",
+    "............",
+    ".....##.....",
+    ".....##.....",
+]
+BANG = [
+    "....####....",
+    "....####....",
+    "....####....",
+    "....####....",
+    "....####....",
+    ".....##.....",
+    ".....##.....",
+    ".....##.....",
+    "............",
+    "............",
+    "....####....",
+    "....####....",
+]
+
+
+def alerts():
+    """The soldiers' alert marks over their heads: a yellow "?" (suspicious) and a red "!" (spotted you)."""
+    img = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    for ox, art, fill, light in ((0, QUESTION, hexc("#f2c230"), hexc("#fff0a0")), (16, BANG, hexc("#e8332a"), hexc("#ff9a8a"))):
+        mark = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        for y, row in enumerate(art):
+            for x, ch in enumerate(row):
+                if ch == "#":
+                    mark.putpixel((x + 2, y + 1), light if y < 3 else fill)
+        img.alpha_composite(outline(mark), (ox, 0))
+    out = RP / "textures" / "particle"
+    out.mkdir(parents=True, exist_ok=True)
+    img.save(out / f"{NS}_alerts.png")
 
 
 def preview(icons):
@@ -135,6 +186,7 @@ def main():
     icons = items()
     flag_bases()
     pack_icon()
+    alerts()
     if "--preview" in sys.argv:
         preview(icons)
     print(f"art: {len(icons)} icons, flag bases, pack icon")

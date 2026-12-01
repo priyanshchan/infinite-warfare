@@ -39,7 +39,7 @@ export const SLOT_NAMES = /** @type {Record<Slot, string>} */ ({
  * @property {string} name
  * @property {string[]} guns    gun item ids it fits
  * @property {Partial<Mods>} mods
- * @property {string} category  the cooldown category that shows it on the gun
+ * @property {number} index     its place in its slot (the player property frontline:a_<slot> holds it; 0 = none)
  */
 
 /** @type {Map<string, Attachment>} */

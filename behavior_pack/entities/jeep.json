@@ -15,10 +15,161 @@
           ],
           "default": 0,
           "client_sync": true
+        },
+        "frontline:mg_yaw": {
+          "type": "float",
+          "range": [
+            -180.0,
+            180.0
+          ],
+          "default": 0.0,
+          "client_sync": true
+        },
+        "frontline:mg_pitch": {
+          "type": "float",
+          "range": [
+            -45.0,
+            30.0
+          ],
+          "default": 0.0,
+          "client_sync": true
         }
       }
     },
-    "component_groups": {},
+    "component_groups": {
+      "frontline:seats_nato": {
+        "minecraft:rideable": {
+          "seat_count": 4,
+          "family_types": [
+            "player"
+          ],
+          "interact_text": "action.interact.ride.horse",
+          "pull_in_entities": false,
+          "crouching_skip_interact": true,
+          "seats": [
+            {
+              "position": [
+                0.594,
+                0.412,
+                -0.219
+              ]
+            },
+            {
+              "position": [
+                -0.594,
+                0.412,
+                -0.219
+              ]
+            },
+            {
+              "position": [
+                0.0,
+                1.475,
+                -0.5
+              ]
+            },
+            {
+              "position": [
+                -0.594,
+                0.412,
+                -0.906
+              ]
+            }
+          ]
+        }
+      },
+      "frontline:seats_redfang": {
+        "minecraft:rideable": {
+          "seat_count": 4,
+          "family_types": [
+            "player"
+          ],
+          "interact_text": "action.interact.ride.horse",
+          "pull_in_entities": false,
+          "crouching_skip_interact": true,
+          "seats": [
+            {
+              "position": [
+                0.438,
+                0.412,
+                0.094
+              ]
+            },
+            {
+              "position": [
+                -0.438,
+                0.412,
+                0.094
+              ]
+            },
+            {
+              "position": [
+                0.0,
+                1.163,
+                -1.938
+              ]
+            },
+            {
+              "position": [
+                0.5,
+                0.725,
+                -2.188
+              ]
+            }
+          ]
+        }
+      },
+      "frontline:ai_crew_nato": {
+        "minecraft:navigation.walk": {
+          "can_path_over_water": false,
+          "avoid_water": true,
+          "can_walk": true,
+          "can_pass_doors": false,
+          "can_open_doors": false,
+          "avoid_damage_blocks": true
+        },
+        "minecraft:behavior.move_to_block": {
+          "priority": 3,
+          "tick_interval": 40,
+          "search_range": 64,
+          "search_height": 10,
+          "goal_radius": 7,
+          "stay_duration": 200,
+          "speed_multiplier": 0.9,
+          "start_chance": 1.0,
+          "target_selection_method": "nearest",
+          "target_blocks": [
+            "frontline:flag_neutral",
+            "frontline:flag_redfang"
+          ]
+        }
+      },
+      "frontline:ai_crew_redfang": {
+        "minecraft:navigation.walk": {
+          "can_path_over_water": false,
+          "avoid_water": true,
+          "can_walk": true,
+          "can_pass_doors": false,
+          "can_open_doors": false,
+          "avoid_damage_blocks": true
+        },
+        "minecraft:behavior.move_to_block": {
+          "priority": 3,
+          "tick_interval": 40,
+          "search_range": 64,
+          "search_height": 10,
+          "goal_radius": 7,
+          "stay_duration": 200,
+          "speed_multiplier": 0.9,
+          "start_chance": 1.0,
+          "target_selection_method": "nearest",
+          "target_blocks": [
+            "frontline:flag_neutral",
+            "frontline:flag_nato"
+          ]
+        }
+      }
+    },
     "components": {
       "minecraft:type_family": {
         "family": [
@@ -28,12 +179,12 @@
         ]
       },
       "minecraft:health": {
-        "value": 120,
-        "max": 120
+        "value": 140,
+        "max": 140
       },
       "minecraft:collision_box": {
-        "width": 1.9,
-        "height": 1.5
+        "width": 2.0,
+        "height": 1.8
       },
       "minecraft:movement": {
         "value": 0.36
@@ -51,30 +202,30 @@
         "seats": [
           {
             "position": [
-              0.34,
-              0.5,
-              0.36
+              0.594,
+              0.412,
+              -0.219
             ]
           },
           {
             "position": [
-              -0.34,
-              0.5,
-              0.36
+              -0.594,
+              0.412,
+              -0.219
             ]
           },
           {
             "position": [
-              0.36,
-              0.55,
-              -0.72
+              0.0,
+              1.475,
+              -0.5
             ]
           },
           {
             "position": [
-              -0.36,
-              0.55,
-              -0.72
+              -0.594,
+              0.412,
+              -0.906
             ]
           }
         ]
@@ -133,11 +284,53 @@
       "frontline:paint_nato": {
         "set_property": {
           "frontline:team": 0
+        },
+        "remove": {
+          "component_groups": [
+            "frontline:seats_redfang"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "frontline:seats_nato"
+          ]
         }
       },
       "frontline:paint_redfang": {
         "set_property": {
           "frontline:team": 1
+        },
+        "remove": {
+          "component_groups": [
+            "frontline:seats_nato"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "frontline:seats_redfang"
+          ]
+        }
+      },
+      "frontline:ai_crew_nato": {
+        "add": {
+          "component_groups": [
+            "frontline:ai_crew_nato"
+          ]
+        }
+      },
+      "frontline:ai_crew_redfang": {
+        "add": {
+          "component_groups": [
+            "frontline:ai_crew_redfang"
+          ]
+        }
+      },
+      "frontline:ai_crew_off": {
+        "remove": {
+          "component_groups": [
+            "frontline:ai_crew_nato",
+            "frontline:ai_crew_redfang"
+          ]
         }
       }
     }

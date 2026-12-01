@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "frontline:apc",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "nato": "textures/models/vehicles/apc_nato",
+        "redfang": "textures/models/vehicles/apc_redfang"
+      },
+      "geometry": {
+        "nato": "geometry.frontline.vehicle_apc",
+        "redfang": "geometry.frontline.vehicle_apc"
+      },
+      "animations": {
+        "wheels": "animation.frontline.apc.wheels",
+        "gun": "animation.frontline.apc.gun"
+      },
+      "scripts": {
+        "animate": [
+          "wheels",
+          "gun"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.frontline.vehicle"
+      ],
+      "spawn_egg": {
+        "base_color": "#56603c",
+        "overlay_color": "#2a2c2e"
+      }
+    }
+  }
+}

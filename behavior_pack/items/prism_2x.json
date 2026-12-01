@@ -18,10 +18,6 @@
       },
       "minecraft:max_stack_size": 16,
       "minecraft:rarity": "uncommon",
-      "minecraft:cooldown": {
-        "category": "frontline_att_prism_2x",
-        "duration": 0.05
-      },
       "minecraft:can_destroy_in_creative": false
     }
   }

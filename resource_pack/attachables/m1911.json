@@ -17,10 +17,22 @@
       "animations": {
         "first": "animation.frontline.hold.pistol.first_person",
         "third": "animation.frontline.hold.pistol.third_person",
+        "hide_hands": "animation.frontline.vm.hide_hands",
+        "bob": "animation.frontline.vm.bob",
+        "stance": "controller.animation.frontline.vm.stance",
+        "ads": "animation.frontline.vm.m1911.ads",
+        "sprint": "animation.frontline.vm.m1911.sprint",
+        "actions": "controller.animation.frontline.gun.actions",
+        "shots": "controller.animation.frontline.gun.fire",
+        "draw": "animation.frontline.gun.m1911.draw",
+        "inspect": "animation.frontline.gun.m1911.inspect",
+        "mode": "animation.frontline.gun.m1911.mode",
         "fire": "animation.frontline.gun.m1911.fire",
         "reload": "animation.frontline.gun.m1911.reload",
+        "reload_empty": "animation.frontline.gun.m1911.reload_empty",
         "jam": "animation.frontline.gun.m1911.jam",
-        "malfunction": "animation.frontline.gun.m1911.malfunction"
+        "malfunction": "animation.frontline.gun.m1911.malfunction",
+        "attachments": "animation.frontline.gun.m1911.attachments"
       },
       "scripts": {
         "animate": [
@@ -31,21 +43,21 @@
             "third": "!c.is_first_person"
           },
           {
-            "fire": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 0.20) < 0.026"
+            "hide_hands": "!c.is_first_person"
           },
           {
-            "reload": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 1.70) < 0.026"
+            "bob": "c.is_first_person"
           },
           {
-            "jam": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 1.20) < 0.026"
+            "stance": "c.is_first_person"
           },
-          {
-            "malfunction": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 2.60) < 0.026"
-          }
+          "actions",
+          "shots",
+          "attachments"
         ]
       },
       "render_controllers": [
-        "controller.render.frontline.gun_m1911"
+        "controller.render.item_default"
       ]
     }
   }

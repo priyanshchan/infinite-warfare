@@ -18,7 +18,7 @@ const SPENT = 1.5;
 const SOUND_SPEED = 343 / 20;
 
 const SKIP_TYPES = [`${NS}:capture_flag`, `${NS}:corpse`, `${NS}:bullet`, `${NS}:sniper_bullet`, `${NS}:rocket`, `${NS}:tank_shell`,
-  `${NS}:frag_grenade`, `${NS}:smoke_grenade`, "minecraft:item", "minecraft:xp_orb", "minecraft:arrow"];
+  `${NS}:frag_grenade`, `${NS}:smoke_grenade`, `${NS}:flashbang`, `${NS}:molotov`, `${NS}:buckshot`, "minecraft:item", "minecraft:xp_orb", "minecraft:arrow"];
 
 /**
  * @typedef {object} Shot
@@ -28,11 +28,17 @@ const SKIP_TYPES = [`${NS}:capture_flag`, `${NS}:corpse`, `${NS}:bullet`, `${NS}
  * @property {number} headshot   damage multiplier
  * @property {string} weapon     name for the kill feed
  * @property {boolean} [tracer]  draw its path
+ * @property {{light: number, apc: number, tank: number}} [vs]  flat damage to vehicles by armour class (heavy rounds)
+ * @property {(dim: import("@minecraft/server").Dimension, at: import("@minecraft/server").Vector3, target: import("@minecraft/server").Entity | undefined) => void} [explode]
+ *   what happens where it lands (explosive and armour-piercing rounds)
  */
+
+/** A vehicle's armour class. @param {import("@minecraft/server").Entity} e @returns {"light" | "apc" | "tank"} */
+const armourOf = (e) => (e.typeId === `${NS}:tank` ? "tank" : e.typeId === `${NS}:apc` ? "apc" : "light");
 
 /**
  * @typedef {object} Bullet
- * @property {import("@minecraft/server").Player} owner
+ * @property {import("@minecraft/server").Entity} owner   the shooter (a player, or a vehicle its AI crew fires)
  * @property {import("@minecraft/server").Dimension} dim
  * @property {import("@minecraft/server").Vector3} pos
  * @property {import("@minecraft/server").Vector3} vel  blocks a tick
@@ -49,6 +55,32 @@ const flying = [];
 const markedThisTick = new Set();
 /** Players who heard a bullet crack this tick. @type {Set<string>} */
 const crackedThisTick = new Set();
+
+/** Called when a bullet passes close by a soldier it did not hit (suppression, alarm).
+ * @type {Array<(soldier: import("@minecraft/server").Entity, shooter: import("@minecraft/server").Player, from: import("@minecraft/server").Vector3) => void>} */
+export const nearMiss = [];
+/** Soldiers already told about a near miss this tick. @type {Set<string>} */
+const missedThisTick = new Set();
+
+/** Soldiers a stretch of a bullet's path passes within 2.5 blocks of (but does not hit).
+ * @param {Bullet} b @param {import("@minecraft/server").Vector3} dir @param {number} upTo @param {import("@minecraft/server").Entity | undefined} target */
+function whizzPast(b, dir, upTo, target) {
+  const mid = add(b.pos, scale(dir, upTo / 2));
+  const near = safe(() => b.dim.getEntities({ location: mid, maxDistance: upTo / 2 + 2.5, families: ["frontline_soldier"] })) ?? [];
+  for (const s of near) {
+    if (s === target || missedThisTick.has(s.id) || (safe(() => b.owner.isValid) && sameTeam(b.owner, s))) continue;
+    const head = safe(() => s.getHeadLocation());
+    if (!head) continue;
+    const t = dot(sub(head, b.pos), dir);
+    if (t < 0 || t > upTo + 1) continue;
+    if (distance(add(b.pos, scale(dir, t)), head) > 2.5) continue;
+    missedThisTick.add(s.id);
+    const origin = sub(b.pos, scale(dir, Math.min(b.flown, 30))); // roughly where it came from
+    if (b.owner.typeId !== "minecraft:player") continue; // only players' shots alarm soldiers about a player
+    const shooter = /** @type {import("@minecraft/server").Player} */ (b.owner);
+    for (const fn of nearMiss) safe(() => fn(s, shooter, origin));
+  }
+}
 
 /** How many bullets are in the air (for tests and the debug readout). */
 export const inFlight = () => flying.length;
@@ -68,7 +100,7 @@ export function zeroed(dir, speed, zero) {
 }
 
 /** Fires a bullet from `origin` along `dir` (a unit vector). The first step is taken at once.
- * @param {import("@minecraft/server").Player} owner @param {import("@minecraft/server").Vector3} origin
+ * @param {import("@minecraft/server").Entity} owner @param {import("@minecraft/server").Vector3} origin
  * @param {import("@minecraft/server").Vector3} dir @param {Shot} shot */
 export function launch(owner, origin, dir, shot) {
   /** @type {Bullet} */
@@ -100,9 +132,16 @@ function step(b) {
   /** @type {import("@minecraft/server").Entity | undefined} */
   let target;
   let at = wall;
+  /** a burnt-out wreck stops bullets like a wall */
+  let wreck = false;
   for (const h of hits) {
     const e = h.entity;
     if (e === owner || (riding && e === riding) || !safe(() => e.isValid)) continue;
+    if (e.typeId === `${NS}:wreck`) {
+      wreck = true;
+      at = h.distance;
+      break;
+    }
     if (!settings().friendlyFire && safe(() => owner.isValid) && sameTeam(owner, e)) continue;
     target = e;
     at = h.distance;
@@ -131,6 +170,8 @@ function step(b) {
     }
   }
 
+  if (nearMiss.length) whizzPast(b, dir, at, target);
+
   const end = add(b.pos, scale(dir, at));
   if (target) {
     const head = throughHead(b.pos, dir, at, target);
@@ -139,16 +180,27 @@ function step(b) {
     if (safe(() => target.hasTag("fl_spotted"))) dmg *= 1.15;
     noteHit(target, b.shot.weapon, head);
     const t = target;
-    safe(() => t.applyDamage(dmg, { cause: EntityDamageCause.projectile, damagingEntity: owner }));
+    if (b.shot.vs && isVehicle(t)) {
+      // heavy rounds against armour: their own damage, past the vehicle's resistance to small arms
+      const vs = b.shot.vs[armourOf(t)] * energy;
+      if (vs > 0) safe(() => t.applyDamage(vs, { cause: EntityDamageCause.override, damagingEntity: owner }));
+    } else safe(() => t.applyDamage(dmg, { cause: EntityDamageCause.projectile, damagingEntity: owner }));
     particle(dim, isVehicle(t) ? `${NS}:sparks` : `${NS}:blood`, end);
-    if (!markedThisTick.has(owner.id)) {
+    if (b.shot.explode) safe(() => b.shot.explode?.(dim, end, t));
+    if (!markedThisTick.has(owner.id) && owner.typeId === "minecraft:player") {
       markedThisTick.add(owner.id);
-      cue(owner, `${NS}.hitmarker`, head ? 1 : 0.8, head ? 1.35 : 1 + Math.random() * 0.1);
+      cue(/** @type {import("@minecraft/server").Player} */ (owner), `${NS}.hitmarker`, head ? 1 : 0.8, head ? 1.35 : 1 + Math.random() * 0.1);
     }
+    return false;
+  }
+  if (wreck) {
+    particle(dim, `${NS}:sparks`, end);
+    if (b.shot.explode) safe(() => b.shot.explode?.(dim, end, undefined));
     return false;
   }
   if (block) {
     particle(dim, `${NS}:impact_dust`, end);
+    if (b.shot.explode) safe(() => b.shot.explode?.(dim, end, undefined));
     return false;
   }
 
@@ -167,6 +219,7 @@ function step(b) {
 function tick() {
   markedThisTick.clear();
   crackedThisTick.clear();
+  missedThisTick.clear();
   for (let i = flying.length - 1; i >= 0; i--) {
     const b = flying[i];
     if (b.born === system.currentTick) continue; // already stepped when fired

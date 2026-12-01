@@ -78,6 +78,10 @@ for f in jsons(RP / "models"):
 animations = {}
 for f in jsons(RP / "animations"):
     animations.update(load(f).get("animations", {}))
+anim_controllers = {}
+if (RP / "animation_controllers").exists():
+    for f in jsons(RP / "animation_controllers"):
+        anim_controllers.update(load(f).get("animation_controllers", {}))
 controllers = {}
 for f in jsons(RP / "render_controllers"):
     controllers.update(load(f).get("render_controllers", {}))
@@ -108,9 +112,19 @@ def check_geometry_texture(geo_id, tex_path, where):
             err(f"{where}: {tex_path}.png is {im.size}, geometry {geo_id} expects ratio {w}x{h}")
 
 
-def check_anim_bones(anim_ids, geo_ids, where):
+def check_anim_bones(anim_ids, geo_ids, where, short=None):
     bones = set().union(*(bones_of(g) for g in geo_ids)) if geo_ids else set()
     for a in anim_ids:
+        if a.startswith("controller.animation."):
+            if a not in anim_controllers:
+                err(f"{where}: animation controller {a} missing")
+                continue
+            for state, body in anim_controllers[a].get("states", {}).items():
+                for name in body.get("animations", []):
+                    key = name if isinstance(name, str) else next(iter(name))
+                    if short is not None and key not in short:
+                        err(f"{where}: controller {a} state {state} plays '{key}', which it does not define")
+            continue
         if a not in animations:
             err(f"{where}: animation {a} missing")
             continue
@@ -190,7 +204,7 @@ for f in jsons(RP / "entity"):
     d = load(f)["minecraft:client_entity"]["description"]
     client[d["identifier"]] = d
 for ident in entities:
-    if ident not in client:
+    if ident not in client and not ident.startswith("minecraft:"):  # vanilla entities keep the game's client entity
         err(f"entity {ident}: no client entity in the resource pack")
 for ident, d in client.items():
     if ident not in entities:
@@ -233,7 +247,7 @@ for f in jsons(RP / "attachables"):
         err(f"attachable {ident}: not an item")
     g = d["geometry"]["default"]
     check_geometry_texture(g, d["textures"]["default"], f"attachable {ident}")
-    check_anim_bones(list(d["animations"].values()), [g], f"attachable {ident}")
+    check_anim_bones(list(d["animations"].values()), [g], f"attachable {ident}", short=d["animations"])
 
 # ------------------------------------------------------------------ recipes and loot
 known_items = set(items) | set(blocks)
@@ -281,6 +295,29 @@ for f in sorted((BP / "scripts").glob("*.js")):
             err(f"{f.name}: animation {full} is not defined")
     for ref in set(re.findall(r'\$\{NS\}:capture_\$\{team\}', text)):
         pass
+
+# ---- rules the game enforces that the cross-references above do not catch (found in the content log)
+for f in sorted((RP / "models").rglob("*.json")):
+    rel = f.relative_to(RP / "models").parts[0]
+    if rel not in ("entity", "blocks"):
+        err(f"{f}: models are only read from models/entity or models/blocks")
+    for g in load(f).get("minecraft:geometry", []):
+        names = [k for b in g.get("bones", []) for k in (b.get("locators") or {})]
+        for n in set(names):
+            if names.count(n) > 1:
+                err(f"{f.name}: locator {n} appears {names.count(n)} times")
+for f in sorted((BP / "recipes").glob("*.json")):
+    pat = load(f).get("minecraft:recipe_shaped", {}).get("pattern", [])
+    if len(pat) > 3 or any(len(r) > 3 for r in pat):
+        err(f"{f.name}: a shaped recipe can be at most 3x3")
+for f in sorted((RP / "entity").glob("*.json")):
+    desc = load(f)["minecraft:client_entity"]["description"]
+    for key in ("animations", "geometry", "textures", "materials"):
+        if key in desc and not desc[key]:
+            err(f"{f.name}: '{key}' is empty")
+for name, v in load(RP / "sounds.json").get("entity_sounds", {}).get("entities", {}).items():
+    if not v.get("events"):
+        err(f"sounds.json: {name} has no sound events")
 
 if errors:
     print(f"validate: {len(errors)} problem(s)")

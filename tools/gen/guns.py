@@ -14,9 +14,12 @@ from guns_c import awm, carl_gustaf, rem870, rpg7
 from guns_d import deagle, p90
 from guns_e import pkm, scar_h
 from guns_f import barrett
+from guns_g import ak74, hk416, vector
+from guns_h import m24, saiga12
 
 GUNS = {
     "glock17": glock17, "m1911": m1911, "mp5": mp5, "ump45": ump45, "m4a1": m4a1, "ak47": ak47, "m249": m249,
     "rem870": rem870, "awm": awm, "svd": svd, "carl_gustaf": carl_gustaf, "rpg7": rpg7,
     "deagle": deagle, "p90": p90, "scar_h": scar_h, "barrett": barrett, "pkm": pkm,
+    "ak74": ak74, "hk416": hk416, "vector": vector, "m24": m24, "saiga12": saiga12,
 }

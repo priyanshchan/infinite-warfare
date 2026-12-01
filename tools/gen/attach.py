@@ -19,11 +19,11 @@ from kit import BLACK, BRASS, CHROME, DARK, GLASS, Held, OD, OD_D, POLY, RED, RU
 
 GROUPS = {
     "pistol": ["glock17", "m1911", "deagle"],
-    "smg": ["mp5", "ump45", "p90"],
-    "rifle": ["m4a1", "ak47", "scar_h"],
+    "smg": ["mp5", "ump45", "p90", "vector"],
+    "rifle": ["m4a1", "ak47", "scar_h", "ak74", "hk416"],
     "lmg": ["m249", "pkm"],
-    "shotgun": ["rem870"],
-    "sniper": ["awm", "barrett"],
+    "shotgun": ["rem870", "saiga12"],
+    "sniper": ["awm", "barrett", "m24"],
     "dmr": ["svd"],
 }
 
@@ -45,8 +45,10 @@ CATALOGUE = {
     "marksman_8x": ("8x Marksman Scope", "optic", fits("rifle", "dmr", "sniper"), {"zoom": 8, "ads": 0.45}),
     "sniper_12x": ("12x Sniper Scope", "optic", fits("dmr", "sniper"), {"zoom": 12, "ads": 0.35}),
     "night_vision_4x": ("4x Night Vision Scope", "optic", fits("rifle", "lmg", "dmr", "sniper"), {"zoom": 4, "ads": 0.62, "nv": 1}),
+    "sniper_16x": ("16x Long-Range Scope", "optic", fits("sniper"), {"zoom": 16, "ads": 0.3}),
     # ---- muzzles
     "pistol_suppressor": ("Pistol Suppressor", "muzzle", fits("pistol", "smg"), {"noise": 0.25, "flash": 1, "velocity": 0.95, "vrec": 0.92}),
+    "compact_suppressor": ("Compact Suppressor", "muzzle", fits("pistol", "smg", "rifle"), {"noise": 0.4, "flash": 1, "velocity": 0.97}),
     "rifle_suppressor": ("Rifle Suppressor", "muzzle", fits("rifle", "lmg", "dmr", "sniper"), {"noise": 0.3, "flash": 1, "velocity": 1.03, "vrec": 0.9, "hrec": 0.9}),
     "compensator": ("Compensator", "muzzle", fits("pistol", "smg", "rifle", "lmg"), {"hrec": 0.7, "vrec": 0.9, "noise": 1.1}),
     "muzzle_brake": ("Muzzle Brake", "muzzle", fits("rifle", "lmg", "dmr", "sniper"), {"vrec": 0.7, "noise": 1.2}),
@@ -66,16 +68,29 @@ CATALOGUE = {
     # ---- stocks
     "heavy_stock": ("Heavy Stock", "stock", fits("smg", "rifle", "lmg", "shotgun"), {"vrec": 0.8, "ads": 0.9, "spread": 1.1}),
     "light_stock": ("Lightweight Stock", "stock", fits("smg", "rifle"), {"spread": 0.85, "vrec": 1.1}),
+    "skeleton_stock": ("Skeleton Stock", "stock", fits("smg", "rifle"), {"spread": 0.9, "ads": 0.95, "vrec": 1.05}),
     "precision_stock": ("Precision Stock", "stock", fits("rifle", "dmr", "sniper"), {"ads": 0.8, "hrec": 0.8}),
     # ---- magazines
-    "extended_mag": ("Extended Magazine", "magazine", fits("pistol", "smg", "rifle", "dmr", "sniper"), {"mag": 1.5, "reload": 1.1}),
+    "extended_mag": ("Extended Magazine", "magazine", fits("pistol", "smg", "rifle", "dmr", "sniper") + ["saiga12"], {"mag": 1.5, "reload": 1.1}),
     "drum_mag": ("Drum Magazine", "magazine", fits("smg", "rifle"), {"mag": 2.0, "reload": 1.4, "ads": 1.1}),
     "quick_mag": ("Quick-Pull Magazine", "magazine", fits("pistol", "smg", "rifle", "dmr", "sniper"), {"reload": 0.7}),
-    "extended_tube": ("Extended Tube", "magazine", fits("shotgun"), {"mag_add": 3, "reload": 1.1}),
+    "extended_tube": ("Extended Tube", "magazine", ["rem870"], {"mag_add": 3, "reload": 1.1}),
     "big_box": ("300-Round Box", "magazine", fits("lmg"), {"mag": 1.5, "reload": 1.25}),
 }
 
 SLOT_ORDER = ["optic", "muzzle", "underbarrel", "side", "stock", "magazine"]
+
+# Each optic's sight line: its height above the rail mount, and how far behind the mount the eye looks in (the rear
+# lens), in gun units. The viewmodel aims down this line.
+SIGHT = {"sniper_16x": 11.0, "reflex_sight": 3.0, "red_dot": 8.0, "holo_sight": 7.5, "holo_magnifier": 8.0, "prism_2x": 7.0,
+         "combat_4x": 8.0, "variable_6x": 7.5, "marksman_8x": 8.8, "sniper_12x": 10.0, "night_vision_4x": 6.5}
+SIGHT_REAR = {"sniper_16x": -28.0, "reflex_sight": -3.0, "red_dot": -5.0, "holo_sight": -6.0, "holo_magnifier": -21.0, "prism_2x": -10.0,
+              "combat_4x": -11.0, "variable_6x": -18.0, "marksman_8x": -21.0, "sniper_12x": -25.0, "night_vision_4x": -14.0}
+
+
+def slot_items(slot):
+    """The attachments of a slot in catalogue order: the player property for that slot holds index + 1 (0 = none)."""
+    return [k for k, v in CATALOGUE.items() if v[1] == slot]
 
 
 def category(att_id):
@@ -229,6 +244,26 @@ def b_marksman_8x(a):
 def b_sniper_12x(a):
     scope(a, 3.0, -13, 16, 5.5, 10, 4, 9, 7)
     a.box(0, 4, 10, 14, 3, 6, POLY)  # parallax knob
+
+
+def b_sniper_16x(a):
+    scope(a, 3.2, -15, 18, 6.0, 12, 4.2, 10, 7.8)
+    a.box(0, 4, 11, 15, 3.2, 6.5, POLY)  # side-focus knob
+    a.rod(30, 36, 7.8 + 3.2, 0, 6.2, POLY)  # sunshade
+
+
+def b_compact_suppressor(a):
+    r = muzzle_r(a, 1.3)
+    for c in a.rod(0, 12, 0, 0, r, "#2b2d31"):
+        ribs(c, ("right", "left"), 3, shade("#2b2d31", 1.4))
+    a.rod(12, 13, 0, 0, r - 0.6, DARK)
+
+
+def b_skeleton_stock(a):
+    a.box(-24, -2, 3, 5, -1.5, 1.5, BLACK)  # top bar
+    a.box(-24, -6, -6, -4, -1.5, 1.5, BLACK)  # bottom bar
+    a.box(-26, -24, -8, 6, -3, 3, RUBBER)  # butt pad
+    a.box(-12, -10, -4, 3, -1.5, 1.5, BLACK)  # brace
 
 
 def b_night_vision_4x(a):

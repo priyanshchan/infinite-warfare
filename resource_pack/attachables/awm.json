@@ -17,10 +17,23 @@
       "animations": {
         "first": "animation.frontline.hold.rifle.first_person",
         "third": "animation.frontline.hold.rifle.third_person",
+        "hide_hands": "animation.frontline.vm.hide_hands",
+        "bob": "animation.frontline.vm.bob",
+        "stance": "controller.animation.frontline.vm.stance",
+        "ads": "animation.frontline.vm.awm.ads",
+        "sprint": "animation.frontline.vm.awm.sprint",
+        "actions": "controller.animation.frontline.gun.actions",
+        "shots": "controller.animation.frontline.gun.fire",
+        "draw": "animation.frontline.gun.awm.draw",
+        "inspect": "animation.frontline.gun.awm.inspect",
+        "mode": "animation.frontline.gun.awm.mode",
         "fire": "animation.frontline.gun.awm.fire",
         "reload": "animation.frontline.gun.awm.reload",
+        "reload_empty": "animation.frontline.gun.awm.reload_empty",
         "jam": "animation.frontline.gun.awm.jam",
-        "malfunction": "animation.frontline.gun.awm.malfunction"
+        "malfunction": "animation.frontline.gun.awm.malfunction",
+        "scope": "animation.frontline.vm.awm.scope",
+        "attachments": "animation.frontline.gun.awm.attachments"
       },
       "scripts": {
         "animate": [
@@ -31,21 +44,24 @@
             "third": "!c.is_first_person"
           },
           {
-            "fire": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 1.50) < 0.026"
+            "hide_hands": "!c.is_first_person"
           },
           {
-            "reload": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 3.50) < 0.026"
+            "bob": "c.is_first_person"
           },
           {
-            "jam": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 1.70) < 0.026"
+            "stance": "c.is_first_person"
           },
+          "actions",
+          "shots",
           {
-            "malfunction": "q.cooldown_time_remaining('slot.weapon.mainhand', 0) > 0.0 && math.abs(q.cooldown_time('slot.weapon.mainhand', 0) - 3.80) < 0.026"
-          }
+            "scope": "c.is_first_person"
+          },
+          "attachments"
         ]
       },
       "render_controllers": [
-        "controller.render.frontline.gun_awm"
+        "controller.render.item_default"
       ]
     }
   }

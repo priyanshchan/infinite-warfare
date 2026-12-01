@@ -1,5 +1,108 @@
 # Changelog
 
+## 1.8.0: AI armour and more NATO soldiers
+
+- **AI-crewed tanks and APCs:**
+  - In battles each side keeps one in the field. It drives on the flags its side does not hold.
+  - Its turret finds targets on its own, traverses onto them and picks the round: AP for armour, HE or machine guns for infantry.
+  - It respects stealth: it only engages players its side has spotted, or ones within 20 blocks.
+  - A player of its side can take it over; enemies are thrown out.
+- **New NATO soldiers:**
+  - Machine Gunner (M249)
+  - Breacher (Remington 870, throws flashbangs at enemies in cover)
+  - Combat Medic (HK416), who heals wounded soldiers and players of his side
+  - NATO now sends six kinds of soldier, like the Red Fang.
+
+## 1.7.0: stealth, smarter soldiers and reworked vehicles
+
+- **Stealth:**
+  - Soldiers must **spot** you before their side will shoot at you.
+  - Awareness builds with distance, field of view, line of sight, light, stance (crouching, sprinting), tall grass, foliage, smoke,
+    flashlights and recent gunfire.
+  - A yellow **?** shows over a suspicious soldier and a red **!** when he spots you (shown to you only). The status bar reads
+    HIDDEN / SUSPICIOUS / DETECTED.
+  - A spotted player is known to the whole side, which loses him after 8 s unseen.
+  - Gunfire and explosions are heard (suppressors cut the radius to a few blocks). Near misses, wounds and comrades falling in view put
+    soldiers on alert.
+  - **Silent knife takedowns** from behind on unaware soldiers.
+  - A Settings toggle turns stealth off.
+- **Combat AI:**
+  - Near misses pin soldiers down: slower, with fewer and wilder shots.
+  - Badly hurt soldiers fall back and recover.
+  - Grenadiers lob frag grenades at known enemies in cover, with a GRENADE warning.
+- **Vehicles, reworked with new detailed models:**
+  - NATO: **M1151 HMMWV** with an M2 .50 cal, **M1A2 Abrams**, **Stryker Dragoon** APC.
+  - Red Fang: **Technical** with a PKM, **T-72B**, **BTR-82A** APC.
+  - New **8x8 APC** (6 seats, 30 mm autocannon) that doubles as a mobile spawn point.
+- **Crew seats:**
+  - A driver and a gunner. The gunner's turret or mount traverses at its real speed towards his view.
+  - Hotbar slots pick the weapon: APFSDS / HE / coax on tanks, 30 mm HE / AP / coax on APCs.
+  - Left click fires. The cannon reloads, and machine guns overheat.
+  - Right click fires the smoke launchers.
+- **Ammunition, armour and damage:**
+  - Limited ammunition, rearmed with the Ammo Box.
+  - Armour classes: heavy machine guns hurt light vehicles; AP rounds and rockets kill armour.
+  - Damaged vehicles smoke, then burn until repaired. Destroyed ones cook off and leave a burning wreck that serves as cover.
+- **On the move:** engine sound, exhaust and dust.
+- **Status bar:** health, speed, seat, weapons and ammunition, loading time or heat, smoke.
+- Headquarters now field two light vehicles, an APC and a tank. The Armory sells the APC kit ($3,500).
+
+## 1.6.0: sound, casings and the Red Fang
+
+- **Every gun has its own report**, three takes each picked at random, with the action cycling under it.
+- **Distant gunfire:** players far off hear a muffled report, late by the speed of sound.
+- **Mechanical sounds in step with the animations:**
+  - magazine out and in
+  - charging handle, slide, pump and bolt, shells loaded
+  - top covers, rockets loaded
+  - draw, aim, fire-mode switch
+- **Spent casings:** every shot throws a spinning casing out of the port that falls, bounces and tinkles: brass, lacquered steel (AK
+  rounds), red shotgun hulls or big .338/.50 brass. Bolt and pump guns eject when the action is worked.
+- **Red Fang:**
+  - three new soldiers: Machine Gunner (PKM, long bursts), Shotgunner (Saiga-12K, close range) and Demolitionist (throws Molotovs).
+    Battles and patrols now send a mix of all six types.
+  - Molotov Cocktail and IED (a hidden charge that blows when an enemy steps near). The Red Fang Assault carries two Molotovs, the
+    Engineer two IEDs.
+  - the technical's mounted PKM works: the first rider in the back mans it, it turns with their view, left click fires, and it
+    overheats.
+
+## 1.5.0: real scopes, new controls, more guns and gear
+
+- **New controls:**
+  - left click fires (hold for automatic fire), and left clicking a block no longer breaks it
+  - right click raises the sights or looks through the scope
+  - shift + right click switches fire mode
+  - Uses script API 2.8.0's swing event.
+- **Real zoom:** aiming sets the camera's field of view to the sight's magnification:
+  - 1.15x iron sights, 1.25x red dots
+  - 2x, 2.7x, 3x, 4x, 6x, 8x, 10x, 12x and 16x optics
+- **Scope views:** magnified scopes show a black scope body, the tube ring and their own reticle over the zoomed world:
+  - mil-dot, duplex, ACOG chevron with bullet-drop ladder, circle-dot, holographic ring, green night-vision duplex
+  - PSO-1 chevrons and rangefinder, PGO-7 range scale
+- **Five new guns:** AK-74M (5.45x39mm, a new cartridge), H&K HK416, KRISS Vector (1200 rpm), M24 SWS (bolt, 10x scope) and Saiga-12K
+  (semi-auto 12 gauge, box magazine).
+- **New gear:** M84 Flashbang (blinds and stuns anyone facing it with a clear line), C4 Charge and C4 Detonator. Assaults carry a
+  flashbang, Engineers two C4 and a detonator.
+- **Three new attachments:** 16x Long-Range Scope, Compact Suppressor, Skeleton Stock (36 in all).
+- Flat-colour boxes in the model kit (no texture space), so the scope views cost nothing in the guns' textures.
+
+## 1.4.0: TaCZ-style gunplay
+
+- **First-person arms** on every gun: gloved hands and sleeves, the support hand on the handguard, pump or front grip.
+- **Aim down sights** by crouching: the gun slides to your eye with the iron sights, factory scope or fitted optic on the crosshair
+  (worked out per optic); blended in and out.
+- **Sprint pose** (lowered and canted; no firing while sprinting), **breathing sway** and **walk bob**, damped while aiming.
+- **New actions** with the hands doing the work:
+  - draw on taking a gun in hand
+  - tactical reload and empty reload (the support hand fetches the magazine and racks the charging handle or slide)
+  - inspect (jump while crouched) and fire-mode switch
+  - reworked fire, jam and malfunction animations
+- **Fire modes:** AUTO, 3-round BURST and SEMI for automatics; switch by using the gun while sprinting.
+- **Animations and attachments now use player properties** instead of item cooldowns, so they work reliably and other players see your
+  reloads and attachments. The add-on now includes the game's player definition (with the properties added): it needs Minecraft
+  1.26.30 or newer.
+- Fixes from the content log: held models load (models/entity), no duplicate locators, 3x3 recipes, no empty animation or sound entries.
+
 ## 1.3.0: money, the Armory, fallen soldiers
 
 - **Ten guns rebuilt in higher detail** (240 to 380 parts, the Desert Eagle 163 and the P90 209): MP5A3, UMP45, Desert Eagle, P90,

@@ -28,12 +28,15 @@ export async function advance(n) {
 }
 
 export const GameMode = { Survival: "Survival", Creative: "Creative", Adventure: "Adventure", Spectator: "Spectator" };
-export const EntityDamageCause = { projectile: "projectile", entityAttack: "entityAttack", entityExplosion: "entityExplosion", none: "none" };
+export const EntityDamageCause = { projectile: "projectile", entityAttack: "entityAttack", entityExplosion: "entityExplosion", override: "override", none: "none" };
 export const DisplaySlotId = { List: "List", Sidebar: "Sidebar", BelowName: "BelowName" };
 export const ObjectiveSortOrder = { Ascending: 0, Descending: 1 };
 export const EquipmentSlot = { Head: "Head", Chest: "Chest", Legs: "Legs", Feet: "Feet", Mainhand: "Mainhand", Offhand: "Offhand" };
 export const EntityInitializationCause = { Spawned: "Spawned", Loaded: "Loaded" };
 export const EffectTypes = { get: (n) => ({ id: n }) };
+export const EasingType = { OutQuad: "OutQuad", Linear: "Linear" };
+export const EntitySwingSource = { Attack: "Attack", Mine: "Mine", UseItem: "UseItem", Build: "Build", Interact: "Interact", None: "None" };
+export class MolangVariableMap { constructor() { this.vars = {}; } setFloat(k, v) { this.vars[k] = v; } setVector3(k, v) { this.vars[k] = v; } }
 export class BlockVolume { constructor(from, to) { this.from = from; this.to = to; } }
 export const BlockPermutation = { resolve: (t) => ({ type: { id: t } }) };
 
@@ -42,13 +45,18 @@ export class ItemStack {
     this.typeId = typeId;
     this.amount = amount;
     const single = ["glock17", "m1911", "mp5", "ump45", "m4a1", "ak47", "m249", "rem870", "awm", "svd", "carl_gustaf", "rpg7",
-      "deagle", "p90", "scar_h", "barrett", "pkm", "combat_knife", "field_radio", "binoculars", "repair_tool", "jeep_kit", "tank_kit"].map((n) => `frontline:${n}`);
+      "deagle", "p90", "scar_h", "barrett", "pkm", "ak74", "hk416", "vector", "m24", "saiga12", "combat_knife", "field_radio", "binoculars", "repair_tool", "jeep_kit", "tank_kit", "apc_kit"].map((n) => `frontline:${n}`);
     this.maxAmount = single.includes(typeId) || /helmet|chestplate/.test(typeId) ? 1 : typeId.endsWith("grenade") ? 4 : 64;
     this.props = new Map();
   }
   getDynamicProperty(k) { return this.props.get(k); }
   setDynamicProperty(k, v) { if (v === undefined) this.props.delete(k); else this.props.set(k, v); }
 }
+
+/** The light and the time of day the mock world reports (tests change them). */
+export const env = { light: 15, sky: 15, time: 6000 };
+/** Blocks sight and bullets pass through when passable blocks are not included. */
+const PASSABLE = /short_grass|tall_grass|fern|flower|poppy|dandelion|bush/;
 
 // ------------------------------------------------------------------ blocks
 const blocks = new Map();
@@ -76,12 +84,12 @@ export const commands = [];
 function makeEntity(typeId, location, dim) {
   const e = {
     id: String(nextId++), typeId, location: { ...location }, dimension: dim, isValid: true, nameTag: "",
-    tags: new Set(), props: new Map(), dyn: new Map(), effects: new Map(), events: [], anims: [], rotation: { x: 0, y: 0 },
+    tags: new Set(), props: new Map(), propLog: [], dyn: new Map(), effects: new Map(), events: [], anims: [], rotation: { x: 0, y: 0 },
     isSneaking: false, isSprinting: false, view: { x: 0, y: 0, z: 1 }, riders: [], ridingOn: undefined,
     health: { currentValue: 20, effectiveMax: 20, setCurrentValue(v) { this.currentValue = v; return true; } },
     hasTag(t) { return this.tags.has(t); }, addTag(t) { this.tags.add(t); return true; }, removeTag(t) { return this.tags.delete(t); },
     getTags() { return [...this.tags]; },
-    getProperty(k) { return this.props.get(k); }, setProperty(k, v) { this.props.set(k, v); },
+    getProperty(k) { return this.props.get(k); }, setProperty(k, v) { this.props.set(k, v); this.propLog.push([k, v, tick]); },
     getDynamicProperty(k) { return this.dyn.get(k); }, setDynamicProperty(k, v) { if (v === undefined) this.dyn.delete(k); else this.dyn.set(k, v); },
     triggerEvent(ev) { this.events.push(ev); if (ev.endsWith("paint_redfang")) this.props.set("frontline:team", 1); },
     remove() { this.isValid = false; const i = entities.indexOf(this); if (i >= 0) entities.splice(i, 1); },
@@ -91,8 +99,18 @@ function makeEntity(typeId, location, dim) {
     getViewDirection() { return this.view; },
     addEffect(t, d, o) { this.effects.set(typeof t === "string" ? t : t.id, { d, o }); },
     removeEffect(t) { return this.effects.delete(typeof t === "string" ? t : t.id); },
-    getVelocity() { return { x: 0, y: 0, z: 0 }; }, isOnGround: true,
+    getVelocity() { return { ...(this.vel ?? { x: 0, y: 0, z: 0 }) }; }, isOnGround: true,
+    clearVelocity() { this.vel = { x: 0, y: 0, z: 0 }; },
+    applyImpulse(v) { const c = this.vel ?? { x: 0, y: 0, z: 0 }; this.vel = { x: c.x + v.x, y: c.y + v.y, z: c.z + v.z }; },
+    getEffect(t) { return this.effects.get(typeof t === "string" ? t : t.id); },
+    lookAt(l) {
+      const d = { x: l.x - this.location.x, y: l.y - this.getHeadLocation().y, z: l.z - this.location.z };
+      const n = Math.hypot(d.x, d.y, d.z) || 1;
+      this.view = { x: d.x / n, y: d.y / n, z: d.z / n };
+      this.looked = (this.looked ?? 0) + 1;
+    },
     playAnimation(n, o) { this.anims.push({ n, o }); },
+    setOnFire(sec) { this.onFire = sec; return true; },
     runCommand(c) { commands.push(c); return { successCount: 1 }; },
     matches(q) { return (q.families ?? []).every((f) => familiesOf(this).includes(f)); },
     applyDamage(n, opts) {
@@ -107,7 +125,10 @@ function makeEntity(typeId, location, dim) {
       const self = this;
       if (c === "minecraft:health") return this.health;
       if (c === "minecraft:projectile") return this.projectile;
-      if (c === "minecraft:rideable") return { getRiders: () => self.riders };
+      if (c === "minecraft:rideable") return {
+        getRiders: () => self.riders, addRider: (p) => { self.riders.push(p); p.ridingOn = self; return true; },
+        ejectRider: (p) => { self.riders = self.riders.filter((r) => r !== p); p.ridingOn = undefined; },
+      };
       if (c === "minecraft:riding") return self.ridingOn ? { entityRidingOn: self.ridingOn } : undefined;
       if (c === "minecraft:inventory") return this.inventory ? { container: this.inventory } : undefined;
       if (c === "minecraft:equippable") return this.equipment;
@@ -118,7 +139,8 @@ function makeEntity(typeId, location, dim) {
     e.projectile = { owner: undefined, shot: undefined, shoot(v) { this.shot = v; } };
   }
   if (typeId === "frontline:tank") e.health = { ...e.health, currentValue: 400, effectiveMax: 400 };
-  if (typeId === "frontline:jeep") e.health = { ...e.health, currentValue: 120, effectiveMax: 120 };
+  if (typeId === "frontline:jeep") e.health = { ...e.health, currentValue: 140, effectiveMax: 140 };
+  if (typeId === "frontline:apc") e.health = { ...e.health, currentValue: 260, effectiveMax: 260 };
   if (/nato_|redfang_/.test(typeId)) e.health = { ...e.health, currentValue: 30, effectiveMax: 30 };
   return e;
 }
@@ -127,7 +149,8 @@ export function familiesOf(e) {
   if (/frontline:nato_/.test(e.typeId)) return ["frontline_soldier", "nato", "human", "mob"];
   if (/frontline:redfang_/.test(e.typeId)) return ["frontline_soldier", "redfang", "human", "mob"];
   if (e.typeId === "minecraft:player") return ["player"];
-  if (e.typeId === "frontline:jeep" || e.typeId === "frontline:tank") return ["frontline_vehicle"];
+  if (e.typeId === "frontline:jeep" || e.typeId === "frontline:tank" || e.typeId === "frontline:apc") return ["frontline_vehicle"];
+  if (e.typeId === "frontline:wreck") return ["frontline_wreck"];
   if (e.typeId.startsWith("minecraft:") && e.typeId !== "minecraft:item") return ["mob"];
   return [];
 }
@@ -199,13 +222,15 @@ function makeDimension(id) {
       for (let t = 0; t <= max; t += 0.05) {
         const p = { x: o.x + d.x * t, y: o.y + d.y * t, z: o.z + d.z * t };
         const b = blockAt(dim, p);
-        if (!b.isAir && !b.typeId.startsWith("minecraft:light_block")) {
+        if (!b.isAir && !b.typeId.startsWith("minecraft:light_block") && !(opt?.includePassableBlocks === false && PASSABLE.test(b.typeId))) {
           return { block: b, face: "Up", faceLocation: { x: p.x - b.location.x, y: p.y - b.location.y, z: p.z - b.location.z } };
         }
       }
       return undefined;
     },
-    spawnParticle: (effect, l) => particles.push({ effect, l }),
+    spawnParticle: (effect, l, vars) => particles.push({ effect, l, vars }),
+    getLightLevel: () => env.light,
+    getSkyLightLevel: () => env.sky,
     playSound: (s, l, o) => sounds.push({ s, l, o }),
     createExplosion: (l, r, o) => (explosions.push({ l, r, o }), true),
     runCommand: (c) => (commands.push(c), { successCount: 1 }),
@@ -228,9 +253,15 @@ export function makePlayer(name) {
   p.mode = GameMode.Survival;
   p.getGameMode = () => p.mode;
   p.cooldowns = [];
+  p.fov = undefined;
+  p.camera = { setFov: (o) => { p.fov = o?.fov; } };
+  p.runCommand = (c) => { commands.push(c); if (c.includes("fov_clear")) p.fov = undefined; return { successCount: 1 }; };
   p.startItemCooldown = (category, ticks) => p.cooldowns.push({ category, ticks, at: tick });
   p.sendMessage = (m) => p.messages.push(m);
   p.playSound = (s) => p.heard.push(s);
+  p.seen = [];
+  p.spawnParticle = (effect, l) => p.seen.push({ effect, l, at: tick });
+  p.getRotation = () => ({ ...p.rotation });
   p.onScreenDisplay = { setActionBar: (t) => (p.bar = Array.isArray(t) ? t.join("") : t), setTitle: (t, o) => p.titles.push({ t, o }) };
   const slots = new Array(36).fill(undefined);
   p.inventory = {
@@ -258,13 +289,14 @@ export const world = {
   setDynamicProperty(k, v) { if (v === undefined) this.props.delete(k); else this.props.set(k, v); },
   getAllPlayers: () => players.filter((p) => p.isValid),
   getDimension: () => overworld,
+  getTimeOfDay: () => env.time,
   sendMessage() {},
   afterEvents: {
     worldLoad: signal(), itemUse: signal(), entitySpawn: signal(), entityLoad: signal(), entityDie: signal(), entityHurt: signal(), playerSpawn: signal(),
     projectileHitEntity: signal(), projectileHitBlock: signal(), playerPlaceBlock: signal(), playerBreakBlock: signal(),
-    playerInteractWithBlock: signal(),
+    playerInteractWithBlock: signal(), playerSwingStart: signal(), entityHitEntity: signal(),
   },
-  beforeEvents: { playerInteractWithBlock: signal() },
+  beforeEvents: { playerInteractWithBlock: signal(), playerBreakBlock: signal() },
   scoreboard: {
     objectives,
     getObjective: (n) => objectives.get(n),

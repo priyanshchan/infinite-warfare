@@ -1,5 +1,5 @@
 // Shared constants and helpers: teams, settings, vectors, safe wrappers.
-import { GameMode, ItemStack, system, world } from "@minecraft/server";
+import { GameMode, ItemStack, MolangVariableMap, system, world } from "@minecraft/server";
 
 export const NS = "frontline";
 export const id = (/** @type {string} */ name) => `${NS}:${name}`;
@@ -43,7 +43,11 @@ export function sameTeam(a, b) {
 
 export const isSoldier = (/** @type {import("@minecraft/server").Entity} */ e) =>
   e.typeId.startsWith(`${NS}:nato_`) || e.typeId.startsWith(`${NS}:redfang_`);
-export const isVehicle = (/** @type {import("@minecraft/server").Entity} */ e) => e.typeId === id("jeep") || e.typeId === id("tank");
+export const isVehicle = (/** @type {import("@minecraft/server").Entity} */ e) => e.typeId === id("jeep") || e.typeId === id("tank") || e.typeId === id("apc");
+
+/** Smoke clouds from smoke grenades: where, until when (explosives.js adds them; sight lines through them are blocked).
+ * @type {Array<{dim: import("@minecraft/server").Dimension, at: import("@minecraft/server").Vector3, until: number}>} */
+export const smokeClouds = [];
 
 // ------------------------------------------------------------------ settings
 
@@ -60,6 +64,7 @@ export const DEFAULT_SETTINGS = {
   tracers: true,
   salaryMinutes: 2,
   vanillaMobs: false,
+  stealth: true,
 };
 
 /** @type {typeof DEFAULT_SETTINGS | undefined} */
@@ -162,6 +167,18 @@ export function sound(dim, sound, at, volume = 1, pitch = 1) {
 /** @param {import("@minecraft/server").Dimension} dim @param {string} effect @param {Vec} at */
 export function particle(dim, effect, at) {
   safe(() => dim.spawnParticle(effect, at));
+}
+
+/** A particle effect with Molang variables (vectors and numbers) it reads. @param {import("@minecraft/server").Dimension} dim @param {string} effect @param {Vec} at @param {Record<string, number | Vec>} vars */
+export function particleWith(dim, effect, at, vars) {
+  safe(() => {
+    const m = new MolangVariableMap();
+    for (const [k, v] of Object.entries(vars)) {
+      if (typeof v === "number") m.setFloat(k, v);
+      else m.setVector3(k, v);
+    }
+    dim.spawnParticle(effect, at, m);
+  });
 }
 
 /** Shakes the camera of a player (guns, explosions). @param {import("@minecraft/server").Player} player @param {number} intensity @param {number} seconds */
