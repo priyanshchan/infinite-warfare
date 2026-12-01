@@ -52,7 +52,10 @@ export const EQUIPMENT = {
   barbed_wire: ["Barbed Wire", 6, 60],
 };
 /** Vehicles: deployment kits. */
-export const VEHICLE_PRICES = { jeep_kit: ["Jeep", 1500], tank_kit: ["Tank", 5000] };
+export const VEHICLE_PRICES = {
+  jeep_kit: ["Light vehicle (HMMWV / Technical)", 1500], apc_kit: ["8x8 APC (Stryker / BTR-82A)", 3500],
+  tank_kit: ["Main battle tank (M1A2 / T-72B)", 5000],
+};
 
 /**
  * @typedef {object} Offer
@@ -155,7 +158,7 @@ export async function armory(player) {
       .button("§lAmmunition\n§r§8Every cartridge", icon("ammo_556"))
       .button("§lAttachments\n§r§8Optics, muzzles, grips, lights...", icon("red_dot"))
       .button("§lEquipment\n§r§8Grenades, medkits, defences", icon("frag_grenade"))
-      .button("§lVehicles\n§r§8Jeeps and tanks", icon("tank_kit"))
+      .button("§lVehicles\n§r§8Light vehicles, APCs and tanks", icon("tank_kit"))
       .button("§lClose");
     const res = await show(player, form);
     if (!res || res.canceled || res.selection === undefined) return;

@@ -699,6 +699,18 @@
         }
       ]
     },
+    "frontline.autocannon": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 140.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/autocannon",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
     "frontline.fire_glock17": {
       "category": "player",
       "min_distance": 1.0,

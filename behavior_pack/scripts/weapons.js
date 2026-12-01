@@ -13,7 +13,7 @@ import { noteHit } from "./teams.js";
 import { attachment, fitted, modifiers } from "./attachments.js";
 import * as ballistics from "./ballistics.js";
 import { GUN_DATA } from "./gundata.js";
-import { mannedGun } from "./vehicles.js";
+import { crewWeapon } from "./vehicles.js";
 import { lit, noise } from "./stealth.js";
 
 /**
@@ -831,7 +831,7 @@ export function init() {
     const item = e.heldItemStack;
     if (!item || !GUNS[item.typeId]) return;
     if (e.swingSource !== EntitySwingSource.Attack && e.swingSource !== EntitySwingSource.Mine) return;
-    if (mannedGun(e.player)) return; // on a technical's gun, left click fires that
+    if (crewWeapon(e.player)) return; // on a technical's gun, left click fires that
     pullTrigger(e.player, item.typeId);
   });
   // A gun is not a pickaxe: left click on a block fires instead of breaking it.

@@ -43,7 +43,7 @@ export function sameTeam(a, b) {
 
 export const isSoldier = (/** @type {import("@minecraft/server").Entity} */ e) =>
   e.typeId.startsWith(`${NS}:nato_`) || e.typeId.startsWith(`${NS}:redfang_`);
-export const isVehicle = (/** @type {import("@minecraft/server").Entity} */ e) => e.typeId === id("jeep") || e.typeId === id("tank");
+export const isVehicle = (/** @type {import("@minecraft/server").Entity} */ e) => e.typeId === id("jeep") || e.typeId === id("tank") || e.typeId === id("apc");
 
 /** Smoke clouds from smoke grenades: where, until when (explosives.js adds them; sight lines through them are blocked).
  * @type {Array<{dim: import("@minecraft/server").Dimension, at: import("@minecraft/server").Vector3, until: number}>} */

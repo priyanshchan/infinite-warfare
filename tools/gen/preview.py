@@ -38,8 +38,18 @@ def main(which):
         imgs = [posed(M.soldier(key, skin)) for key, spec in SOLDIERS.items() for skin in spec["skins"]]
         sheet(imgs, 3).save(out / "soldiers.png")
     if not which or "vehicles" in which:
-        imgs = [M.build_jeep(t).preview(scale=4, size=(420, 300)) for t in ("nato", "redfang")]
-        imgs += [M.build_tank(t).preview(scale=3, size=(420, 300)) for t in ("nato", "redfang")]
+        import veh_apc
+        import veh_light
+        import veh_tanks
+        from viewer import icon_render
+        built = [veh_light.build_humvee(), veh_light.build_technical(), veh_tanks.build_tank_nato(),
+                 veh_tanks.build_tank_redfang(), veh_apc.build_apc("nato"), veh_apc.build_apc("redfang")]
+        imgs = []
+        for m in built:
+            m.pack()
+            img = Image.new("RGBA", (420, 300), (58, 62, 74, 255))
+            img.alpha_composite(icon_render(m, {}, yaw=-35.0, pitch=22.0, size=290, margin=6), (65, 5))
+            imgs.append(img)
         sheet(imgs, 2).save(out / "vehicles.png")
     if not which or "misc" in which:
         imgs = [M.capture_flag(o).preview(scale=3, size=(220, 240)) for o in M.FLAG_SKINS]

@@ -175,14 +175,16 @@ function buildHQ(b, team) {
   }
   hq.built = true;
   if (b.vehicles) {
-    spawnVehicle(b, team, "jeep", -2);
-    spawnVehicle(b, team, "jeep", 2);
-    spawnVehicle(b, team, "tank", 0, 9);
+    // past the sandbag line: the light vehicles on the flanks, the APC in the middle, the tank out in front
+    spawnVehicle(b, team, "jeep", -7, 11);
+    spawnVehicle(b, team, "jeep", 7, 11);
+    spawnVehicle(b, team, "apc", 0, 11);
+    spawnVehicle(b, team, "tank", 0, 21);
   }
   return true;
 }
 
-/** @param {Battle} b @param {import("./core.js").Team} team @param {"jeep" | "tank"} kind @param {number} lateral @param {number} [forward] */
+/** @param {Battle} b @param {import("./core.js").Team} team @param {"jeep" | "tank" | "apc"} kind @param {number} lateral @param {number} [forward] */
 function spawnVehicle(b, team, kind, lateral, forward = 4) {
   const hq = b.hq[team];
   const F = team === "nato" ? b.axis : { x: -b.axis.x, z: -b.axis.z };
@@ -483,8 +485,10 @@ function vehiclesBack(b) {
     const mine = safe(() => dim.getEntities({ tags: [`fl_veh_${team}`] })) ?? [];
     const jeeps = mine.filter((v) => v.typeId === id("jeep")).length;
     const tanks = mine.filter((v) => v.typeId === id("tank")).length;
-    if (jeeps < 2) spawnVehicle(b, team, "jeep", jeeps === 0 ? -2 : 2);
-    if (tanks < 1) spawnVehicle(b, team, "tank", 0, 9);
+    const apcs = mine.filter((v) => v.typeId === id("apc")).length;
+    if (jeeps < 2) spawnVehicle(b, team, "jeep", jeeps === 0 ? -7 : 7, 11);
+    if (apcs < 1) spawnVehicle(b, team, "apc", 0, 11);
+    if (tanks < 1) spawnVehicle(b, team, "tank", 0, 21);
   }
 }
 

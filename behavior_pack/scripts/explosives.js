@@ -16,6 +16,19 @@ export function explode(dim, at, radius, source) {
   }
 }
 
+/** Fragments and blast round a small explosive round (no block damage): full damage at the centre, none at `radius`.
+ * @param {import("@minecraft/server").Dimension} dim @param {import("@minecraft/server").Vector3} at @param {number} radius
+ * @param {number} damage @param {import("@minecraft/server").Entity} [source] */
+export function splash(dim, at, radius, damage, source) {
+  for (const e of safe(() => dim.getEntities({ location: at, maxDistance: radius + 1 })) ?? []) {
+    if (!(e.typeId === "minecraft:player" || isSoldier(e) || isVehicle(e))) continue;
+    const d = distance(add(e.location, { x: 0, y: 0.9, z: 0 }), at);
+    const dmg = damage * (1 - d / radius);
+    if (dmg < 0.3) continue;
+    safe(() => e.applyDamage(dmg, { cause: EntityDamageCause.entityExplosion, damagingEntity: source }));
+  }
+}
+
 /** Live rockets and tank shells, for their smoke trails. @type {Set<import("@minecraft/server").Entity>} */
 const flying = new Set();
 /** Smoke clouds: where, until when. */
@@ -198,8 +211,10 @@ export function init() {
     flying.delete(e.projectile);
     const owner = e.source ?? safe(() => e.projectile.getComponent("minecraft:projectile")?.owner);
     if (hit && isVehicle(hit)) {
-      noteHit(hit, type === id("rocket") ? "Rocket" : "Tank Cannon", false);
-      safe(() => hit.applyDamage(w.direct, { cause: EntityDamageCause.entityExplosion, damagingEntity: owner }));
+      noteHit(hit, type === id("rocket") ? "Rocket" : "Tank HE", false);
+      // shaped-charge rockets go through armour; a tank's HE shell is meant for soft targets
+      const armour = hit.typeId === id("tank") ? (type === id("rocket") ? 1 : 0.4) : hit.typeId === id("apc") ? (type === id("rocket") ? 1 : 0.7) : 1;
+      safe(() => hit.applyDamage(w.direct * armour, { cause: EntityDamageCause.entityExplosion, damagingEntity: owner }));
     }
     const at = e.location;
     const dim = e.dimension;

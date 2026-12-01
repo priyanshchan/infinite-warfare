@@ -16,7 +16,7 @@ import * as stealth from "./stealth.js";
 import * as tactics from "./tactics.js";
 
 let started = false;
-const PLACEABLE = new Set(["sandbags", "barbed_wire", "ammo_crate", "spawn_beacon", "jeep_kit", "tank_kit"].map(id));
+const PLACEABLE = new Set(["sandbags", "barbed_wire", "ammo_crate", "spawn_beacon", "jeep_kit", "tank_kit", "apc_kit"].map(id));
 
 function start() {
   if (started) return;

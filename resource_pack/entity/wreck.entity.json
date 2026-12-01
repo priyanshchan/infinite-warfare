@@ -1,0 +1,38 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "frontline:wreck",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "jeep_nato": "textures/models/vehicles/wreck_jeep_nato",
+        "jeep_redfang": "textures/models/vehicles/wreck_jeep_redfang",
+        "tank_nato": "textures/models/vehicles/wreck_tank_nato",
+        "tank_redfang": "textures/models/vehicles/wreck_tank_redfang",
+        "apc_nato": "textures/models/vehicles/wreck_apc_nato",
+        "apc_redfang": "textures/models/vehicles/wreck_apc_redfang"
+      },
+      "geometry": {
+        "jeep_nato": "geometry.frontline.vehicle_humvee",
+        "jeep_redfang": "geometry.frontline.vehicle_technical",
+        "tank_nato": "geometry.frontline.vehicle_tank_nato",
+        "tank_redfang": "geometry.frontline.vehicle_tank_redfang",
+        "apc_nato": "geometry.frontline.vehicle_apc",
+        "apc_redfang": "geometry.frontline.vehicle_apc"
+      },
+      "animations": {
+        "pose": "animation.frontline.wreck.pose"
+      },
+      "scripts": {
+        "animate": [
+          "pose"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.frontline.wreck"
+      ]
+    }
+  }
+}

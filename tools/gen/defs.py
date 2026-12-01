@@ -14,7 +14,7 @@ RP = ROOT / "resource_pack"
 
 NS = "frontline"
 TITLE = "Frontline: NATO vs Red Fang"
-VERSION = [1, 6, 0]
+VERSION = [1, 7, 0]
 MIN_ENGINE = [1, 26, 30]
 DESCRIPTION = (
     "Large-scale battles between NATO and the Red Fang terror cell: capture flags, drain tickets, "
@@ -162,8 +162,9 @@ FOOD = [("field_ration", "Field Ration", 8, 0.9)]
 
 # Items that place a vehicle: id, name, entity
 VEHICLE_KITS = [
-    ("jeep_kit", "Jeep Deployment Kit", "jeep"),
+    ("jeep_kit", "Light Vehicle Deployment Kit", "jeep"),
     ("tank_kit", "Tank Deployment Kit", "tank"),
+    ("apc_kit", "APC Deployment Kit", "apc"),
 ]
 
 # ------------------------------------------------------------------ blocks
@@ -225,8 +226,13 @@ PROJECTILES = {
 }
 
 VEHICLES = {
-    "jeep": dict(name="Jeep", hp=120, speed=0.36, seats=4, egg=("#5a6a3a", "#2c2f34"), skins=["jeep_nato", "jeep_redfang"]),
-    "tank": dict(name="Tank", hp=400, speed=0.17, seats=2, egg=("#4f5d34", "#1e1e22"), skins=["tank_nato", "tank_redfang"]),
+    # collision: width (a square footprint) and height in blocks; resist: damage taken from bullets, blows and fire
+    "jeep": dict(name="Light Vehicle", hp=140, speed=0.36, seats=4, collision=(2.0, 1.8), resist=(0.15, 0.2, 0.5),
+                 egg=("#5a6a3a", "#2c2f34")),
+    "tank": dict(name="Main Battle Tank", hp=400, speed=0.18, seats=2, collision=(3.2, 2.3), resist=(0.04, 0.05, 0.1),
+                 egg=("#4f5d34", "#1e1e22")),
+    "apc": dict(name="Armoured Personnel Carrier", hp=260, speed=0.27, seats=6, collision=(2.6, 2.3), resist=(0.08, 0.1, 0.25),
+                egg=("#56603c", "#2a2c2e")),
 }
 
 # ------------------------------------------------------------------ sounds (synthesised by audio.py)
@@ -237,11 +243,11 @@ SOUNDS = [
     "heavy_pistol", "ak47", "dmr", "suppressed", "attach", "bullet_crack",
     "mag_out", "mag_in", "bolt_back", "bolt_forward", "slide_back", "slide_forward", "pump", "bolt_open", "bolt_close",
     "shell_in", "draw", "ads", "cover", "rocket_load", "casing", "casing_shell", "distant_light", "distant_rifle",
-    "distant_heavy", "molotov", "fire_burn", "ied_beep",
+    "distant_heavy", "molotov", "fire_burn", "ied_beep", "autocannon",
 ] + [f"fire_{k}" for k in ("glock17", "m1911", "deagle", "mp5", "ump45", "p90", "vector", "m4a1", "hk416", "ak47", "ak74",
                             "scar_h", "m249", "pkm", "svd", "m24", "awm", "barrett", "rem870", "saiga12")]
 LOUD_SOUNDS = {"pistol", "heavy_pistol", "smg", "assault_rifle", "ak47", "lmg", "shotgun", "sniper", "dmr", "rocket_launch", "explosion",
-               "tank_fire", "alarm", "battle_start", "victory", "defeat"}
+               "tank_fire", "autocannon", "alarm", "battle_start", "victory", "defeat"}
 
 
 def attachment_items():
@@ -261,4 +267,4 @@ def block_ids():
 
 
 def entity_ids():
-    return list(SOLDIERS) + list(PROJECTILES) + list(VEHICLES) + ["corpse", "c4_charge", "ied_charge"]
+    return list(SOLDIERS) + list(PROJECTILES) + list(VEHICLES) + ["corpse", "c4_charge", "ied_charge", "wreck"]

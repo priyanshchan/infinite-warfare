@@ -39045,49 +39045,187 @@
     "animation.frontline.jeep.wheels": {
       "loop": true,
       "bones": {
-        "wheel_rl": {
-          "rotation": [
-            "query.modified_distance_moved * 150.0",
-            0,
-            0
-          ]
-        },
-        "wheel_rr": {
-          "rotation": [
-            "query.modified_distance_moved * 150.0",
-            0,
-            0
-          ]
-        },
         "wheel_fl": {
           "rotation": [
-            "query.modified_distance_moved * 150.0",
+            "query.modified_distance_moved * 125.6",
             "math.clamp(query.target_y_rotation, -30, 30) * 0.5",
             0
           ]
         },
         "wheel_fr": {
           "rotation": [
-            "query.modified_distance_moved * 150.0",
+            "query.modified_distance_moved * 125.6",
             "math.clamp(query.target_y_rotation, -30, 30) * 0.5",
             0
           ]
-        }
-      }
-    },
-    "animation.frontline.jeep.mg": {
-      "loop": true,
-      "bones": {
-        "mounted_gun": {
+        },
+        "wheel_rl": {
           "rotation": [
-            "query.property('frontline:mg_pitch')",
-            "-query.property('frontline:mg_yaw')",
+            "query.modified_distance_moved * 125.6",
+            0,
+            0
+          ]
+        },
+        "wheel_rr": {
+          "rotation": [
+            "query.modified_distance_moved * 125.6",
+            0,
             0
           ]
         }
       }
     },
-    "animation.frontline.tank.turret": {
+    "animation.frontline.jeep.gun": {
+      "loop": true,
+      "bones": {
+        "gun_yaw": {
+          "rotation": [
+            0,
+            "query.property('frontline:mg_yaw')",
+            0
+          ]
+        },
+        "gun_pitch": {
+          "rotation": [
+            "query.property('frontline:mg_pitch')",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.frontline.tank.wheels": {
+      "loop": true,
+      "bones": {
+        "rw_l0": {
+          "rotation": [
+            "query.modified_distance_moved * 183.3",
+            0,
+            0
+          ]
+        },
+        "rw_l1": {
+          "rotation": [
+            "query.modified_distance_moved * 183.3",
+            0,
+            0
+          ]
+        },
+        "rw_l2": {
+          "rotation": [
+            "query.modified_distance_moved * 183.3",
+            0,
+            0
+          ]
+        },
+        "rw_l3": {
+          "rotation": [
+            "query.modified_distance_moved * 183.3",
+            0,
+            0
+          ]
+        },
+        "rw_l4": {
+          "rotation": [
+            "query.modified_distance_moved * 183.3",
+            0,
+            0
+          ]
+        },
+        "rw_l5": {
+          "rotation": [
+            "query.modified_distance_moved * 183.3",
+            0,
+            0
+          ]
+        },
+        "rw_l6": {
+          "rotation": [
+            "query.modified_distance_moved * 183.3",
+            0,
+            0
+          ]
+        },
+        "rw_l7": {
+          "rotation": [
+            "query.modified_distance_moved * 183.3",
+            0,
+            0
+          ]
+        },
+        "rw_l8": {
+          "rotation": [
+            "query.modified_distance_moved * 183.3",
+            0,
+            0
+          ]
+        },
+        "rw_r0": {
+          "rotation": [
+            "query.modified_distance_moved * 183.3",
+            0,
+            0
+          ]
+        },
+        "rw_r1": {
+          "rotation": [
+            "query.modified_distance_moved * 183.3",
+            0,
+            0
+          ]
+        },
+        "rw_r2": {
+          "rotation": [
+            "query.modified_distance_moved * 183.3",
+            0,
+            0
+          ]
+        },
+        "rw_r3": {
+          "rotation": [
+            "query.modified_distance_moved * 183.3",
+            0,
+            0
+          ]
+        },
+        "rw_r4": {
+          "rotation": [
+            "query.modified_distance_moved * 183.3",
+            0,
+            0
+          ]
+        },
+        "rw_r5": {
+          "rotation": [
+            "query.modified_distance_moved * 183.3",
+            0,
+            0
+          ]
+        },
+        "rw_r6": {
+          "rotation": [
+            "query.modified_distance_moved * 183.3",
+            0,
+            0
+          ]
+        },
+        "rw_r7": {
+          "rotation": [
+            "query.modified_distance_moved * 183.3",
+            0,
+            0
+          ]
+        },
+        "rw_r8": {
+          "rotation": [
+            "query.modified_distance_moved * 183.3",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.frontline.tank.gun": {
       "loop": true,
       "bones": {
         "turret": {
@@ -39098,6 +39236,119 @@
           ]
         },
         "barrel": {
+          "rotation": [
+            "query.property('frontline:pitch')",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.frontline.apc.wheels": {
+      "loop": true,
+      "bones": {
+        "wheel_l0": {
+          "rotation": [
+            "query.modified_distance_moved * 101.9",
+            "math.clamp(query.target_y_rotation, -30, 30) * 0.5",
+            0
+          ]
+        },
+        "wheel_l1": {
+          "rotation": [
+            "query.modified_distance_moved * 101.9",
+            "math.clamp(query.target_y_rotation, -30, 30) * 0.5",
+            0
+          ]
+        },
+        "wheel_l2": {
+          "rotation": [
+            "query.modified_distance_moved * 101.9",
+            0,
+            0
+          ]
+        },
+        "wheel_l3": {
+          "rotation": [
+            "query.modified_distance_moved * 101.9",
+            0,
+            0
+          ]
+        },
+        "wheel_r0": {
+          "rotation": [
+            "query.modified_distance_moved * 101.9",
+            "math.clamp(query.target_y_rotation, -30, 30) * 0.5",
+            0
+          ]
+        },
+        "wheel_r1": {
+          "rotation": [
+            "query.modified_distance_moved * 101.9",
+            "math.clamp(query.target_y_rotation, -30, 30) * 0.5",
+            0
+          ]
+        },
+        "wheel_r2": {
+          "rotation": [
+            "query.modified_distance_moved * 101.9",
+            0,
+            0
+          ]
+        },
+        "wheel_r3": {
+          "rotation": [
+            "query.modified_distance_moved * 101.9",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.frontline.apc.gun": {
+      "loop": true,
+      "bones": {
+        "turret": {
+          "rotation": [
+            0,
+            "query.property('frontline:turret')",
+            0
+          ]
+        },
+        "barrel": {
+          "rotation": [
+            "query.property('frontline:pitch')",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.frontline.wreck.pose": {
+      "loop": true,
+      "bones": {
+        "turret": {
+          "rotation": [
+            0,
+            "query.property('frontline:turret')",
+            0
+          ]
+        },
+        "gun_yaw": {
+          "rotation": [
+            0,
+            "query.property('frontline:turret')",
+            0
+          ]
+        },
+        "barrel": {
+          "rotation": [
+            "query.property('frontline:pitch')",
+            0,
+            0
+          ]
+        },
+        "gun_pitch": {
           "rotation": [
             "query.property('frontline:pitch')",
             0,

@@ -11,18 +11,21 @@
         "redfang": "textures/models/vehicles/tank_redfang"
       },
       "geometry": {
-        "default": "geometry.frontline.vehicle_tank"
+        "nato": "geometry.frontline.vehicle_tank_nato",
+        "redfang": "geometry.frontline.vehicle_tank_redfang"
       },
       "animations": {
-        "turret": "animation.frontline.tank.turret"
+        "wheels": "animation.frontline.tank.wheels",
+        "gun": "animation.frontline.tank.gun"
       },
       "scripts": {
         "animate": [
-          "turret"
+          "wheels",
+          "gun"
         ]
       },
       "render_controllers": [
-        "controller.render.frontline.tank"
+        "controller.render.frontline.vehicle"
       ],
       "spawn_egg": {
         "base_color": "#4f5d34",

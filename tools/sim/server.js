@@ -28,7 +28,7 @@ export async function advance(n) {
 }
 
 export const GameMode = { Survival: "Survival", Creative: "Creative", Adventure: "Adventure", Spectator: "Spectator" };
-export const EntityDamageCause = { projectile: "projectile", entityAttack: "entityAttack", entityExplosion: "entityExplosion", none: "none" };
+export const EntityDamageCause = { projectile: "projectile", entityAttack: "entityAttack", entityExplosion: "entityExplosion", override: "override", none: "none" };
 export const DisplaySlotId = { List: "List", Sidebar: "Sidebar", BelowName: "BelowName" };
 export const ObjectiveSortOrder = { Ascending: 0, Descending: 1 };
 export const EquipmentSlot = { Head: "Head", Chest: "Chest", Legs: "Legs", Feet: "Feet", Mainhand: "Mainhand", Offhand: "Offhand" };
@@ -45,7 +45,7 @@ export class ItemStack {
     this.typeId = typeId;
     this.amount = amount;
     const single = ["glock17", "m1911", "mp5", "ump45", "m4a1", "ak47", "m249", "rem870", "awm", "svd", "carl_gustaf", "rpg7",
-      "deagle", "p90", "scar_h", "barrett", "pkm", "ak74", "hk416", "vector", "m24", "saiga12", "combat_knife", "field_radio", "binoculars", "repair_tool", "jeep_kit", "tank_kit"].map((n) => `frontline:${n}`);
+      "deagle", "p90", "scar_h", "barrett", "pkm", "ak74", "hk416", "vector", "m24", "saiga12", "combat_knife", "field_radio", "binoculars", "repair_tool", "jeep_kit", "tank_kit", "apc_kit"].map((n) => `frontline:${n}`);
     this.maxAmount = single.includes(typeId) || /helmet|chestplate/.test(typeId) ? 1 : typeId.endsWith("grenade") ? 4 : 64;
     this.props = new Map();
   }
@@ -125,7 +125,7 @@ function makeEntity(typeId, location, dim) {
       const self = this;
       if (c === "minecraft:health") return this.health;
       if (c === "minecraft:projectile") return this.projectile;
-      if (c === "minecraft:rideable") return { getRiders: () => self.riders };
+      if (c === "minecraft:rideable") return { getRiders: () => self.riders, addRider: (p) => { self.riders.push(p); p.ridingOn = self; return true; } };
       if (c === "minecraft:riding") return self.ridingOn ? { entityRidingOn: self.ridingOn } : undefined;
       if (c === "minecraft:inventory") return this.inventory ? { container: this.inventory } : undefined;
       if (c === "minecraft:equippable") return this.equipment;
@@ -136,7 +136,8 @@ function makeEntity(typeId, location, dim) {
     e.projectile = { owner: undefined, shot: undefined, shoot(v) { this.shot = v; } };
   }
   if (typeId === "frontline:tank") e.health = { ...e.health, currentValue: 400, effectiveMax: 400 };
-  if (typeId === "frontline:jeep") e.health = { ...e.health, currentValue: 120, effectiveMax: 120 };
+  if (typeId === "frontline:jeep") e.health = { ...e.health, currentValue: 140, effectiveMax: 140 };
+  if (typeId === "frontline:apc") e.health = { ...e.health, currentValue: 260, effectiveMax: 260 };
   if (/nato_|redfang_/.test(typeId)) e.health = { ...e.health, currentValue: 30, effectiveMax: 30 };
   return e;
 }
@@ -145,7 +146,8 @@ export function familiesOf(e) {
   if (/frontline:nato_/.test(e.typeId)) return ["frontline_soldier", "nato", "human", "mob"];
   if (/frontline:redfang_/.test(e.typeId)) return ["frontline_soldier", "redfang", "human", "mob"];
   if (e.typeId === "minecraft:player") return ["player"];
-  if (e.typeId === "frontline:jeep" || e.typeId === "frontline:tank") return ["frontline_vehicle"];
+  if (e.typeId === "frontline:jeep" || e.typeId === "frontline:tank" || e.typeId === "frontline:apc") return ["frontline_vehicle"];
+  if (e.typeId === "frontline:wreck") return ["frontline_wreck"];
   if (e.typeId.startsWith("minecraft:") && e.typeId !== "minecraft:item") return ["mob"];
   return [];
 }

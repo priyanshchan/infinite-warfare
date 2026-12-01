@@ -18,7 +18,7 @@ const SPENT = 1.5;
 const SOUND_SPEED = 343 / 20;
 
 const SKIP_TYPES = [`${NS}:capture_flag`, `${NS}:corpse`, `${NS}:bullet`, `${NS}:sniper_bullet`, `${NS}:rocket`, `${NS}:tank_shell`,
-  `${NS}:frag_grenade`, `${NS}:smoke_grenade`, "minecraft:item", "minecraft:xp_orb", "minecraft:arrow"];
+  `${NS}:frag_grenade`, `${NS}:smoke_grenade`, `${NS}:flashbang`, `${NS}:molotov`, `${NS}:buckshot`, "minecraft:item", "minecraft:xp_orb", "minecraft:arrow"];
 
 /**
  * @typedef {object} Shot
@@ -28,7 +28,13 @@ const SKIP_TYPES = [`${NS}:capture_flag`, `${NS}:corpse`, `${NS}:bullet`, `${NS}
  * @property {number} headshot   damage multiplier
  * @property {string} weapon     name for the kill feed
  * @property {boolean} [tracer]  draw its path
+ * @property {{light: number, apc: number, tank: number}} [vs]  flat damage to vehicles by armour class (heavy rounds)
+ * @property {(dim: import("@minecraft/server").Dimension, at: import("@minecraft/server").Vector3, target: import("@minecraft/server").Entity | undefined) => void} [explode]
+ *   what happens where it lands (explosive and armour-piercing rounds)
  */
+
+/** A vehicle's armour class. @param {import("@minecraft/server").Entity} e @returns {"light" | "apc" | "tank"} */
+const armourOf = (e) => (e.typeId === `${NS}:tank` ? "tank" : e.typeId === `${NS}:apc` ? "apc" : "light");
 
 /**
  * @typedef {object} Bullet
@@ -124,9 +130,16 @@ function step(b) {
   /** @type {import("@minecraft/server").Entity | undefined} */
   let target;
   let at = wall;
+  /** a burnt-out wreck stops bullets like a wall */
+  let wreck = false;
   for (const h of hits) {
     const e = h.entity;
     if (e === owner || (riding && e === riding) || !safe(() => e.isValid)) continue;
+    if (e.typeId === `${NS}:wreck`) {
+      wreck = true;
+      at = h.distance;
+      break;
+    }
     if (!settings().friendlyFire && safe(() => owner.isValid) && sameTeam(owner, e)) continue;
     target = e;
     at = h.distance;
@@ -165,16 +178,27 @@ function step(b) {
     if (safe(() => target.hasTag("fl_spotted"))) dmg *= 1.15;
     noteHit(target, b.shot.weapon, head);
     const t = target;
-    safe(() => t.applyDamage(dmg, { cause: EntityDamageCause.projectile, damagingEntity: owner }));
+    if (b.shot.vs && isVehicle(t)) {
+      // heavy rounds against armour: their own damage, past the vehicle's resistance to small arms
+      const vs = b.shot.vs[armourOf(t)] * energy;
+      if (vs > 0) safe(() => t.applyDamage(vs, { cause: EntityDamageCause.override, damagingEntity: owner }));
+    } else safe(() => t.applyDamage(dmg, { cause: EntityDamageCause.projectile, damagingEntity: owner }));
     particle(dim, isVehicle(t) ? `${NS}:sparks` : `${NS}:blood`, end);
+    if (b.shot.explode) safe(() => b.shot.explode?.(dim, end, t));
     if (!markedThisTick.has(owner.id)) {
       markedThisTick.add(owner.id);
       cue(owner, `${NS}.hitmarker`, head ? 1 : 0.8, head ? 1.35 : 1 + Math.random() * 0.1);
     }
     return false;
   }
+  if (wreck) {
+    particle(dim, `${NS}:sparks`, end);
+    if (b.shot.explode) safe(() => b.shot.explode?.(dim, end, undefined));
+    return false;
+  }
   if (block) {
     particle(dim, `${NS}:impact_dust`, end);
+    if (b.shot.explode) safe(() => b.shot.explode?.(dim, end, undefined));
     return false;
   }
 

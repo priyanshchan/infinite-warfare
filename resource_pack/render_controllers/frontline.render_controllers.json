@@ -282,16 +282,22 @@
         "Texture.default"
       ]
     },
-    "controller.render.frontline.jeep": {
+    "controller.render.frontline.vehicle": {
       "arrays": {
         "textures": {
           "Array.paint": [
             "Texture.nato",
             "Texture.redfang"
           ]
+        },
+        "geometries": {
+          "Array.model": [
+            "Geometry.nato",
+            "Geometry.redfang"
+          ]
         }
       },
-      "geometry": "Geometry.default",
+      "geometry": "Array.model[query.property('frontline:team')]",
       "materials": [
         {
           "*": "Material.default"
@@ -299,36 +305,39 @@
       ],
       "textures": [
         "Array.paint[query.property('frontline:team')]"
-      ],
-      "part_visibility": [
-        {
-          "*": true
-        },
-        {
-          "mounted_gun": "query.property('frontline:team') == 1"
-        },
-        {
-          "antenna": "query.property('frontline:team') == 0"
-        }
       ]
     },
-    "controller.render.frontline.tank": {
+    "controller.render.frontline.wreck": {
       "arrays": {
         "textures": {
-          "Array.paint": [
-            "Texture.nato",
-            "Texture.redfang"
+          "Array.burnt": [
+            "Texture.jeep_nato",
+            "Texture.jeep_redfang",
+            "Texture.tank_nato",
+            "Texture.tank_redfang",
+            "Texture.apc_nato",
+            "Texture.apc_redfang"
+          ]
+        },
+        "geometries": {
+          "Array.hull": [
+            "Geometry.jeep_nato",
+            "Geometry.jeep_redfang",
+            "Geometry.tank_nato",
+            "Geometry.tank_redfang",
+            "Geometry.apc_nato",
+            "Geometry.apc_redfang"
           ]
         }
       },
-      "geometry": "Geometry.default",
+      "geometry": "Array.hull[query.property('frontline:kind')]",
       "materials": [
         {
           "*": "Material.default"
         }
       ],
       "textures": [
-        "Array.paint[query.property('frontline:team')]"
+        "Array.burnt[query.property('frontline:kind')]"
       ]
     },
     "controller.render.frontline.capture_flag": {

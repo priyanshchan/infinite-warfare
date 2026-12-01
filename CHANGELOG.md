@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.7.0: stealth, smarter soldiers and reworked vehicles
+
+- **Stealth:**
+  - Soldiers must **spot** you before their side will shoot at you.
+  - Awareness builds with distance, field of view, line of sight, light, stance (crouching, sprinting), tall grass, foliage, smoke,
+    flashlights and recent gunfire.
+  - A yellow **?** shows over a suspicious soldier and a red **!** when he spots you (shown to you only). The status bar reads
+    HIDDEN / SUSPICIOUS / DETECTED.
+  - A spotted player is known to the whole side, which loses him after 8 s unseen.
+  - Gunfire and explosions are heard (suppressors cut the radius to a few blocks). Near misses, wounds and comrades falling in view put
+    soldiers on alert.
+  - **Silent knife takedowns** from behind on unaware soldiers.
+  - A Settings toggle turns stealth off.
+- **Combat AI:**
+  - Near misses pin soldiers down: slower, with fewer and wilder shots.
+  - Badly hurt soldiers fall back and recover.
+  - Grenadiers lob frag grenades at known enemies in cover, with a GRENADE warning.
+- **Vehicles, reworked with new detailed models:**
+  - NATO: **M1151 HMMWV** with an M2 .50 cal, **M1A2 Abrams**, **Stryker Dragoon** APC.
+  - Red Fang: **Technical** with a PKM, **T-72B**, **BTR-82A** APC.
+  - New **8x8 APC** (6 seats, 30 mm autocannon) that doubles as a mobile spawn point.
+- **Crew seats:**
+  - A driver and a gunner. The gunner's turret or mount traverses at its real speed towards his view.
+  - Hotbar slots pick the weapon: APFSDS / HE / coax on tanks, 30 mm HE / AP / coax on APCs.
+  - Left click fires. The cannon reloads, and machine guns overheat.
+  - Right click fires the smoke launchers.
+- **Ammunition, armour and damage:**
+  - Limited ammunition, rearmed with the Ammo Box.
+  - Armour classes: heavy machine guns hurt light vehicles; AP rounds and rockets kill armour.
+  - Damaged vehicles smoke, then burn until repaired. Destroyed ones cook off and leave a burning wreck that serves as cover.
+- **On the move:** engine sound, exhaust and dust.
+- **Status bar:** health, speed, seat, weapons and ammunition, loading time or heat, smoke.
+- Headquarters now field two light vehicles, an APC and a tank. The Armory sells the APC kit ($3,500).
+
 ## 1.6.0: sound, casings and the Red Fang
 
 - **Every gun has its own report**, three takes each picked at random, with the action cycling under it.

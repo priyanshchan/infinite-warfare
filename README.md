@@ -1,7 +1,8 @@
 # Frontline: NATO vs Red Fang
 
 A large-scale military battle add-on for **Minecraft Bedrock Edition**. Pick a side, **NATO** or the **Red Fang** terror cell, and fight
-conquest battles over a line of capture flags with AI soldiers, four classes, jeeps and tanks. There are twenty-two real-world guns, each a
+conquest battles over a line of capture flags with AI soldiers who have to spot you before they shoot, four classes, and crewed light
+vehicles, APCs and tanks. There are twenty-two real-world guns, each a
 detailed 3D model firing its real cartridge, with real bullet flight and drop, recoil and spread, and 33 attachments.
 
 ![Pack icon](resource_pack/pack_icon.png)
@@ -33,7 +34,7 @@ detailed 3D model firing its real cartridge, with real bullet flight and drop, r
 - The side holding **more flags drains the other side's tickets**. Every death also costs a ticket. When a side reaches 0, the other wins.
 - **AI soldiers** reinforce from their side's front-line flag. With no enemy in sight, they march on the nearest flag their side doesn't hold.
 - After dying, you **redeploy** at headquarters, a held flag or a team **spawn beacon**.
-- Each headquarters has a vehicle pad with **two jeeps and a tank**. Destroyed vehicles come back after a while.
+- Each headquarters has a vehicle pad with **two light vehicles, an APC and a tank**. Destroyed vehicles come back after a while.
 - Ending a battle removes its soldiers, battle vehicles and flags (never a vehicle a player is sitting in).
 
 ## Classes
@@ -255,19 +256,51 @@ Fitted attachments are drawn on the gun in your hands, in first and third person
   - **Ammunition:** packs of every cartridge
   - **Attachments:** all 33, by slot
   - **Equipment:** grenades, medkits, ammo boxes, a repair tool, sandbags, barbed wire, spawn beacons
-  - **Vehicles:** a jeep for $1,500 and a tank for $5,000 (deployment kits)
+  - **Vehicles:** a light vehicle for $1,500, an APC for $3,500 and a tank for $5,000 (deployment kits)
 - Your balance shows in the Field Radio and on the status bar next to your ammo. Creative players buy for free.
 
 ## Vehicles
 
-![Jeeps and tanks](docs/images/models/vehicles.png)
+![The vehicles: HMMWV, technical, M1A2, T-72B and the APC in both paints](docs/images/models/vehicles.png)
 
-- **Jeep:** 4 seats and fast. Passengers can shoot their guns.
-- **Technical:** the Red Fang jeep has a mounted PKM. The first rider in the back mans it: the gun turns with their view and left click
-  fires it. It overheats if held too long, so fire in bursts.
-- **Tank:** the turret and barrel follow where the commander looks. In the commander's seat, **use any item to fire the cannon** (4 s reload).
-- Bullets barely scratch armour: use rockets, grenades or the tank cannon. Engineers repair vehicles with the **Repair Tool**.
-- Outside battles, **Jeep and Tank Deployment Kits** place a vehicle painted in your side's colours.
+Each side fields its own vehicles, all detailed 3D models (400 to 840 parts each):
+
+| | NATO | Red Fang |
+| --- | --- | --- |
+| **Light vehicle** (4 seats, fast) | M1151 HMMWV with an M2 .50 cal in an armoured turret | Technical: a battered pickup with a PKM on a pintle |
+| **APC** (6 seats, a mobile spawn point) | Stryker Dragoon: 30 mm autocannon and coax | BTR-82A: 30 mm autocannon and coax |
+| **Main battle tank** (2 seats) | M1A2 Abrams: 120 mm gun, coax, 6 s reload | T-72B: 125 mm gun, coax, 7.5 s autoloader |
+
+- **Crew:**
+  - The first one in drives and the next ones ride along.
+  - The **gunner** works the guns: the light vehicle's third seat, the tank's and APC's second.
+  - With nobody in the gunner's seat, the driver works them.
+  - APC passengers sit on benches facing outward, heads out of the roof hatches.
+- **Gunnery:**
+  - The turret or gun mount turns towards where the gunner looks, at its own speed. A tank turret takes seconds to come round.
+  - The guns fire where the barrel points.
+  - **Left click fires.** **Hotbar slot 1, 2 or 3 picks the weapon:**
+    - tank: APFSDS (armour-piercing), HE (explodes) and the coaxial machine gun
+    - APC: 30 mm HE, 30 mm AP and the coax
+  - The cannon reloads between rounds. Machine guns overheat when held too long.
+- **Smoke:** right click with any item fires the tank's or APC's smoke launchers, a wall of smoke ahead that blocks sight. There are
+  two salvos, each taking 45 s to come back.
+- **Ammunition** is limited. An **Ammo Box** used next to a vehicle tops it up.
+- **Armour:**
+  - Rifle bullets barely scratch it.
+  - The M2 and PKM hurt light vehicles.
+  - Rockets, APFSDS and 30 mm AP kill armour.
+  - HE is for infantry and cover.
+- **Damage:**
+  - Below half health a vehicle smokes.
+  - Below a quarter its engine burns, and it keeps losing health until the **Repair Tool** brings it back up.
+  - A destroyed vehicle blows up, a tank or APC's ammunition cooks off, and it leaves a burning wreck: cover that stops bullets, gone
+    after six minutes.
+- **On the move:** engine sound, exhaust smoke and dust thrown up by the wheels and tracks.
+- **Status bar:** shows the vehicle's health, speed and your seat; for the gunner, the weapons and their ammunition, the cannon's
+  loading time or the gun's heat, and the smoke left.
+- **APC spawn:** while an APC has a free seat, its side can deploy straight into it from the deploy screen.
+- Outside battles, **deployment kits** place a vehicle painted in your side's colours.
 
 ## Soldiers
 
@@ -278,7 +311,41 @@ Fitted attachments are drawn on the gun in your hands, in first and third person
 | **NATO** | Rifleman (woodland and desert camo), Marksman (ghillie hood, sniper rifle), Anti-Tank Gunner (rocket launcher) |
 | **Red Fang** | Fighter (three outfits), Machine Gunner (PKM), Shotgunner (Saiga-12K), Demolitionist (throws Molotovs), Sniper, RPG Gunner |
 
-Soldiers fire visible tracer rounds, never hurt their own side, and attack the other side's soldiers and players.
+Soldiers fire visible tracer rounds, never hurt their own side, and attack the other side's soldiers, and the other side's players
+once they have spotted them.
+
+### Stealth
+
+- **Soldiers have to spot you before their side shoots at you.** Each soldier's awareness of you builds up faster:
+  - up close, and in front of him (out to 100° each side, slowly at the edge of his vision)
+  - in daylight or lamplight
+  - when you stand tall, sprint, shine a flashlight, or have just fired a loud shot
+- **It builds slower, or not at all:**
+  - when you crouch, keep still or lie in tall grass and crops
+  - in the dark, behind leaves or in smoke
+  - out of his line of sight (walls block it; glass does not)
+- **What you see:**
+  - A yellow **?** over a soldier: he has noticed something and turns to look.
+  - A red **!**: he has spotted you and radios it in. His whole side can now fire on you wherever they see you, and the soldiers near
+    him turn to look.
+  - Your status bar reads **HIDDEN**, **SUSPICIOUS** or **DETECTED** while enemies are near.
+- **Losing them:** a side that has not seen you for **8 seconds** loses you and goes back to searching.
+- **Noise:**
+  - Gunfire is heard far around: about 40 blocks for pistols, 56 for rifles, 80 for snipers, more for launchers.
+  - A suppressor cuts that to 10 to 22 blocks.
+  - Explosions are heard too.
+  - Soldiers who hear something turn towards it.
+- **Alarms:** a near miss, a wound, or a friend dropping dead in plain view puts soldiers on alert. A one-shot kill from hiding does not.
+- **Silent takedown:** hit an unaware soldier from behind or from the side with the **Combat Knife** and he dies without a sound, for a
+  $100 bonus. Creep up crouched, or he will hear you coming.
+- Stealth can be turned off in Settings.
+
+### Tactics
+
+- **Pinned down:** bullets cracking past a soldier slow him, and he shoots less and worse while it lasts.
+- **Falling back:** a badly hurt soldier backs away from the enemy, patches himself up and comes back.
+- **Grenades:** riflemen, fighters, machine gunners and shotgunners lob frag grenades at enemies they know are hiding behind cover. A
+  **GRENADE** warning shows when one lands near you.
 
 - **Death animation:** a soldier who dies crumples and falls, backwards onto its back or forwards onto its face. The body lies there
   for a few seconds, then sinks into the ground.
@@ -319,7 +386,7 @@ next to your side: Recruit, Private, Corporal, Sergeant, Lieutenant, Captain, Ma
 
 Friendly fire · explosions break blocks (off by default) · AI patrols and how often · AI damage (low/normal/high) · status bar on/off ·
 weapon jams and malfunctions · recoil moves the view · bullet drop (off/realistic/heavy) · tracers · minutes between funding payments ·
-vanilla mobs.
+vanilla mobs · stealth.
 
 **Vanilla mobs are off by default.** Animals, monsters and villagers are removed as they spawn, and when loaded, so only the soldiers fight
 over the land. Pets you have tamed, mobs with a name tag, armor stands and the ender dragon are kept. Turn "Vanilla mobs" on in Settings
@@ -337,7 +404,7 @@ coal blocks, TNT and obsidian. Recipes show in the crafting book.
 python3 tools/gen/generate.py --preview   # pack JSON + 3D models, icons, sounds (+ preview images in docs/images)
 python3 tools/validate.py                 # every reference between files resolves
 npm install && npm run check              # type-check the scripts against @minecraft/server 2.0.0
-node tools/sim/test.js                    # play the scripts in a simulated world (122 checks)
+node tools/sim/test.js                    # play the scripts in a simulated world (165 checks)
 python3 tools/build.py                    # validate and package dist/*.mcaddon
 ```
 
@@ -351,16 +418,19 @@ python3 tools/build.py                    # validate and package dist/*.mcaddon
 - `tools/gen/holds.py`: works out how each item sits in the hand.
 - `tools/gen/viewer.py`: draws items held, in first and third person, at any moment of an animation.
 - `tools/gen/gunsheet.py`: side views of every weapon.
-- `tools/gen/models.py`: soldiers, vehicles, projectiles, the capture flag and block models (built with `modelkit.py`, adapted from the Overlord add-on).
+- `tools/gen/models.py`: soldiers, vehicle paint, projectiles, the capture flag and block models (built with `modelkit.py`, adapted from the Overlord add-on).
+- `tools/gen/veh_light.py`, `veh_tanks.py`, `veh_apc.py`: the vehicles (HMMWV and technical, M1A2 and T-72B, the 8x8 APC) with their seats and gun pivots.
 - `behavior_pack/scripts/`:
   - `weapons.js`: triggers, recoil and spread, magazines, jams, scopes, lasers and flashlights
   - `ballistics.js`: bullets in flight
   - `attachments.js`, `gunsmith.js`: attachments and the Gunsmith
   - `economy.js`, `shop.js`: money, funding and the Armory
   - `soldiers.js`: death animations (bodies), the gear soldiers drop, keeping vanilla mobs away
-  - `battle.js` (conquest and AI director), `vehicles.js`, `explosives.js`, `gear.js`, `teams.js` (sides, ranks, kill feed),
+  - `stealth.js`: detection, noise, alert marks, takedowns; `tactics.js`: suppression, falling back, grenades
+  - `battle.js` (conquest and AI director), `vehicles.js` (crews, turrets, guns, damage, wrecks), `explosives.js`, `gear.js`, `teams.js` (sides, ranks, kill feed),
     `patrols.js`, `ui.js` (Field Radio), `main.js`
   - `gundata.js` (generated): gun stats, animation timings, mounts and the attachment catalogue
+  - `vehicledata.js` (generated): each vehicle's seats, gun pivots and muzzles, exhausts and size
 
 ### Status
 
@@ -368,9 +438,9 @@ The packs pass the validator, the scripts pass a strict type check against the o
 the simulated-world test. **It has not been play-tested inside Minecraft yet.** The likeliest things to need tuning are:
 - gun positions in the hand, and attachment positions on the guns
 - recoil strength and bullet drop
-- vehicle seat heights
-- jeep and tank speeds
-- AI accuracy
+- vehicle seat heights, and which way the turrets and mounted guns turn (they should follow your view)
+- vehicle speeds and armour
+- AI accuracy, how quickly soldiers spot you, how often they throw grenades
 
 The gun animations and attachments are driven by player properties (`frontline:act`, `frontline:shot`, `frontline:a_<slot>`). The add-on
 replaces the player definition with the game's own (from Mojang's bedrock-samples, 1.26.60) plus those properties, so other add-ons that

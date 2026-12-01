@@ -10,6 +10,7 @@ import { fmt, money } from "./economy.js";
 import { sweepVanilla } from "./soldiers.js";
 import { current, deployPoints, endBattle, groundAt, startBattle } from "./battle.js";
 import { beacons } from "./gear.js";
+import { board, spawnVehicles, vehicleName } from "./vehicles.js";
 import { joinTeam, rankFor, RANKS } from "./teams.js";
 
 /** Shows a form, retrying while the player is busy (a chat or another screen open). @template T @param {import("@minecraft/server").Player} player @param {{show: (p: import("@minecraft/server").Player) => Promise<T>}} form @returns {Promise<T | undefined>} */
@@ -116,9 +117,15 @@ export async function deploy(player) {
   if (!cr || cr.canceled || cr.selection === undefined) return;
   const cls = classes[cr.selection];
 
+  /** @type {Array<{label: string, x: number, y: number, z: number, apc?: import("@minecraft/server").Entity}>} */
   const points = deployPoints(team);
   for (const bcn of Object.values(beacons())) {
     if (bcn.team === team && bcn.dim === b.dim) points.push({ label: `Beacon (${bcn.name})`, x: bcn.x, y: bcn.y, z: bcn.z });
+  }
+  // APCs are mobile spawn points: deploy straight into a free seat
+  for (const v of spawnVehicles(team, b.dim)) {
+    const l = v.location;
+    points.push({ label: `${vehicleName(v)} §8(APC, ${Math.round(l.x)} ${Math.round(l.z)})`, x: l.x, y: l.y, z: l.z, apc: v });
   }
   const sf = new ActionFormData().title("§lDeploy - choose where").body(CLASSES[cls].desc);
   for (const p of points) sf.button(`§l${p.label}`);
@@ -129,6 +136,7 @@ export async function deploy(player) {
   const g = groundAt(dim, Math.floor(at.x), Math.floor(at.z));
   const target = { x: at.x + 0.5 + (Math.random() * 4 - 2), y: (g ?? at.y) + 1, z: at.z + 0.5 + (Math.random() * 4 - 2) };
   safe(() => player.teleport(target, { dimension: dim }));
+  if (at.apc && safe(() => at.apc?.isValid)) board(player, at.apc);
   giveKit(player, cls);
   safe(() => player.addTag("fl_in_battle"));
   safe(() => player.addEffect("resistance", 60, { amplifier: 4, showParticles: false }));
@@ -178,7 +186,7 @@ async function setupBattle(player) {
     .dropdown("Capture points", flagsOpts, { defaultValueIndex: 0 })
     .dropdown("Tickets per side", ticketOpts, { defaultValueIndex: 1 })
     .dropdown("AI soldiers per side", botOpts, { defaultValueIndex: 2 })
-    .toggle("Jeeps and tanks at each headquarters", { defaultValue: true });
+    .toggle("Vehicles at each headquarters (light vehicles, an APC, a tank)", { defaultValue: true });
   const res = await show(player, form);
   if (!res || res.canceled || !res.formValues) return;
   const v = res.formValues.filter((x) => x !== undefined);
@@ -277,10 +285,16 @@ const MANUAL = {
     "Stealth can be turned off in Settings.",
   ],
   "Vehicles": [
-    "§lJeep§r: 4 seats, fast. Passengers can shoot their guns.",
-    "§lTank§r: the turret follows where the commander looks. Use any item in the commander's seat to fire the cannon (4 s reload).",
-    "Bullets barely scratch armour: use rockets, grenades or the tank cannon.",
-    "Engineers repair vehicles with the Repair Tool. Deployment kits place vehicles outside battles.",
+    "Each side fields its own: NATO the §lM1151 HMMWV§r (M2 .50 cal), the §lStryker Dragoon§r APC and the §lM1A2 Abrams§r; the Red Fang the §lTechnical§r (PKM), the §lBTR-82A§r APC and the §lT-72B§r.",
+    "§lSeats§r: the first in drives, the next ride along; the §lgunner§r works the guns (the light vehicle's third seat, the tank's and APC's second). With nobody in the gunner's seat, the driver works them.",
+    "§lGunner§r: the turret or gun mount turns towards where you look, at its own speed (a tank turret takes seconds to come round), and the guns fire where the barrel points. Left click fires.",
+    "§lWeapons§r: hotbar slot 1, 2 or 3 picks the weapon. Tank: APFSDS (armour-piercing, kills armour), HE (explodes, for infantry and cover), coaxial machine gun. APC: 30 mm HE, 30 mm AP, coax. The tank's cannon reloads between rounds (6 s Abrams, 7.5 s T-72's autoloader); machine guns overheat if held too long.",
+    "§lSmoke§r: right click with any item fires the tank's or APC's smoke launchers: a wall of smoke ahead that hides you from sight. Two salvos, 45 s to reload each.",
+    "§lAmmunition§r is limited: an §lAmmo Box§r used next to a vehicle tops it up.",
+    "§lArmour§r: rifle bullets barely scratch it. Heavy machine guns hurt light vehicles; rockets, APFSDS and 30 mm AP kill armour.",
+    "§lDamage§r: below half health a vehicle smokes; below a quarter its engine burns and it keeps losing health until an Engineer's §lRepair Tool§r brings it back. A destroyed vehicle blows up and leaves a burning wreck: good cover.",
+    "§lAPC§r: a mobile spawn point. While it has a free seat your side can deploy straight into it.",
+    "Deployment kits place vehicles outside battles; in battles each headquarters has two light vehicles, an APC and a tank.",
   ],
   "Gear": [
     "§lMedkit§r heals you and teammates within 5 blocks.",
@@ -292,7 +306,6 @@ const MANUAL = {
     "§lC4§r: use it to stick a charge where you look; use the §lC4 Detonator§r to fire all your charges.",
     "§lMolotov Cocktail§r (Red Fang): bursts into a patch of burning fuel that sets anyone in it alight.",
     "§lIED§r (Red Fang): plant it on the ground; it arms in 3 seconds and blows when an enemy comes near.",
-    "§lTechnical§r: the Red Fang jeep's mounted machine gun is manned from a rear seat. Left click fires it (it overheats if you hold it too long).",
   ],
 };
 

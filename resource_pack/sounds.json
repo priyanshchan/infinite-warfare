@@ -176,6 +176,22 @@
             "pitch": 1.0
           }
         }
+      },
+      "frontline:apc": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.0
+        ],
+        "events": {
+          "hurt": "random.anvil_land",
+          "death": "random.explode",
+          "step": {
+            "sound": "frontline.engine",
+            "volume": 0.5,
+            "pitch": 1.0
+          }
+        }
       }
     }
   }

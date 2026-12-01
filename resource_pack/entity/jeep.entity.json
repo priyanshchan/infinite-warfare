@@ -11,20 +11,21 @@
         "redfang": "textures/models/vehicles/jeep_redfang"
       },
       "geometry": {
-        "default": "geometry.frontline.vehicle_jeep"
+        "nato": "geometry.frontline.vehicle_humvee",
+        "redfang": "geometry.frontline.vehicle_technical"
       },
       "animations": {
         "wheels": "animation.frontline.jeep.wheels",
-        "mg": "animation.frontline.jeep.mg"
+        "gun": "animation.frontline.jeep.gun"
       },
       "scripts": {
         "animate": [
           "wheels",
-          "mg"
+          "gun"
         ]
       },
       "render_controllers": [
-        "controller.render.frontline.jeep"
+        "controller.render.frontline.vehicle"
       ],
       "spawn_egg": {
         "base_color": "#5a6a3a",

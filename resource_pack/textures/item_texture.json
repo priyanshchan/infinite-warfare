@@ -56,6 +56,9 @@
     "frontline_angled_grip": {
       "textures": "textures/items/frontline/angled_grip"
     },
+    "frontline_apc_kit": {
+      "textures": "textures/items/frontline/apc_kit"
+    },
     "frontline_awm": {
       "textures": "textures/items/frontline/awm"
     },
