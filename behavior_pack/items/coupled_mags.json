@@ -1,0 +1,23 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "frontline:coupled_mags",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "frontline_coupled_mags"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.frontline.coupled_mags.name"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:can_destroy_in_creative": false
+    }
+  }
+}

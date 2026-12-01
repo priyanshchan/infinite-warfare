@@ -54,6 +54,15 @@ LOADOUTS = [
     ("rem870", ["reflex_sight", "full_choke", "flashlight", "extended_tube"], "Remington 870: reflex, full choke, light, extended tube"),
     ("glock17", ["reflex_sight", "pistol_suppressor", "laser_light", "extended_mag"], "Glock 17: reflex, suppressor, laser-light, extended mag"),
     ("svd", ["night_vision_4x", "flash_hider"], "SVD: night-vision scope, flash hider"),
+    ("m4a1", ["lpvo_8x", "heavy_suppressor", "ugl_40mm", "peq15", "recoil_pad_stock"], "M4A1: 1-8x LPVO, heavy can, 40mm UGL, PEQ-15"),
+    ("ak74", ["kobra_sight", "pbs_suppressor", "ergo_grip", "folding_stock", "coupled_mags"], "AK-74M: Kobra, PBS-1, ergo grip, folding stock, coupled mags"),
+    ("m110", ["pso_4x", "linear_comp", "grip_pod", "weapon_light_hl"], "M110 SASS: PSO-1, linear comp, Grip-Pod, light"),
+    ("fal", ["combat_4x", "rifle_suppressor", "half_grip"], "FN FAL: 4x, suppressor, half grip"),
+    ("bizon", ["micro_red_dot", "pbs_suppressor", "extended_mag"], "PP-19 Bizon: RMR, PBS-1, extended helical mag"),
+    ("m32", ["red_dot", "weapon_light_hl"], "M32 MGL: red dot, light"),
+    ("rem870", ["micro_red_dot", "duckbill_choke", "weapon_light_hl"], "Remington 870: RMR, duckbill choke, light"),
+    ("glock17", ["micro_red_dot", "compact_suppressor", "weapon_light_hl"], "Glock 17: RMR, compact can, high-lumen light"),
+    ("hk416", ["holo_sight", "linear_comp", "half_grip", "peq15", "folding_stock"], "HK416: holo, linear comp, half grip, PEQ-15"),
 ]
 
 

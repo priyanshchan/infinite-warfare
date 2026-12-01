@@ -1,0 +1,23 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "frontline:recoil_pad_stock",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "frontline_recoil_pad_stock"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.frontline.recoil_pad_stock.name"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:can_destroy_in_creative": false
+    }
+  }
+}

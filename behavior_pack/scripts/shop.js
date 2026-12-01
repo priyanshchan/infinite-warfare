@@ -26,7 +26,7 @@ async function show(player, form) {
 export const GUN_PRICES = {
   glock17: 300, m1911: 350, deagle: 650, mp5: 900, ump45: 950, p90: 1200, rem870: 1000, m4a1: 1600, ak47: 1500,
   scar_h: 2200, m249: 2600, pkm: 2500, svd: 2400, awm: 3500, barrett: 4500, carl_gustaf: 2800, rpg7: 2200,
-  ak74: 1500, hk416: 1900, vector: 1400, m24: 3000, saiga12: 1500,
+  ak74: 1500, hk416: 1900, vector: 1400, m24: 3000, saiga12: 1500, m110: 3200, fal: 1700, bizon: 1100, m32: 3800,
 };
 /** Ammunition: rounds per pack and the pack's price. */
 export const AMMO_PACKS = {

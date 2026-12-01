@@ -711,6 +711,18 @@
         }
       ]
     },
+    "frontline.gl_fire": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/gl_fire",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
     "frontline.fire_glock17": {
       "category": "player",
       "min_distance": 1.0,
@@ -1146,6 +1158,72 @@
         },
         {
           "name": "sounds/frontline/fire_saiga12_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_m110": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 128.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_m110_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_m110_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_m110_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_fal": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 128.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_fal_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_fal_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_fal_3",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "frontline.fire_bizon": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 128.0,
+      "sounds": [
+        {
+          "name": "sounds/frontline/fire_bizon_1",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_bizon_2",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        },
+        {
+          "name": "sounds/frontline/fire_bizon_3",
           "volume": 1.0,
           "load_on_low_memory": true
         }

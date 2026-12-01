@@ -2,8 +2,8 @@
 
 A large-scale military battle add-on for **Minecraft Bedrock Edition**. Pick a side, **NATO** or the **Red Fang** terror cell, and fight
 conquest battles over a line of capture flags with AI soldiers who have to spot you before they shoot, four classes, and crewed light
-vehicles, APCs and tanks. There are twenty-two real-world guns, each a
-detailed 3D model firing its real cartridge, with real bullet flight and drop, recoil and spread, and 33 attachments.
+vehicles, APCs and tanks. There are twenty-six real-world guns, each a
+detailed 3D model firing its real cartridge, with real bullet flight and drop, recoil and spread, and 53 attachments.
 
 ![Pack icon](resource_pack/pack_icon.png)
 
@@ -101,9 +101,13 @@ Their moving parts are animated:
 | KRISS Vector | .45 ACP | 25 | auto, 1200 rpm | 290 m/s |
 | M24 SWS | 7.62x51mm NATO | 5 | bolt, 10x scope | 790 m/s |
 | Saiga-12K | 12 Gauge 00 Buckshot | 8 | semi | 400 m/s |
+| KAC M110 SASS | 7.62x51mm NATO | 20 | semi (marksman rifle) | 783 m/s |
+| FN FAL | 7.62x51mm NATO | 20 | auto, 650 rpm | 840 m/s |
+| PP-19 Bizon | 9x19mm Parabellum | 64 (helical) | auto, 700 rpm | 380 m/s |
+| Milkor M32 MGL | 40x46mm Grenade | 6 (revolving) | grenade launcher | 76 m/s |
 
 Each cartridge is its own ammunition item: 9x19mm, .45 ACP, .50 AE, 5.7x28mm, 5.45x39mm, 5.56x45mm, 7.62x39mm, 7.62x51mm, 7.62x54mmR,
-.338 Lapua Magnum, .50 BMG, 12 gauge, 84mm and PG-7V.
+.338 Lapua Magnum, .50 BMG, 12 gauge, 84mm, PG-7V and 40x46mm grenades.
 
 ### Handling (TaCZ-style)
 
@@ -198,43 +202,56 @@ Every round is a **real bullet in flight**, simulated every game tick at 1 block
 - Sights are zeroed at 25 blocks (pistols) and 100 blocks (rifles): the bullet rises to the line of sight there, then falls below it.
 - A bullet does less damage as it slows down. Shotgun pellets fly and fall one by one.
 - Tracers show each bullet's arc, and supersonic rounds **crack** past anyone they narrowly miss.
+- **Air drag follows the real (G1) drag curve:** it climbs steeply as a bullet slows through the speed of sound, so long shots bleed
+  speed and fall faster towards the end of their flight.
+- **The soldiers' bullets are simulated the same way**, at their guns' real velocities: they drop, take time to arrive and crack past you.
+- **Rockets and shells fall with real gravity.** The RPG-7's PG-7V leaves the tube at 115 m/s and its motor lights a few metres out,
+  speeding it up to about 295 m/s. 40 mm grenades leave at 76 m/s in a high arc and arm only after about 20 m (closer, they are duds).
 - Settings: bullet drop off, realistic or heavy (x3); tracers on or off.
 
 ### Recoil and spread
 
-All guns share one recoil and spread system, tuned per gun:
-- **Recoil** kicks your view up and to a random side with every shot. After a burst it settles part of the way back. It can be turned
-  off in Settings ("Recoil moves the view").
-- **Spread** is each gun's hip-fire cone, or its much tighter aimed cone when you crouch. It widens while you walk, a lot while you sprint,
-  and even more while you jump or fall.
+All guns share one recoil and spread system, tuned per gun after the real ones:
+- **Recoil:** the muzzle climbs with every shot, a little more over the first rounds of a string, and drifts towards the gun's own side
+  (an AK pulls right, an M4 barely moves) with some randomness. After the burst it settles part of the way back. If your version of
+  the game will not let the add-on turn your view, the recoil moves the shots instead, so it still counts.
+- **Aimed fire** groups by the gun's **real mechanical accuracy** (a sniper rifle half a minute of angle, an M4 about three, an AK five)
+  plus how steadily you hold it: crouching steadies you, moving unsettles you, and a bipod braced while crouched almost stops the
+  wobble. Heavy guns (machine guns, the Desert Eagle) wobble more.
+- **Hip fire** is each gun's wide cone. It widens while you walk, a lot while you sprint, and more while you jump or fall.
+- **Shots scatter like real ones:** most land near the aim point and fewer further out (a normal spread), not evenly over a disc.
 - **Bloom:** sustained fire widens the spread with every shot, and it recovers once you stop. Short bursts are more accurate.
-- Attachments change all of these (below).
+- **Attachments change all of these** (below), and the **Gunsmith shows the figures**: recoil per shot, the group at 100 m standing
+  and crouched, the hip-fire spread, the bullet's flight and drop to 200 m, how far the shot is heard, the magazine and the reload, and
+  next to every attachment, exactly what fitting it changes (for example "-30% recoil up, -12% aimed group").
 
 ## Attachments
 
 ![Attachments fitted to an M4A1](docs/images/attachments.png)
 
-**36 attachments**, each a 3D model of its own, modelled onto every gun it fits. Fit them at the **Gunsmith** (Field Radio, then
+**53 attachments**, each a 3D model of its own, modelled onto every gun it fits. Fit them at the **Gunsmith** (Field Radio, then
 Gunsmith), or use an attachment item and pick a gun. Fitting takes the attachment from your inventory, and removing it gives it back.
 Craft them at a crafting table, or take them from fallen soldiers.
 
 | Slot | Attachments |
 | --- | --- |
-| **Optic** | Mini Reflex, Red Dot, Holographic, Holographic + 3x Magnifier, 2x Prism, 4x Combat, 1-6x Variable, 8x Marksman, 12x Sniper, 16x Long-Range, 4x Night Vision |
-| **Muzzle** | Pistol Suppressor, Compact Suppressor, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Full Choke, Cylinder Choke |
-| **Underbarrel** | Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod |
-| **Side rail** | Laser Sight, Tactical Flashlight, Laser-Light Module |
-| **Stock** | Heavy, Lightweight, Skeleton, Precision |
-| **Magazine** | Extended, Drum, Quick-Pull, Extended Shotgun Tube, 300-Round Box |
+| **Optic** | Mini Reflex, Micro Red Dot (RMR), Red Dot, Kobra, Holographic, Holographic + 3x Magnifier, 2x Prism, 4x Combat, PSO-1 4x, 1-6x Variable, 1-8x LPVO, 8x Marksman, 12x Sniper, 16x Long-Range, 4x Night Vision |
+| **Muzzle** | Pistol Suppressor, Compact Suppressor, Rifle Suppressor, Heavy Suppressor, PBS-1 Suppressor, Compensator, Linear Compensator, Muzzle Brake, Flash Hider, Full Choke, Cylinder Choke, Duckbill Choke |
+| **Underbarrel** | Vertical Grip, Angled Grip, Stubby Grip, Ergonomic Grip, Half Grip, Handstop, Bipod, Grip-Pod, 40mm Grenade Launcher |
+| **Side rail** | Laser Sight, Tactical Flashlight, Laser-Light Module, PEQ-15 Laser Module, High-Lumen Weapon Light |
+| **Stock** | Heavy, Lightweight, Skeleton, Precision, Folding, Recoil-Pad |
+| **Magazine** | Extended, Drum, Quick-Pull, Coupled (jungle style), Extended Shotgun Tube, 300-Round Box |
 
 What they do:
-- **Optics** tighten aimed spread. Magnified ones **zoom while you crouch** (turn on "FOV changes" in Video settings). The night-vision
+- **Optics** steady your aim. Magnified ones **zoom when you aim** (right click). The night-vision
   scope gives night vision while you aim through it.
 - **Suppressors** make the shot quiet and hide the muzzle flash. **Compensators** cut horizontal recoil, **muzzle brakes** cut vertical
   recoil, and **chokes** tighten the shotgun's pattern.
 - **Grips:** the vertical grip cuts vertical recoil and the angled grip horizontal recoil. The **bipod** braces the gun while you crouch.
 - **Lasers** tighten hip fire and put a red dot (with a beam) where the gun points. **Flashlights** light up whatever you aim at.
-- **Stocks** trade recoil for handling. **Magazines** hold more rounds or reload faster.
+- **Stocks** trade recoil for handling. **Magazines** hold more rounds or reload faster; coupled magazines make the reload quicker.
+- **40mm grenade launcher** (rifles): adds a **GL** fire mode (shift + right click). Left click loads a 40 mm grenade from your pouch,
+  then fires it in an arc; the status bar shows how far it will carry at your current aim.
 
 Every attachment's exact effects and the guns it fits are listed in [docs/attachments.md](docs/attachments.md).
 
@@ -409,13 +426,15 @@ coal blocks, TNT and obsidian. Recipes show in the crafting book.
 python3 tools/gen/generate.py --preview   # pack JSON + 3D models, icons, sounds (+ preview images in docs/images)
 python3 tools/validate.py                 # every reference between files resolves
 npm install && npm run check              # type-check the scripts against @minecraft/server 2.0.0
-node tools/sim/test.js                    # play the scripts in a simulated world (165 checks)
+node tools/sim/test.js                    # play the scripts in a simulated world (188 checks)
 python3 tools/build.py                    # validate and package dist/*.mcaddon
 ```
 
 - `tools/gen/defs.py`: the list of everything (items, blocks, soldiers, vehicles, sounds).
 - `tools/gen/guns_a.py`, `guns_b.py`, `guns_c.py`: the twelve 3D guns (with `kit.py`, the modelling kit, and `gunbase.py`).
-- `tools/gen/attach.py`: the attachment catalogue (names, slots, the guns each fits, effects) and the attachment models.
+- `tools/gen/guns_d.py` to `guns_j.py`: the later guns (`guns_i.py` M110 SASS and FN FAL, `guns_j.py` PP-19 Bizon, M32 MGL and the 40 mm round).
+- `tools/gen/attach.py`: the attachment catalogue (names, slots, the guns each fits, effects) and the attachment models; `attach_more_a.py` and
+  `attach_more_b.py` model the attachments added in 1.9.
 - `tools/gen/held.py`: gathers every held item: the guns with their attachments, the knife, the grenades and the gear.
 - `tools/gen/gunanims.py`: the guns' actions (draw, fire, tactical and empty reloads, inspect, fire-mode switch, jams) with the hands,
   and the controllers that play them from player properties.

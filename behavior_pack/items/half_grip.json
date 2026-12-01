@@ -1,0 +1,23 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "frontline:half_grip",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "frontline_half_grip"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.frontline.half_grip.name"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:can_destroy_in_creative": false
+    }
+  }
+}

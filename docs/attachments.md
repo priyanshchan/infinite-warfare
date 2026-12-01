@@ -8,42 +8,59 @@ Numbers multiply the gun's own value (0.7 = 30% less). `spread`: hip-fire spread
 
 | Attachment | Slot | Effects | Fits |
 | --- | --- | --- | --- |
-| Mini Reflex Sight | optic | zoom 1, ads ×0.85 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, Remington 870, Saiga-12K |
-| Red Dot Sight | optic | zoom 1, ads ×0.8 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN M249 SAW, PKM, Remington 870, Saiga-12K, SVD Dragunov |
-| Holographic Sight | optic | zoom 1, ads ×0.78, spread ×0.97 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN M249 SAW, PKM, Remington 870, Saiga-12K |
-| Holographic Sight + 3x Magnifier | optic | zoom 3, ads ×0.68 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN M249 SAW, PKM, SVD Dragunov |
-| 2x Prism Sight | optic | zoom 2, ads ×0.72 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN M249 SAW, PKM, Remington 870, Saiga-12K, SVD Dragunov |
-| 4x Combat Scope | optic | zoom 4, ads ×0.6 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN M249 SAW, PKM, SVD Dragunov, Accuracy International AWM, Barrett M82A1, M24 SWS |
-| 1-6x Variable Scope | optic | zoom 6, ads ×0.55 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN M249 SAW, PKM, SVD Dragunov, Accuracy International AWM, Barrett M82A1, M24 SWS |
-| 8x Marksman Scope | optic | zoom 8, ads ×0.45 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, SVD Dragunov, Accuracy International AWM, Barrett M82A1, M24 SWS |
-| 12x Sniper Scope | optic | zoom 12, ads ×0.35 | SVD Dragunov, Accuracy International AWM, Barrett M82A1, M24 SWS |
-| 4x Night Vision Scope | optic | zoom 4, ads ×0.62, nv 1 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN M249 SAW, PKM, SVD Dragunov, Accuracy International AWM, Barrett M82A1, M24 SWS |
+| Mini Reflex Sight | optic | zoom 1, ads ×0.85 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, Remington 870, Saiga-12K, Milkor M32 MGL |
+| Red Dot Sight | optic | zoom 1, ads ×0.8 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, Remington 870, Saiga-12K, SVD Dragunov, KAC M110 SASS, Milkor M32 MGL |
+| Holographic Sight | optic | zoom 1, ads ×0.78, spread ×0.97 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, Remington 870, Saiga-12K, Milkor M32 MGL |
+| Holographic Sight + 3x Magnifier | optic | zoom 3, ads ×0.68 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS |
+| 2x Prism Sight | optic | zoom 2, ads ×0.72 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, Remington 870, Saiga-12K, SVD Dragunov, KAC M110 SASS |
+| 4x Combat Scope | optic | zoom 4, ads ×0.6 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS |
+| 1-6x Variable Scope | optic | zoom 6, ads ×0.55 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS |
+| 8x Marksman Scope | optic | zoom 8, ads ×0.45 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS |
+| 12x Sniper Scope | optic | zoom 12, ads ×0.35 | SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS |
+| 4x Night Vision Scope | optic | zoom 4, ads ×0.62, nv 1 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS |
 | 16x Long-Range Scope | optic | zoom 16, ads ×0.3 | Accuracy International AWM, Barrett M82A1, M24 SWS |
-| Pistol Suppressor | muzzle | noise ×0.25, flash 1, velocity ×0.95, vrec ×0.92 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector |
-| Compact Suppressor | muzzle | noise ×0.4, flash 1, velocity ×0.97 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416 |
-| Rifle Suppressor | muzzle | noise ×0.3, flash 1, velocity ×1.03, vrec ×0.9, hrec ×0.9 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN M249 SAW, PKM, SVD Dragunov, Accuracy International AWM, Barrett M82A1, M24 SWS |
-| Compensator | muzzle | hrec ×0.7, vrec ×0.9, noise ×1.1 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN M249 SAW, PKM |
-| Muzzle Brake | muzzle | vrec ×0.7, noise ×1.2 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN M249 SAW, PKM, SVD Dragunov, Accuracy International AWM, Barrett M82A1, M24 SWS |
-| Flash Hider | muzzle | flash 1, vrec ×0.95 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN M249 SAW, PKM, SVD Dragunov |
+| Pistol Suppressor | muzzle | noise ×0.25, flash 1, velocity ×0.95, vrec ×0.92 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon |
+| Compact Suppressor | muzzle | noise ×0.4, flash 1, velocity ×0.97 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL |
+| Rifle Suppressor | muzzle | noise ×0.3, flash 1, velocity ×1.03, vrec ×0.9, hrec ×0.9 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS |
+| Compensator | muzzle | hrec ×0.7, vrec ×0.9, noise ×1.1 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM |
+| Muzzle Brake | muzzle | vrec ×0.7, noise ×1.2 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS |
+| Flash Hider | muzzle | flash 1, vrec ×0.95 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS |
 | Full Choke | muzzle | spread ×0.6, ads ×0.6 | Remington 870, Saiga-12K |
 | Cylinder Choke | muzzle | spread ×0.82, velocity ×1.05 | Remington 870, Saiga-12K |
-| Vertical Grip | underbarrel | vrec ×0.7 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN M249 SAW, PKM |
-| Angled Grip | underbarrel | hrec ×0.65, ads ×0.95 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN M249 SAW, PKM |
-| Stubby Grip | underbarrel | vrec ×0.85, hrec ×0.85, spread ×0.9 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN M249 SAW, PKM |
-| Handstop | underbarrel | vrec ×0.9, hrec ×0.9 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN M249 SAW, PKM, SVD Dragunov |
-| Bipod | underbarrel | bipod 1 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN M249 SAW, PKM, SVD Dragunov, Accuracy International AWM, Barrett M82A1, M24 SWS |
-| Laser Sight | side | spread ×0.65, laser 1 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, Remington 870, Saiga-12K, FN M249 SAW, PKM, SVD Dragunov, Accuracy International AWM, Barrett M82A1, M24 SWS |
-| Tactical Flashlight | side | light 1 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, Remington 870, Saiga-12K, FN M249 SAW, PKM, SVD Dragunov, Accuracy International AWM, Barrett M82A1, M24 SWS |
-| Laser-Light Module | side | spread ×0.8, laser 1, light 1 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, Remington 870, Saiga-12K, FN M249 SAW, PKM, SVD Dragunov, Accuracy International AWM, Barrett M82A1, M24 SWS |
-| Heavy Stock | stock | vrec ×0.8, ads ×0.9, spread ×1.1 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN M249 SAW, PKM, Remington 870, Saiga-12K |
-| Lightweight Stock | stock | spread ×0.85, vrec ×1.1 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416 |
-| Skeleton Stock | stock | spread ×0.9, ads ×0.95, vrec ×1.05 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416 |
-| Precision Stock | stock | ads ×0.8, hrec ×0.8 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, SVD Dragunov, Accuracy International AWM, Barrett M82A1, M24 SWS |
-| Extended Magazine | magazine | mag ×1.5, reload ×1.1 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, SVD Dragunov, Accuracy International AWM, Barrett M82A1, M24 SWS, Saiga-12K |
-| Drum Magazine | magazine | mag ×2.0, reload ×1.4, ads ×1.1 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416 |
-| Quick-Pull Magazine | magazine | reload ×0.7 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, SVD Dragunov, Accuracy International AWM, Barrett M82A1, M24 SWS |
+| Vertical Grip | underbarrel | vrec ×0.7 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM |
+| Angled Grip | underbarrel | hrec ×0.65, ads ×0.95 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM |
+| Stubby Grip | underbarrel | vrec ×0.85, hrec ×0.85, spread ×0.9 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM |
+| Handstop | underbarrel | vrec ×0.9, hrec ×0.9 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS |
+| Bipod | underbarrel | bipod 1 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS |
+| Laser Sight | side | spread ×0.65, laser 1 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, Remington 870, Saiga-12K, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS, Milkor M32 MGL |
+| Tactical Flashlight | side | light 1 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, Remington 870, Saiga-12K, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS, Milkor M32 MGL |
+| Laser-Light Module | side | spread ×0.8, laser 1, light 1 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, Remington 870, Saiga-12K, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS |
+| Heavy Stock | stock | vrec ×0.8, ads ×0.9, spread ×1.1 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, Remington 870, Saiga-12K |
+| Lightweight Stock | stock | spread ×0.85, vrec ×1.1 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL |
+| Skeleton Stock | stock | spread ×0.9, ads ×0.95, vrec ×1.05 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL |
+| Precision Stock | stock | ads ×0.8, hrec ×0.8 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS |
+| Extended Magazine | magazine | mag ×1.5, reload ×1.1 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS, Saiga-12K |
+| Drum Magazine | magazine | mag ×2.0, reload ×1.4, ads ×1.1 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL |
+| Quick-Pull Magazine | magazine | reload ×0.7 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS |
 | Extended Tube | magazine | mag_add 3, reload ×1.1 | Remington 870 |
 | 300-Round Box | magazine | mag ×1.5, reload ×1.25 | FN M249 SAW, PKM |
+| Micro Red Dot (RMR) | optic | zoom 1, ads ×0.8 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Remington 870, Saiga-12K, Milkor M32 MGL |
+| Kobra Red Dot | optic | zoom 1, ads ×0.78 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, Remington 870, Saiga-12K |
+| PSO-1 4x Scope | optic | zoom 4, ads ×0.58 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS |
+| 1-8x LPVO | optic | zoom 8, ads ×0.5, spread ×1.02 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS |
+| Heavy Suppressor | muzzle | noise ×0.18, flash 1, vrec ×0.82, hrec ×0.85, velocity ×1.02, ads ×1.06 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS |
+| PBS-1 Suppressor | muzzle | noise ×0.28, flash 1, velocity ×0.96, vrec ×0.9 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL |
+| Linear Compensator | muzzle | vrec ×0.9, hrec ×0.82 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, Remington 870, Saiga-12K |
+| Duckbill Choke | muzzle | spread ×0.85, ads ×0.85, hrec ×0.9 | Remington 870, Saiga-12K |
+| Ergonomic Grip | underbarrel | vrec ×0.78, hrec ×0.88, ads ×1.04 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM |
+| Half Grip | underbarrel | vrec ×0.88, hrec ×0.72 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS |
+| Grip-Pod | underbarrel | vrec ×0.85, bipod 1 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS |
+| 40mm Underbarrel Grenade Launcher | underbarrel | ugl 1, ads ×1.08, vrec ×0.92 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL |
+| PEQ-15 Laser Module | side | spread ×0.7, laser 1 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS, Milkor M32 MGL |
+| High-Lumen Weapon Light | side | light 1, spread ×0.95 | Glock 17, Colt M1911A1, IWI Desert Eagle, H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, Remington 870, Saiga-12K, FN M249 SAW, PKM, SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS, Milkor M32 MGL |
+| Folding Stock | stock | spread ×0.8, vrec ×1.2, hrec ×1.1 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, PP-19 Bizon, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL |
+| Recoil-Pad Stock | stock | vrec ×0.82, hrec ×0.9, ads ×0.95 | Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL, FN M249 SAW, PKM, Remington 870, Saiga-12K, SVD Dragunov, KAC M110 SASS, Accuracy International AWM, Barrett M82A1, M24 SWS |
+| Coupled Magazines | magazine | reload ×0.72, ads ×1.04 | H&K MP5A3, H&K UMP45, FN P90, KRISS Vector, Colt M4A1, AKM (AK-47), FN SCAR-H, AK-74M, H&K HK416, FN FAL |
 
 ## How a fitted attachment shows on the gun
 
@@ -63,7 +80,7 @@ Positions are in the gun's own frame and units (quarter pixels): `f` forward alo
 | muzzle | 29.5 | 12 | 0.0 | - |
 | side | 22 | 1 | 0.0 | 10 |
 
-Takes: Mini Reflex Sight, Pistol Suppressor, Compact Suppressor, Compensator, Laser Sight, Tactical Flashlight, Laser-Light Module, Extended Magazine, Quick-Pull Magazine.
+Takes: Mini Reflex Sight, Pistol Suppressor, Compact Suppressor, Compensator, Laser Sight, Tactical Flashlight, Laser-Light Module, Extended Magazine, Quick-Pull Magazine, Micro Red Dot (RMR), High-Lumen Weapon Light.
 
 ### Colt M1911A1 (.45 ACP)
 
@@ -81,7 +98,7 @@ Takes: Pistol Suppressor, Compact Suppressor, Compensator, Extended Magazine, Qu
 | muzzle | 38 | 13.0 | 0.0 | - |
 | side | 19 | 2 | 0.0 | 8 |
 
-Takes: Mini Reflex Sight, Pistol Suppressor, Compact Suppressor, Compensator, Laser Sight, Tactical Flashlight, Laser-Light Module, Extended Magazine, Quick-Pull Magazine.
+Takes: Mini Reflex Sight, Pistol Suppressor, Compact Suppressor, Compensator, Laser Sight, Tactical Flashlight, Laser-Light Module, Extended Magazine, Quick-Pull Magazine, Micro Red Dot (RMR), High-Lumen Weapon Light.
 
 ### H&K MP5A3 (9x19mm Parabellum)
 
@@ -93,7 +110,7 @@ Takes: Mini Reflex Sight, Pistol Suppressor, Compact Suppressor, Compensator, La
 | side | 34 | 10 | 4.5 | 10 |
 | stock | -11 | 15 | 0.0 | - |
 
-Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pistol Suppressor, Compact Suppressor, Compensator, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine.
+Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pistol Suppressor, Compact Suppressor, Compensator, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine, Micro Red Dot (RMR), Kobra Red Dot, PBS-1 Suppressor, Linear Compensator, Ergonomic Grip, Half Grip, PEQ-15 Laser Module, High-Lumen Weapon Light, Folding Stock, Coupled Magazines.
 
 ### H&K UMP45 (.45 ACP)
 
@@ -105,7 +122,7 @@ Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pist
 | side | 30 | 13.5 | 7 | 10 |
 | stock | -12 | 14 | 0.0 | - |
 
-Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pistol Suppressor, Compact Suppressor, Compensator, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine.
+Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pistol Suppressor, Compact Suppressor, Compensator, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine, Micro Red Dot (RMR), Kobra Red Dot, PBS-1 Suppressor, Linear Compensator, Ergonomic Grip, Half Grip, PEQ-15 Laser Module, High-Lumen Weapon Light, Folding Stock, Coupled Magazines.
 
 ### FN P90 (5.7x28mm)
 
@@ -115,7 +132,7 @@ Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pist
 | muzzle | 40 | 12.0 | 0.0 | - |
 | side | 25 | 20.5 | 8 | 8 |
 
-Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pistol Suppressor, Compact Suppressor, Compensator, Flash Hider, Laser Sight, Tactical Flashlight, Laser-Light Module.
+Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pistol Suppressor, Compact Suppressor, Compensator, Flash Hider, Laser Sight, Tactical Flashlight, Laser-Light Module, Micro Red Dot (RMR), Kobra Red Dot, PBS-1 Suppressor, Linear Compensator, PEQ-15 Laser Module, High-Lumen Weapon Light.
 
 ### Colt M4A1 (5.56x45mm NATO)
 
@@ -127,7 +144,7 @@ Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pist
 | side | 50 | 13.5 | 5 | 10 |
 | stock | -28 | 13.5 | 0.0 | - |
 
-Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 4x Night Vision Scope, Compact Suppressor, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Precision Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine.
+Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 4x Night Vision Scope, Compact Suppressor, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Precision Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine, Kobra Red Dot, PSO-1 4x Scope, 1-8x LPVO, Heavy Suppressor, PBS-1 Suppressor, Linear Compensator, Ergonomic Grip, Half Grip, Grip-Pod, 40mm Underbarrel Grenade Launcher, PEQ-15 Laser Module, High-Lumen Weapon Light, Folding Stock, Recoil-Pad Stock, Coupled Magazines.
 
 ### AKM (AK-47) (7.62x39mm)
 
@@ -139,7 +156,7 @@ Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 
 | side | 48 | 10 | 5 | 10 |
 | stock | -10 | 10 | 0.0 | - |
 
-Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 4x Night Vision Scope, Compact Suppressor, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Precision Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine.
+Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 4x Night Vision Scope, Compact Suppressor, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Precision Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine, Kobra Red Dot, PSO-1 4x Scope, 1-8x LPVO, Heavy Suppressor, PBS-1 Suppressor, Linear Compensator, Ergonomic Grip, Half Grip, Grip-Pod, 40mm Underbarrel Grenade Launcher, PEQ-15 Laser Module, High-Lumen Weapon Light, Folding Stock, Recoil-Pad Stock, Coupled Magazines.
 
 ### FN SCAR-H (7.62x51mm NATO)
 
@@ -151,7 +168,7 @@ Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 
 | side | 48 | 13.5 | 6 | 16 |
 | stock | -10 | 13.5 | 0.0 | - |
 
-Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 4x Night Vision Scope, Compact Suppressor, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Precision Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine.
+Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 4x Night Vision Scope, Compact Suppressor, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Precision Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine, Kobra Red Dot, PSO-1 4x Scope, 1-8x LPVO, Heavy Suppressor, PBS-1 Suppressor, Linear Compensator, Ergonomic Grip, Half Grip, Grip-Pod, 40mm Underbarrel Grenade Launcher, PEQ-15 Laser Module, High-Lumen Weapon Light, Folding Stock, Recoil-Pad Stock, Coupled Magazines.
 
 ### SVD Dragunov (7.62x54mmR)
 
@@ -162,7 +179,7 @@ Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 
 | underbarrel | 48 | 6 | 0.0 | 10 |
 | stock | -10 | 10 | 0.0 | - |
 
-Takes: Red Dot Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 12x Sniper Scope, 4x Night Vision Scope, Rifle Suppressor, Muzzle Brake, Flash Hider, Handstop, Bipod, Precision Stock, Extended Magazine, Quick-Pull Magazine.
+Takes: Red Dot Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 12x Sniper Scope, 4x Night Vision Scope, Rifle Suppressor, Muzzle Brake, Flash Hider, Handstop, Bipod, Precision Stock, Extended Magazine, Quick-Pull Magazine, PSO-1 4x Scope, 1-8x LPVO, Heavy Suppressor, Half Grip, Grip-Pod, Recoil-Pad Stock.
 
 ### FN M249 SAW (5.56x45mm NATO)
 
@@ -174,7 +191,7 @@ Takes: Red Dot Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Comba
 | side | 44 | 14.5 | 6 | 10 |
 | stock | -12 | 14 | 0.0 | - |
 
-Takes: Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 4x Night Vision Scope, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, 300-Round Box.
+Takes: Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 4x Night Vision Scope, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, 300-Round Box, Kobra Red Dot, PSO-1 4x Scope, 1-8x LPVO, Heavy Suppressor, Linear Compensator, Ergonomic Grip, Half Grip, Grip-Pod, PEQ-15 Laser Module, High-Lumen Weapon Light, Recoil-Pad Stock.
 
 ### PKM (7.62x54mmR)
 
@@ -186,7 +203,7 @@ Takes: Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Pr
 | side | 52 | 14.0 | 3.2 | 10 |
 | stock | -13.5 | 13 | 0.0 | - |
 
-Takes: Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 4x Night Vision Scope, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, 300-Round Box.
+Takes: Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 4x Night Vision Scope, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, 300-Round Box, Kobra Red Dot, PSO-1 4x Scope, 1-8x LPVO, Heavy Suppressor, Linear Compensator, Ergonomic Grip, Half Grip, Grip-Pod, PEQ-15 Laser Module, High-Lumen Weapon Light, Recoil-Pad Stock.
 
 ### Remington 870 (12 Gauge 00 Buckshot)
 
@@ -197,7 +214,7 @@ Takes: Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Pr
 | side | 42 | 9 | 5 | 10 |
 | stock | -6 | 12 | 0.0 | - |
 
-Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Full Choke, Cylinder Choke, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Extended Tube.
+Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Full Choke, Cylinder Choke, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Extended Tube, Micro Red Dot (RMR), Kobra Red Dot, Linear Compensator, Duckbill Choke, High-Lumen Weapon Light, Recoil-Pad Stock.
 
 ### Accuracy International AWM (.338 Lapua Magnum)
 
@@ -209,7 +226,7 @@ Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Full
 | side | 36 | 10 | 6.5 | 10 |
 | stock | -18 | 12 | 0.0 | - |
 
-Takes: 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 12x Sniper Scope, 4x Night Vision Scope, 16x Long-Range Scope, Rifle Suppressor, Muzzle Brake, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Precision Stock, Extended Magazine, Quick-Pull Magazine.
+Takes: 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 12x Sniper Scope, 4x Night Vision Scope, 16x Long-Range Scope, Rifle Suppressor, Muzzle Brake, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Precision Stock, Extended Magazine, Quick-Pull Magazine, PSO-1 4x Scope, Heavy Suppressor, PEQ-15 Laser Module, High-Lumen Weapon Light, Recoil-Pad Stock.
 
 ### Barrett M82A1 (.50 BMG)
 
@@ -220,7 +237,7 @@ Takes: 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 12x Sniper Scope
 | underbarrel | 69 | 9.5 | 0.0 | - |
 | stock | -28 | 13 | 0.0 | - |
 
-Takes: 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 12x Sniper Scope, 4x Night Vision Scope, 16x Long-Range Scope, Rifle Suppressor, Muzzle Brake, Bipod, Precision Stock, Extended Magazine, Quick-Pull Magazine.
+Takes: 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 12x Sniper Scope, 4x Night Vision Scope, 16x Long-Range Scope, Rifle Suppressor, Muzzle Brake, Bipod, Precision Stock, Extended Magazine, Quick-Pull Magazine, PSO-1 4x Scope, Heavy Suppressor, Recoil-Pad Stock.
 
 ### Carl Gustaf M4 (84mm HEAT Round)
 
@@ -248,7 +265,7 @@ Takes: none.
 | side | 46 | 10 | 5.2 | 10 |
 | stock | -14 | 10 | 0.0 | - |
 
-Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 4x Night Vision Scope, Compact Suppressor, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Precision Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine.
+Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 4x Night Vision Scope, Compact Suppressor, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Precision Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine, Kobra Red Dot, PSO-1 4x Scope, 1-8x LPVO, Heavy Suppressor, PBS-1 Suppressor, Linear Compensator, Ergonomic Grip, Half Grip, Grip-Pod, 40mm Underbarrel Grenade Launcher, PEQ-15 Laser Module, High-Lumen Weapon Light, Folding Stock, Recoil-Pad Stock, Coupled Magazines.
 
 ### H&K HK416 (5.56x45mm NATO)
 
@@ -260,7 +277,7 @@ Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 
 | side | 50 | 13.5 | 7 | 12 |
 | stock | -28 | 13.5 | 0.0 | - |
 
-Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 4x Night Vision Scope, Compact Suppressor, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Precision Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine.
+Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 4x Night Vision Scope, Compact Suppressor, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Precision Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine, Kobra Red Dot, PSO-1 4x Scope, 1-8x LPVO, Heavy Suppressor, PBS-1 Suppressor, Linear Compensator, Ergonomic Grip, Half Grip, Grip-Pod, 40mm Underbarrel Grenade Launcher, PEQ-15 Laser Module, High-Lumen Weapon Light, Folding Stock, Recoil-Pad Stock, Coupled Magazines.
 
 ### KRISS Vector (.45 ACP)
 
@@ -272,7 +289,7 @@ Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 
 | side | 38 | 15 | -6.3 | 7 |
 | stock | -16 | 17 | 0.0 | - |
 
-Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pistol Suppressor, Compact Suppressor, Compensator, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine.
+Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pistol Suppressor, Compact Suppressor, Compensator, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine, Micro Red Dot (RMR), Kobra Red Dot, PBS-1 Suppressor, Linear Compensator, Ergonomic Grip, Half Grip, PEQ-15 Laser Module, High-Lumen Weapon Light, Folding Stock, Coupled Magazines.
 
 ### M24 SWS (7.62x51mm NATO)
 
@@ -284,7 +301,7 @@ Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pist
 | side | 38 | 9.5 | 4.5 | 10 |
 | stock | -13 | 8 | 0.0 | - |
 
-Takes: 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 12x Sniper Scope, 4x Night Vision Scope, 16x Long-Range Scope, Rifle Suppressor, Muzzle Brake, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Precision Stock, Extended Magazine, Quick-Pull Magazine.
+Takes: 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 12x Sniper Scope, 4x Night Vision Scope, 16x Long-Range Scope, Rifle Suppressor, Muzzle Brake, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Precision Stock, Extended Magazine, Quick-Pull Magazine, PSO-1 4x Scope, Heavy Suppressor, PEQ-15 Laser Module, High-Lumen Weapon Light, Recoil-Pad Stock.
 
 ### Saiga-12K (12 Gauge 00 Buckshot)
 
@@ -296,4 +313,48 @@ Takes: 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 12x Sniper Scope
 | side | 47 | 10 | 4.7 | 10 |
 | stock | -12.5 | 10 | 0.0 | - |
 
-Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Full Choke, Cylinder Choke, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Extended Magazine.
+Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Full Choke, Cylinder Choke, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Extended Magazine, Micro Red Dot (RMR), Kobra Red Dot, Linear Compensator, Duckbill Choke, High-Lumen Weapon Light, Recoil-Pad Stock.
+
+### KAC M110 SASS (7.62x51mm NATO)
+
+| Slot | f | u | s | rail length |
+| --- | --- | --- | --- | --- |
+| optic | 10 | 22 | 0.0 | 52 |
+| muzzle | 101 | 14.5 | 0.0 | - |
+| underbarrel | 64 | 5 | 0.0 | 40 |
+| side | 71 | 14.5 | 8 | 24 |
+| stock | -34 | 14.5 | 0.0 | - |
+
+Takes: Red Dot Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 12x Sniper Scope, 4x Night Vision Scope, Rifle Suppressor, Muzzle Brake, Flash Hider, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Precision Stock, Extended Magazine, Quick-Pull Magazine, PSO-1 4x Scope, 1-8x LPVO, Heavy Suppressor, Half Grip, Grip-Pod, PEQ-15 Laser Module, High-Lumen Weapon Light, Recoil-Pad Stock.
+
+### FN FAL (7.62x51mm NATO)
+
+| Slot | f | u | s | rail length |
+| --- | --- | --- | --- | --- |
+| optic | 6 | 22.5 | 0.0 | 19 |
+| muzzle | 98 | 14.0 | 0.0 | - |
+| underbarrel | 50 | 7 | 0.0 | 18 |
+| side | 54 | 12 | 4.5 | 12 |
+| stock | -17 | 14.0 | 0.0 | - |
+
+Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Holographic Sight + 3x Magnifier, 2x Prism Sight, 4x Combat Scope, 1-6x Variable Scope, 8x Marksman Scope, 4x Night Vision Scope, Compact Suppressor, Rifle Suppressor, Compensator, Muzzle Brake, Flash Hider, Vertical Grip, Angled Grip, Stubby Grip, Handstop, Bipod, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Precision Stock, Extended Magazine, Drum Magazine, Quick-Pull Magazine, Kobra Red Dot, PSO-1 4x Scope, 1-8x LPVO, Heavy Suppressor, PBS-1 Suppressor, Linear Compensator, Ergonomic Grip, Half Grip, Grip-Pod, 40mm Underbarrel Grenade Launcher, PEQ-15 Laser Module, High-Lumen Weapon Light, Folding Stock, Recoil-Pad Stock, Coupled Magazines.
+
+### PP-19 Bizon (9x19mm Parabellum)
+
+| Slot | f | u | s | rail length |
+| --- | --- | --- | --- | --- |
+| optic | 9 | 21.5 | 0.0 | 30 |
+| muzzle | 52 | 12.0 | 0.0 | - |
+| side | 40.5 | 12.0 | 5.6 | 6 |
+| stock | -14 | 10 | 0.0 | - |
+
+Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, 2x Prism Sight, Pistol Suppressor, Compact Suppressor, Compensator, Flash Hider, Laser Sight, Tactical Flashlight, Laser-Light Module, Heavy Stock, Lightweight Stock, Skeleton Stock, Extended Magazine, Quick-Pull Magazine, Micro Red Dot (RMR), Kobra Red Dot, PBS-1 Suppressor, Linear Compensator, PEQ-15 Laser Module, High-Lumen Weapon Light, Folding Stock.
+
+### Milkor M32 MGL (40x46mm Grenade)
+
+| Slot | f | u | s | rail length |
+| --- | --- | --- | --- | --- |
+| optic | 4 | 31 | 0.0 | 40 |
+| side | 37.5 | 22.5 | 7.4 | 10 |
+
+Takes: Mini Reflex Sight, Red Dot Sight, Holographic Sight, Laser Sight, Tactical Flashlight, Micro Red Dot (RMR), PEQ-15 Laser Module, High-Lumen Weapon Light.

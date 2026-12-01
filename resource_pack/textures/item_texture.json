@@ -14,6 +14,9 @@
     "frontline_ammo_338": {
       "textures": "textures/items/frontline/ammo_338"
     },
+    "frontline_ammo_40mm": {
+      "textures": "textures/items/frontline/ammo_40mm"
+    },
     "frontline_ammo_45acp": {
       "textures": "textures/items/frontline/ammo_45acp"
     },
@@ -74,6 +77,9 @@
     "frontline_bipod": {
       "textures": "textures/items/frontline/bipod"
     },
+    "frontline_bizon": {
+      "textures": "textures/items/frontline/bizon"
+    },
     "frontline_c4": {
       "textures": "textures/items/frontline/c4"
     },
@@ -92,6 +98,9 @@
     "frontline_compensator": {
       "textures": "textures/items/frontline/compensator"
     },
+    "frontline_coupled_mags": {
+      "textures": "textures/items/frontline/coupled_mags"
+    },
     "frontline_cylinder_choke": {
       "textures": "textures/items/frontline/cylinder_choke"
     },
@@ -104,11 +113,20 @@
     "frontline_drum_mag": {
       "textures": "textures/items/frontline/drum_mag"
     },
+    "frontline_duckbill_choke": {
+      "textures": "textures/items/frontline/duckbill_choke"
+    },
+    "frontline_ergo_grip": {
+      "textures": "textures/items/frontline/ergo_grip"
+    },
     "frontline_extended_mag": {
       "textures": "textures/items/frontline/extended_mag"
     },
     "frontline_extended_tube": {
       "textures": "textures/items/frontline/extended_tube"
+    },
+    "frontline_fal": {
+      "textures": "textures/items/frontline/fal"
     },
     "frontline_field_radio": {
       "textures": "textures/items/frontline/field_radio"
@@ -125,6 +143,9 @@
     "frontline_flashlight": {
       "textures": "textures/items/frontline/flashlight"
     },
+    "frontline_folding_stock": {
+      "textures": "textures/items/frontline/folding_stock"
+    },
     "frontline_frag_grenade": {
       "textures": "textures/items/frontline/frag_grenade"
     },
@@ -134,11 +155,20 @@
     "frontline_glock17": {
       "textures": "textures/items/frontline/glock17"
     },
+    "frontline_grip_pod": {
+      "textures": "textures/items/frontline/grip_pod"
+    },
+    "frontline_half_grip": {
+      "textures": "textures/items/frontline/half_grip"
+    },
     "frontline_handstop": {
       "textures": "textures/items/frontline/handstop"
     },
     "frontline_heavy_stock": {
       "textures": "textures/items/frontline/heavy_stock"
+    },
+    "frontline_heavy_suppressor": {
+      "textures": "textures/items/frontline/heavy_suppressor"
     },
     "frontline_hk416": {
       "textures": "textures/items/frontline/hk416"
@@ -155,6 +185,9 @@
     "frontline_jeep_kit": {
       "textures": "textures/items/frontline/jeep_kit"
     },
+    "frontline_kobra_sight": {
+      "textures": "textures/items/frontline/kobra_sight"
+    },
     "frontline_laser_light": {
       "textures": "textures/items/frontline/laser_light"
     },
@@ -163,6 +196,15 @@
     },
     "frontline_light_stock": {
       "textures": "textures/items/frontline/light_stock"
+    },
+    "frontline_linear_comp": {
+      "textures": "textures/items/frontline/linear_comp"
+    },
+    "frontline_lpvo_8x": {
+      "textures": "textures/items/frontline/lpvo_8x"
+    },
+    "frontline_m110": {
+      "textures": "textures/items/frontline/m110"
     },
     "frontline_m1911": {
       "textures": "textures/items/frontline/m1911"
@@ -173,6 +215,9 @@
     "frontline_m249": {
       "textures": "textures/items/frontline/m249"
     },
+    "frontline_m32": {
+      "textures": "textures/items/frontline/m32"
+    },
     "frontline_m4a1": {
       "textures": "textures/items/frontline/m4a1"
     },
@@ -181,6 +226,9 @@
     },
     "frontline_medkit": {
       "textures": "textures/items/frontline/medkit"
+    },
+    "frontline_micro_red_dot": {
+      "textures": "textures/items/frontline/micro_red_dot"
     },
     "frontline_molotov": {
       "textures": "textures/items/frontline/molotov"
@@ -197,6 +245,12 @@
     "frontline_p90": {
       "textures": "textures/items/frontline/p90"
     },
+    "frontline_pbs_suppressor": {
+      "textures": "textures/items/frontline/pbs_suppressor"
+    },
+    "frontline_peq15": {
+      "textures": "textures/items/frontline/peq15"
+    },
     "frontline_pistol_suppressor": {
       "textures": "textures/items/frontline/pistol_suppressor"
     },
@@ -209,8 +263,14 @@
     "frontline_prism_2x": {
       "textures": "textures/items/frontline/prism_2x"
     },
+    "frontline_pso_4x": {
+      "textures": "textures/items/frontline/pso_4x"
+    },
     "frontline_quick_mag": {
       "textures": "textures/items/frontline/quick_mag"
+    },
+    "frontline_recoil_pad_stock": {
+      "textures": "textures/items/frontline/recoil_pad_stock"
     },
     "frontline_red_dot": {
       "textures": "textures/items/frontline/red_dot"
@@ -257,6 +317,9 @@
     "frontline_tank_kit": {
       "textures": "textures/items/frontline/tank_kit"
     },
+    "frontline_ugl_40mm": {
+      "textures": "textures/items/frontline/ugl_40mm"
+    },
     "frontline_ump45": {
       "textures": "textures/items/frontline/ump45"
     },
@@ -268,6 +331,9 @@
     },
     "frontline_vertical_grip": {
       "textures": "textures/items/frontline/vertical_grip"
+    },
+    "frontline_weapon_light_hl": {
+      "textures": "textures/items/frontline/weapon_light_hl"
     }
   }
 }

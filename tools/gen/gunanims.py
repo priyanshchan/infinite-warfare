@@ -45,6 +45,10 @@ TIMING = {
     "vector": {**_S, "fire": 2, "reload": 40, "reload_empty": 50},
     "m24": {**_R, "draw": 16, "fire": 30, "reload": 66, "reload_empty": 76, "jam": 34, "malfunction": 76},
     "saiga12": {**_R, "fire": 5, "reload": 50, "reload_empty": 60},
+    "m110": {**_R, "draw": 16, "fire": 5, "reload": 50, "reload_empty": 60},
+    "fal": {**_R, "fire": 4, "reload": 52, "reload_empty": 62},
+    "bizon": {**_S, "fire": 2, "reload": 52, "reload_empty": 62},
+    "m32": {**_L, "fire": 12, "reload": 120, "reload_empty": 120, "jam": 40, "malfunction": 80},
 }
 
 
@@ -260,6 +264,7 @@ def build(gun, family=None, bones=None, pts=None):
         g = H.build_gun(gun)
         family, bones, pts = g.anim, set(g.bones), points(g)
     pts = pts or {}
+    family = FAMILY.get(gun, family)
     t = {k: seconds(gun, k) for k in TIMING[gun]}
     out = {}
     cant, lift = (-20, -50, -10), (0, 0, -12)  # rolled over and lifted: the magwell faces the eye
@@ -631,7 +636,9 @@ def build(gun, family=None, bones=None, pts=None):
 
 KNOB = {"m24": (-7.3, 9.7, -9.3)}  # bolt knobs measured on the models (f, u, s)
 # How the M32's breech swings open for reloading (bone rotation), from its model.
-BREECH_OPEN = {"m32": (0, 0, -40)}
+BREECH_OPEN = {"m32": (0, 65, 0)}  # the M32's front frame turns 65 degrees about the top strut
+# Guns whose animation family is not the one their model names.
+FAMILY = {"m32": "revolver_gl"}
 
 
 def points(g):

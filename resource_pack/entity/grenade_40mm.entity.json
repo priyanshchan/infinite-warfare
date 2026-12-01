@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "frontline:grenade_40mm",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/models/projectiles/grenade_40mm"
+      },
+      "geometry": {
+        "default": "geometry.frontline.projectile_grenade_40mm"
+      },
+      "render_controllers": [
+        "controller.render.frontline.single"
+      ]
+    }
+  }
+}

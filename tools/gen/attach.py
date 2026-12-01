@@ -19,12 +19,12 @@ from kit import BLACK, BRASS, CHROME, DARK, GLASS, Held, OD, OD_D, POLY, RED, RU
 
 GROUPS = {
     "pistol": ["glock17", "m1911", "deagle"],
-    "smg": ["mp5", "ump45", "p90", "vector"],
-    "rifle": ["m4a1", "ak47", "scar_h", "ak74", "hk416"],
+    "smg": ["mp5", "ump45", "p90", "vector", "bizon"],
+    "rifle": ["m4a1", "ak47", "scar_h", "ak74", "hk416", "fal"],
     "lmg": ["m249", "pkm"],
     "shotgun": ["rem870", "saiga12"],
     "sniper": ["awm", "barrett", "m24"],
-    "dmr": ["svd"],
+    "dmr": ["svd", "m110"],
 }
 
 

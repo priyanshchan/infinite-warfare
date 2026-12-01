@@ -14,7 +14,7 @@ RP = ROOT / "resource_pack"
 
 NS = "frontline"
 TITLE = "Frontline: NATO vs Red Fang"
-VERSION = [1, 8, 0]
+VERSION = [1, 9, 0]
 MIN_ENGINE = [1, 26, 30]
 DESCRIPTION = (
     "Large-scale battles between NATO and the Red Fang terror cell: capture flags, drain tickets, "
@@ -59,6 +59,10 @@ GUNS = [
     ("vector", "KRISS Vector", "rare"),
     ("m24", "M24 SWS", "rare"),
     ("saiga12", "Saiga-12K", "rare"),
+    ("m110", "KAC M110 SASS", "epic"),
+    ("fal", "FN FAL", "rare"),
+    ("bizon", "PP-19 Bizon", "uncommon"),
+    ("m32", "Milkor M32 MGL", "epic"),
 ]
 
 # Cartridges: id, name, stack, muzzle velocity m/s (in the guns that fire them), drag per block, bullet mass g.
@@ -136,6 +140,17 @@ GUN_STATS = {
                     headshot=1.3, hip=5.0, ads=3.8, vrec=4.0, hrec=1.4, bloom=0.8, sound="fire_saiga12", jam=0.006, pose="rifle"),
     "pkm": dict(moa=4, handling=1.4, bias=0.35, ammo="ammo_762x54r", mag=100, mode="auto", rpm=650, damage=7.5, velocity=825, drag=0.0008, headshot=1.8,
                 hip=3.8, ads=1.1, vrec=1.1, hrec=0.8, bloom=0.25, sound="fire_pkm", jam=0.003, pose="rifle"),
+    "m110": dict(moa=1.0, handling=1.0, bias=0.1, ammo="ammo_762x51", mag=20, mode="semi", rpm=300, damage=12.0, velocity=783,
+                 drag=0.0007, headshot=2.2, hip=3.0, ads=0.15, vrec=2.4, hrec=0.6, bloom=0.5, sound="fire_m110", jam=0.0015,
+                 pose="rifle"),
+    "fal": dict(moa=3.5, handling=1.05, bias=0.35, ammo="ammo_762x51", mag=20, mode="auto", rpm=650, damage=9.5, velocity=840,
+                drag=0.0009, headshot=2.0, hip=3.0, ads=0.45, vrec=1.9, hrec=0.9, bloom=0.4, sound="fire_fal", jam=0.002, pose="rifle"),
+    "bizon": dict(moa=6, handling=0.95, bias=0.1, ammo="ammo_9mm", mag=64, mode="auto", rpm=700, damage=4.6, velocity=380,
+                  drag=0.0024, headshot=1.6, hip=2.5, ads=0.9, vrec=0.6, hrec=0.45, bloom=0.2, sound="fire_bizon", jam=0.002,
+                  pose="rifle"),
+    "m32": dict(moa=10, handling=1.3, bias=0.0, ammo="ammo_40mm", mag=6, mode="launcher", rpm=60, damage=0, velocity=76, drag=0.0,
+                headshot=1.0, hip=2.0, ads=0.6, vrec=3.5, hrec=0.8, bloom=0.0, sound="gl_fire", jam=0.002, pose="rifle",
+                projectile="grenade_40mm", power=3.8),
 }
 
 # Thrown items: id, name, projectile entity
@@ -186,7 +201,7 @@ BLOCKS = [
 SOLDIERS = {
     "nato_rifleman": dict(gun="m4a1", team="nato", name="NATO Rifleman", hp=30, speed=0.28, weapon="rifle", xp=6,
                           skins=["nato_woodland", "nato_woodland_b", "nato_desert"], egg=("#4f5d34", "#3f7fd0")),
-    "nato_marksman": dict(gun="awm", team="nato", name="NATO Marksman", hp=24, speed=0.26, weapon="sniper", xp=8,
+    "nato_marksman": dict(gun="m110", team="nato", name="NATO Marksman", hp=24, speed=0.26, weapon="sniper", xp=8,
                           skins=["nato_marksman"], egg=("#5f6e3c", "#9ccff0")),
     "nato_heavy": dict(gun="carl_gustaf", team="nato", name="NATO Anti-Tank Gunner", hp=36, speed=0.25, weapon="launcher", xp=10,
                        skins=["nato_heavy"], egg=("#3a4424", "#25507e")),
@@ -255,7 +270,7 @@ SOUNDS = [
     "shell_in", "draw", "ads", "cover", "rocket_load", "casing", "casing_shell", "distant_light", "distant_rifle",
     "distant_heavy", "molotov", "fire_burn", "ied_beep", "autocannon", "gl_fire",
 ] + [f"fire_{k}" for k in ("glock17", "m1911", "deagle", "mp5", "ump45", "p90", "vector", "m4a1", "hk416", "ak47", "ak74",
-                            "scar_h", "m249", "pkm", "svd", "m24", "awm", "barrett", "rem870", "saiga12")]
+                            "scar_h", "m249", "pkm", "svd", "m24", "awm", "barrett", "rem870", "saiga12", "m110", "fal", "bizon")]
 LOUD_SOUNDS = {"pistol", "heavy_pistol", "smg", "assault_rifle", "ak47", "lmg", "shotgun", "sniper", "dmr", "rocket_launch", "explosion",
                "tank_fire", "autocannon", "alarm", "battle_start", "victory", "defeat"}
 

@@ -989,7 +989,7 @@ export function ammoText(player, held) {
 
 /** The gun each kind of soldier carries: its sound and its name in the kill feed. */
 const BOT_GUNS = {
-  [id("nato_rifleman")]: ["fire_m4a1", "Colt M4A1"], [id("nato_marksman")]: ["fire_awm", "AI AWM"],
+  [id("nato_rifleman")]: ["fire_m4a1", "Colt M4A1"], [id("nato_marksman")]: ["fire_m110", "M110 SASS"],
   [id("nato_heavy")]: ["rocket_launch", "Carl Gustaf M4"], [id("redfang_fighter")]: ["fire_ak47", "AKM"],
   [id("redfang_sniper")]: ["fire_svd", "SVD Dragunov"], [id("redfang_rpg")]: ["rocket_launch", "RPG-7"],
   [id("redfang_gunner")]: ["fire_pkm", "PKM"], [id("redfang_shotgunner")]: ["fire_saiga12", "Saiga-12K"],

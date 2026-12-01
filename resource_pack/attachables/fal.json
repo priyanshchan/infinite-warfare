@@ -1,0 +1,68 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "frontline:fal",
+      "materials": {
+        "default": "entity_alphatest",
+        "enchanted": "entity_alphatest_glint"
+      },
+      "textures": {
+        "default": "textures/models/held/fal",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.frontline.held_fal"
+      },
+      "animations": {
+        "first": "animation.frontline.hold.rifle.first_person",
+        "third": "animation.frontline.hold.rifle.third_person",
+        "hide_hands": "animation.frontline.vm.hide_hands",
+        "bob": "animation.frontline.vm.bob",
+        "stance": "controller.animation.frontline.vm.stance",
+        "ads": "animation.frontline.vm.fal.ads",
+        "sprint": "animation.frontline.vm.fal.sprint",
+        "actions": "controller.animation.frontline.gun.actions",
+        "shots": "controller.animation.frontline.gun.fire",
+        "draw": "animation.frontline.gun.fal.draw",
+        "inspect": "animation.frontline.gun.fal.inspect",
+        "mode": "animation.frontline.gun.fal.mode",
+        "fire": "animation.frontline.gun.fal.fire",
+        "reload": "animation.frontline.gun.fal.reload",
+        "reload_empty": "animation.frontline.gun.fal.reload_empty",
+        "jam": "animation.frontline.gun.fal.jam",
+        "malfunction": "animation.frontline.gun.fal.malfunction",
+        "scope": "animation.frontline.vm.fal.scope",
+        "attachments": "animation.frontline.gun.fal.attachments"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "first": "c.is_first_person"
+          },
+          {
+            "third": "!c.is_first_person"
+          },
+          {
+            "hide_hands": "!c.is_first_person"
+          },
+          {
+            "bob": "c.is_first_person"
+          },
+          {
+            "stance": "c.is_first_person"
+          },
+          "actions",
+          "shots",
+          {
+            "scope": "c.is_first_person"
+          },
+          "attachments"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.item_default"
+      ]
+    }
+  }
+}

@@ -81,7 +81,8 @@ def round_40mm(g, f, u, s=0.0, bone=None, parts="all"):
             out.append(c)
         out += g.rod(f + 7, f + 10.5, u, s, 2.0, GREN_OD, bone=bone)
     if parts in ("all", "nose"):
-        out += cone(g, f + 10.5, f + 14.2, u, s, 2.95, 1.0, 1, GREN_GOLD, n=12, inner=None, bone=bone)  # ogive
+        out += cone(g, f + 10.5, f + 12.6, u, s, 2.95, 2.25, 1, GREN_GOLD, n=12, inner=None, bone=bone)  # ogive
+        out += cone(g, f + 12.6, f + 14.2, u, s, 2.25, 1.0, 1, shade(GREN_GOLD, 0.95), n=12, inner=None, bone=bone)
         out += g.rod(f + 10.5, f + 13.8, u, s, 1.6, shade(GREN_GOLD, 0.9), bone=bone)
         out += g.rod(f + 14.0, f + 14.7, u, s, 0.9, shade(GREN_GOLD, 0.8), bone=bone)  # fuze nose
         out.append(_flat(g, f + 14.6, f + 15.2, u - 0.4, u + 0.4, s - 0.4, s + 0.4, shade(SILVER, 0.8), bone=bone))

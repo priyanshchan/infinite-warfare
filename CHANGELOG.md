@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.9.0: more attachments, four new weapons, realistic shooting
+
+- **Four new weapons:**
+  - **KAC M110 SASS:** NATO's 7.62 marksman rifle. The NATO Marksman now carries it.
+  - **FN FAL:** 7.62 battle rifle.
+  - **PP-19 Bizon:** SMG with a 64-round helical magazine.
+  - **Milkor M32 MGL:** six-shot 40 mm grenade launcher.
+  - New 40x46mm grenade ammunition.
+- **17 new attachments, each its own 3D model on every gun it fits:**
+  - optics: Micro Red Dot (RMR), Kobra, PSO-1 4x, 1-8x LPVO
+  - muzzles: Heavy Suppressor, PBS-1, Linear Compensator, Duckbill Choke
+  - underbarrel: Ergonomic Grip, Half Grip, Grip-Pod, 40mm Underbarrel Grenade Launcher (a new GL fire mode)
+  - side: PEQ-15, High-Lumen Light
+  - stocks: Folding, Recoil-Pad
+  - magazine: Coupled Magazines
+- **Realistic shooting:**
+  - Aimed fire groups by each gun's real mechanical accuracy (MOA) plus stance and handling, with a normal (bell-curve) scatter.
+  - Recoil climbs over a burst and drifts to each gun's side.
+  - If the game will not turn the view, recoil moves the shots instead.
+  - Bullets follow a G1-style drag curve (transonic drag rise).
+  - The AI's bullets are simulated like the players'.
+  - Rockets, tank shells and grenades fall with real gravity. The RPG-7 has its rocket motor, and 40 mm grenades have an arming
+    distance.
+- **The Gunsmith shows the numbers:** recoil, the group at 100 m, hip spread, velocity, flight and drop to 200 m, noise, magazine and
+  reload, and the exact change each attachment makes. Gun tooltips list what is fitted.
+
 ## 1.8.0: AI armour and more NATO soldiers
 
 - **AI-crewed tanks and APCs:**

@@ -38,9 +38,11 @@ SUPPORT = {
     "m249": (44, 10, 0), "pkm": (44, 8, 0), "rem870": (40, 4, 0),
     "awm": (32, 4, 0), "svd": (44, 7, 0), "barrett": (44, 4, 0),
     "carl_gustaf": (9, 2, 0), "rpg7": (17, 4, 0),
-    "ak74": (46, 6, 0), "hk416": (40, 6, 0), "vector": (38, 7, 0), "m24": (34, 6, 0), "saiga12": (46, 6, 0),
+    "ak74": (46, 6, 0), "hk416": (40, 6, 0), "vector": (38, 7, 0), "m24": (34, 6, 0), "saiga12": (46, 6, 0), "m110": (48, 5, 0), "fal": (46, 7, 0), "bizon": (32, -6, 0), "m32": (37, 10, 0),
 }
-SCOPED = {"awm", "svd", "carl_gustaf", "rpg7", "m24"}  # guns whose factory sight is a scope in def_optic
+SCOPED = {"awm", "svd", "carl_gustaf", "rpg7", "m24"}
+# Sight lines measured on the models where the general rule misses (the M32's reflex sight window).
+IRON_SIGHT = {"m32": (-4, 37.3, 0)}  # guns whose factory sight is a scope in def_optic
 
 EYE = np.array([0.0, 24.0, 0.0])  # the camera in the preview rig
 EYE_RELIEF = 5.0                  # pixels from the eye to the rear of the sight while aiming
@@ -148,6 +150,8 @@ def add_hands(g):
 def iron_sight(g):
     """The rear of the gun's own sight line (f, u, s): the back of the rear sight (or the eyepiece of a factory
     scope), at the height of the front sight's top."""
+    if g.key in IRON_SIGHT:
+        return IRON_SIGHT[g.key]
     sight = [c for b in g.model.bones if b.name.startswith("def_optic") for c in b.cubes if getattr(c, "ext", None)]
     if g.key in SCOPED and sight:
         rear = min(c.ext[0] for c in sight)
