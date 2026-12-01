@@ -475,44 +475,44 @@ def fal():
     g.rod(29, 33, B, 0, 2.6, RCV)  # the reinforce ahead of the receiver
     # ------------------------------------------------ walnut fore-end between its ferrules, the cooling holes
     g.box(32.5, 34, 7, 18, -4.5, 4.5, RCV, 2)  # rear ferrule
-    for c in wd(cap_bevel(g, 34, 62, 7, 11, -4.5, 4.5, W, 1.5, top=False)):
+    for c in wd(cap_bevel(g, 34, 66, 7, 11, -4.5, 4.5, W, 1.5, top=False)):
         pass
-    holes = [(37, 39.5), (42, 44.5), (47, 49.5), (52, 54.5), (57, 59.5)]
-    wd(slotted(g, 34, 62, 11, 16, -4.5, 4.5, W, [(12.5, 14.5, holes)]))
-    top = wd(cap_bevel(g, 34, 62, 16, 18, -4.5, 4.5, W, 1, top=True))
-    g.box(34, 62, 17.5, 18.5, -1.5, 1.5, shade(RCV, 1.05), 2)  # the sheet-steel strip over the gas tube
+    holes = [(37, 39.5), (42, 44.5), (47, 49.5), (52, 54.5), (57, 59.5), (62, 64.5)]
+    wd(slotted(g, 34, 66, 11, 16, -4.5, 4.5, W, [(12.5, 14.5, holes)]))
+    top = wd(cap_bevel(g, 34, 66, 16, 18, -4.5, 4.5, W, 1, top=True))
+    g.box(34, 66, 17.5, 18.5, -1.5, 1.5, shade(RCV, 1.05), 2)  # the sheet-steel strip over the gas tube
     for c in wood:
         grain(c, W, int(c.ext[0] * 7 + c.ext[2] * 3))
     for c in top[:1]:
-        mark(c, "left", 34, 62, 16, 16.5, shade(W, 0.7))  # the joint between the halves
-        mark(c, "right", 34, 62, 16, 16.5, shade(W, 0.7))
-    g.box(62, 63.5, 7, 18.5, -4.5, 4.5, RCV, 2)  # front ferrule
+        mark(c, "left", 34, 66, 16, 16.5, shade(W, 0.7))  # the joint between the halves
+        mark(c, "right", 34, 66, 16, 16.5, shade(W, 0.7))
+    g.box(66, 67.5, 7, 18.5, -4.5, 4.5, RCV, 2)  # front ferrule
     dots(g, 33.2, 9, 4.5, HI)
-    dots(g, 62.7, 9, 4.5, HI)
+    dots(g, 66.7, 9, 4.5, HI)
     # ------------------------------------------------ gas block, regulator sleeve, gas plug, front sight
-    g.rod(63.5, 71, B, 0, 2.9, RCV)
-    g.rod(63.5, 70, 18.5, 0, 2.1, RCV)  # the gas cylinder
-    g.box(64, 70, B, 18.5, -2, 2, RCV, 2)
-    for c in g.rod(63.5, 65.5, 18.5, 0, 2.5, shade(RCV, 1.15)):  # the regulator sleeve with its numbered ring
+    g.rod(67.5, 75, B, 0, 2.9, RCV)
+    g.rod(67.5, 74, 18.5, 0, 2.1, RCV)  # the gas cylinder
+    g.box(68, 74, B, 18.5, -2, 2, RCV, 2)
+    for c in g.rod(67.5, 69.5, 18.5, 0, 2.5, shade(RCV, 1.15)):  # the regulator sleeve with its numbered ring
         ribbed(c, ("up", "right", "left"), 1, shade(RCV, 0.75), start=0)
-    flat(g, 64.5, 65, 20.5, 21, -0.5, 0.5, WHITE)
-    g.rod(70, 72, 18.5, 0, 1.6, shade(RCV, 1.2))  # the gas plug
-    g.box(71, 72, 18, 21.5, -0.5, 0.5, shade(RCV, 1.2), 1)  # its lever (open: rifle)
-    g.box(65, 70, 20.5, 22, -2, 2, RCV, 2)  # front sight base
+    flat(g, 68.5, 69, 20.5, 21, -0.5, 0.5, WHITE)
+    g.rod(74, 76, 18.5, 0, 1.6, shade(RCV, 1.2))  # the gas plug
+    g.box(75, 76, 18, 21.5, -0.5, 0.5, shade(RCV, 1.2), 1)  # its lever (open: rifle)
+    g.box(69, 74, 20.5, 22, -2, 2, RCV, 2)  # front sight base
     for s0, s1 in ((1.5, 2.5), (-2.5, -1.5)):
-        g.box(65, 70, 22, 25.5, s0, s1, RCV, 2)  # the protective wings
-    g.box(67, 68, 22, 24.8, -0.5, 0.5, DARK, 1, inflate=-0.1)  # post
-    dots(g, 67.5, 21.2, 2, HI, 0.8)
-    dots(g, 66.5, 16, 2, HI)
-    g.box(66, 69, 10, 11, -1.5, 1.5, RCV, 1)  # front sling swivel under the block
-    g.box(66, 67, 8, 10, -0.5, 0.5, STEEL, 1)
-    g.box(68, 69, 8, 10, -0.5, 0.5, STEEL, 1)
-    g.box(66, 69, 8, 9, -0.5, 0.5, STEEL, 1)
+        g.box(69, 74, 22, 25.5, s0, s1, RCV, 2)  # the protective wings
+    g.box(71, 72, 22, 24.8, -0.5, 0.5, DARK, 1, inflate=-0.1)  # post
+    dots(g, 71.5, 21.2, 2, HI, 0.8)
+    dots(g, 70.5, 16, 2, HI)
+    g.box(70, 73, 10, 11, -1.5, 1.5, RCV, 1)  # front sling swivel under the block
+    g.box(70, 71, 8, 10, -0.5, 0.5, STEEL, 1)
+    g.box(72, 73, 8, 10, -0.5, 0.5, STEEL, 1)
+    g.box(70, 73, 8, 9, -0.5, 0.5, STEEL, 1)
     g.muzzle = (109.0, B)
     # ------------------------------------------------ 20-round straight 7.62 steel magazine (def_mag)
     MF0, MTOP, MW, ML = 13, 1, 7, 12
     MG = "#3a3d43"
-    segs = [(0, 7), (0.4, 6), (1.0, 5), (1.8, 4)]
+    segs = [(0, 6), (0.4, 5), (1.0, 5), (1.8, 4)]
     mag_bones(g, MF0 + 6, MTOP)
     body = box_mag(g, MF0, MTOP, MW, segs, MG, ML)
     for i, seg in enumerate(body):
@@ -546,8 +546,8 @@ def fal():
     g.rod(108, 109, B, 0, 2.7, RCV)  # the closed front ring
     bore(g, 109, B, 1.3)
     g.use("frame")
-    g.mount("underbarrel", 46, 7, length=14, default=False)
-    g.mount("side", 50, 12, 4.5, length=10, default=False)
+    g.mount("underbarrel", 50, 7, length=18, default=False)
+    g.mount("side", 54, 12, 4.5, length=12, default=False)
     # ------------------------------------------------ fixed walnut butt stock (def_stock)
     g.mount("stock", -17, B)
     g.use("def_stock")
